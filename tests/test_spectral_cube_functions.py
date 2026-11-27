@@ -32,44 +32,12 @@ from gausspyplus.processing.spectral_cube_functions import (
     swap_axes,
     update_header,
 )
-from tests.helpers import RTOL_CLOSE, RTOL_EXACT
+from tests.helpers import RTOL_CLOSE, RTOL_EXACT, make_ppv_data, make_ppv_header
 
 # Values reused across the tests of this module:
 CROTA_DEG = 30.0  # nonzero header rotation, converted to PC*_* matrix keywords
 RMS_NOISE = 0.1  # rms of the noise that add_noise adds
 NOISE_SEED = 111  # random seed for reproducible noise
-
-
-def make_header(nchan=10, ny=5, nx=5, cdelt3=500.0):
-    """Synthetic 3D PPV FITS header with distinct pixel scales along all axes.
-
-    The spectral axis uses the FITS-canonical unit m/s (astropy normalizes
-    velocity axes to m/s in WCS round-trips, so the fixture adopts it directly).
-    """
-    w = WCS(naxis=3)
-    w.wcs.crpix = [3.0, 3.0, 1.0]
-    w.wcs.cdelt = [0.01, 0.02, cdelt3]
-    w.wcs.crval = [49.5, -0.5, 10000.0]
-    w.wcs.ctype = ["RA---GLS", "DEC--GLS", "VELO-LSR"]
-    w.wcs.cunit = ["deg", "deg", "m / s"]
-    header = w.to_header()
-    header["NAXIS"] = 3
-    header["NAXIS1"] = nx
-    header["NAXIS2"] = ny
-    header["NAXIS3"] = nchan
-    header["CUNIT1"] = "deg"
-    header["CUNIT2"] = "deg"
-    header["CUNIT3"] = "m/s"
-    header["CRVAL3"] = 10000.0
-    header["CDELT3"] = cdelt3
-    header["BUNIT"] = "K"
-    return header
-
-
-def make_data(nchan=10, ny=5, nx=5, seed=1234):
-    """Deterministic synthetic 3D data array in FITS axis order."""
-    rng = np.random.default_rng(seed)
-    return rng.normal(size=(nchan, ny, nx))
 
 
 def test_check_if_value_is_none():
@@ -90,7 +58,7 @@ def test_check_if_all_values_are_none():
 
 def test_transform_header_from_crota_to_pc_zero_rotation():
     """A CROTA1 of 0 only triggers the removal of the CROTA* keywords."""
-    header = make_header()
+    header = make_ppv_header()
     header["CROTA1"] = 0.0
     with pytest.warns(UserWarning, match="value 0"):
         header = _transform_header_from_crota_to_pc(header)
@@ -100,7 +68,7 @@ def test_transform_header_from_crota_to_pc_zero_rotation():
 
 def test_transform_header_from_crota_to_pc_nonzero_rotation():
     """A nonzero CROTA1 is converted into PC*_* matrix keywords."""
-    header = make_header()
+    header = make_ppv_header()
     header["CROTA1"] = CROTA_DEG
     crota = np.radians(CROTA_DEG)
     with pytest.warns(UserWarning):
@@ -116,7 +84,7 @@ def test_transform_header_from_crota_to_pc_nonzero_rotation():
 
 def test_correct_header_velocity():
     """CTYPE3 'VELOCITY' is renamed to 'VELO-LSR'."""
-    header = make_header()
+    header = make_ppv_header()
     header["CTYPE3"] = "VELOCITY"
     header = _correct_header_velocity(header)
     assert header["CTYPE3"] == "VELO-LSR"
@@ -124,7 +92,7 @@ def test_correct_header_velocity():
 
 def test_correct_header_velocity_frequency_axis():
     """A frequency-referenced spectral axis is converted to radio velocities in km/s."""
-    header = make_header()
+    header = make_ppv_header()
     restfreq = 1.420405752e9
     header["CTYPE3"] = "FREQ"
     header["CUNIT3"] = "Hz"
@@ -145,7 +113,7 @@ def test_correct_header_velocity_frequency_axis():
 
 def test_correct_header_fills_missing_and_invalid_keywords():
     """Missing or invalid check keywords are set to their default values."""
-    header = make_header()
+    header = make_ppv_header()
     del header["BUNIT"]
     del header["CUNIT3"]
     header["CUNIT1"] = "not_a_unit"
@@ -158,7 +126,7 @@ def test_correct_header_fills_missing_and_invalid_keywords():
 
 def test_correct_header_keep_only_wcs_keywords():
     """Non-WCS keywords are stripped while the NAXIS keywords are retained."""
-    header = make_header()
+    header = make_ppv_header()
     header["OBSERVER"] = "someone"
     header = correct_header(header, keep_only_wcs_keywords=True)
     assert "OBSERVER" not in header.keys()
@@ -168,7 +136,7 @@ def test_correct_header_keep_only_wcs_keywords():
 
 def test_update_header():
     """Comments, removed, added, and updated keywords and metadata are written to the header."""
-    header = make_header()
+    header = make_ppv_header()
     header["COMMENT"] = "old comment"
     header["OBSERVER"] = "someone"
     header = update_header(
@@ -205,7 +173,7 @@ def test_remove_additional_axes():
     header["NAXIS3"] = 10
     header["NAXIS4"] = 1
     header["BUNIT"] = "K"
-    data = make_data()
+    data = make_ppv_data()
     data_4d = data[np.newaxis]
 
     data_out, header_out = remove_additional_axes(data_4d, header)
@@ -214,7 +182,7 @@ def test_remove_additional_axes():
     assert "NAXIS4" not in header_out.keys()
 
     # already-conforming data and header are returned unchanged
-    header = make_header()
+    header = make_ppv_header()
     data_out, header_out = remove_additional_axes(data.copy(), header.copy())
     assert data_out.shape == data.shape
     assert header_out["NAXIS"] == 3
@@ -222,8 +190,8 @@ def test_remove_additional_axes():
 
 def test_swap_axes():
     """Axes of data and header are swapped consistently; CD matrix headers are rejected."""
-    header = make_header()
-    data = make_data()
+    header = make_ppv_header()
+    data = make_ppv_data()
     # snapshot the original values: swap_axes rewrites the given header in place
     original = {key: header[key] for key in ("CDELT1", "CDELT2", "CDELT3", "CTYPE1", "CTYPE3")}
     data_out, header_out = swap_axes(data, header.copy(), (2, 1, 0))
@@ -233,7 +201,7 @@ def test_swap_axes():
     assert header_out["CTYPE1"] == original["CTYPE3"]
     assert header_out["CTYPE3"] == original["CTYPE1"]
 
-    header_cd = make_header()
+    header_cd = make_ppv_header()
     header_cd["CD1_1"] = 0.01
     with pytest.raises(Exception, match="Cannot swap_axes"):
         swap_axes(data, header_cd, (2, 1, 0))
@@ -241,7 +209,7 @@ def test_swap_axes():
 
 def test_get_spectral_axis_from_header():
     """The spectral axis follows CRVAL3 + CDELT3 * channel and is converted to the target unit."""
-    header = make_header(nchan=10, cdelt3=500.0)
+    header = make_ppv_header(nchan=10, cdelt3=500.0)
     expected = header["CRVAL3"] + header["CDELT3"] * np.arange(10)
     np.testing.assert_allclose(get_spectral_axis(header=header), expected, rtol=RTOL_CLOSE)
     np.testing.assert_allclose(
@@ -257,7 +225,7 @@ def test_get_slices():
 
 def test_get_list_slice_params():
     """The cube is split into ncols * nrows subcube slices, iterating x within each y row."""
-    hdu = fits.PrimaryHDU(data=np.zeros((6, 6, 10)), header=make_header(nx=10, ny=6))
+    hdu = fits.PrimaryHDU(data=np.zeros((6, 6, 10)), header=make_ppv_header(nx=10, ny=6))
     slices = get_list_slice_params(hdu=hdu, ncols=2, nrows=2)
     assert slices == [
         [slice(None, None), slice(0, 3), slice(0, 5)],
@@ -269,8 +237,8 @@ def test_get_list_slice_params():
 
 def test_save_fits_and_open_fits_file_roundtrip(tmp_path):
     """Saved data and header survive a save/open roundtrip in all return modes."""
-    header = make_header()
-    data = make_data()
+    header = make_ppv_header()
+    data = make_ppv_data()
     path_to_file = tmp_path / "cube.fits"
     save_fits(data, header, path_to_file, verbose=False)
     assert path_to_file.exists()
@@ -298,7 +266,7 @@ def test_open_fits_file_removes_additional_axes(tmp_path):
     header["NAXIS3"] = 10
     header["NAXIS4"] = 1
     header["BUNIT"] = "K"
-    data = make_data()[np.newaxis]
+    data = make_ppv_data()[np.newaxis]
     path_to_file = tmp_path / "stokes_cube.fits"
     fits.writeto(path_to_file, data, header=header)
 
@@ -331,8 +299,8 @@ def test_get_path_to_output_file(tmp_path, monkeypatch):
 
 def test_make_subcube():
     """A subcube is cut from the data and the NAXIS keywords are updated."""
-    header = make_header()
-    data = make_data()
+    header = make_ppv_header()
+    data = make_ppv_data()
     hdu = fits.PrimaryHDU(data=data, header=header)
     slice_params = [slice(0, 6), slice(0, 4), slice(0, 3)]
     data_out, header_out = make_subcube(
@@ -347,7 +315,7 @@ def test_make_subcube():
 
 def test_add_noise_is_deterministic_per_seed(tmp_path):
     """Seeded noise is reproducible, matches the requested rms, and can be saved to disk."""
-    data = make_data(nchan=50, ny=10, nx=10, seed=99)
+    data = make_ppv_data(nchan=50, ny=10, nx=10, seed=99)
     # add_noise modifies the data of the given hdu in place, so each call gets a fresh copy
     noisy_1, _ = add_noise(RMS_NOISE, hdu=fits.PrimaryHDU(data=data.copy()), random_seed=NOISE_SEED)
     noisy_2, _ = add_noise(RMS_NOISE, hdu=fits.PrimaryHDU(data=data.copy()), random_seed=NOISE_SEED)
@@ -361,7 +329,7 @@ def test_add_noise_is_deterministic_per_seed(tmp_path):
     np.testing.assert_allclose(np.std(added_noise), RMS_NOISE, rtol=0.1)
 
     path_to_file = tmp_path / "cube.fits"
-    save_fits(data.copy(), make_header(), path_to_file, verbose=False)
+    save_fits(data.copy(), make_ppv_header(), path_to_file, verbose=False)
     noisy_from_file, _ = add_noise(RMS_NOISE, path_to_file=path_to_file, random_seed=NOISE_SEED)
     assert noisy_from_file.shape == data.shape
 
@@ -372,11 +340,11 @@ def test_add_noise_is_deterministic_per_seed(tmp_path):
 
 def test_get_field_data_and_header(tmp_path):
     """Fields are accepted as arrays or as filepaths; arrays fall back to a generic header."""
-    data = make_data()
+    data = make_ppv_data()
     np.testing.assert_array_equal(_get_field_data(data), data)
 
     path_to_file = tmp_path / "field.fits"
-    save_fits(data, make_header(), path_to_file, verbose=False)
+    save_fits(data, make_ppv_header(), path_to_file, verbose=False)
     data_from_file = _get_field_data(str(path_to_file))
     np.testing.assert_array_equal(data_from_file, data)
 

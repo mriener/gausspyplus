@@ -3,6 +3,7 @@
 import pickle
 
 import numpy as np
+from astropy.wcs import WCS
 
 # Conventions used in this test suite:
 # - "characterization test" comments mark assertions whose expected values were
@@ -73,3 +74,46 @@ RTOL_EXACT = 1e-12
 # - RTOL_CLOSE: agreement of values that pass through an astropy WCS/FITS
 #   round-trip, which introduces small floating-point differences.
 RTOL_CLOSE = 1e-6
+
+
+def make_ppv_header(nchan=10, ny=5, nx=5, cdelt3=500.0):
+    """Synthetic 3D PPV FITS header with distinct pixel scales along all axes.
+
+    The spectral axis uses the FITS-canonical unit m/s (astropy normalizes
+    velocity axes to m/s in WCS round-trips, so the fixture adopts it directly).
+    Channel i maps to a velocity of CRVAL3 + CDELT3 * i in m/s.
+    """
+    w = WCS(naxis=3)
+    w.wcs.crpix = [3.0, 3.0, 1.0]
+    w.wcs.cdelt = [0.01, 0.02, cdelt3]
+    w.wcs.crval = [49.5, 0.0, 10000.0]
+    w.wcs.ctype = ["GLON-CAR", "GLAT-CAR", "VELO-LSR"]
+    w.wcs.cunit = ["deg", "deg", "m / s"]
+    header = w.to_header()
+    # keywords of a FITS primary header that live in files but not in wcs.to_header()
+    header["SIMPLE"] = True
+    header["BITPIX"] = -32
+    header["EXTEND"] = False
+    header["NAXIS"] = 3
+    header["NAXIS1"] = nx
+    header["NAXIS2"] = ny
+    header["NAXIS3"] = nchan
+    header["CUNIT1"] = "deg"
+    header["CUNIT2"] = "deg"
+    header["CUNIT3"] = "m/s"
+    header["CRVAL3"] = 10000.0
+    header["CDELT3"] = cdelt3
+    header["BUNIT"] = "K"
+    return header
+
+
+def make_ppv_data(nchan=10, ny=5, nx=5, seed=1234):
+    """Deterministic synthetic 3D data array in FITS axis order (nchan, ny, nx)."""
+    rng = np.random.default_rng(seed)
+    return rng.normal(size=(nchan, ny, nx))
+
+
+def dump_pickle(obj, path, protocol=2):
+    """Pickle obj to path, using the protocol of the pipeline's stage intermediates."""
+    with open(path, "wb") as pickle_file:
+        pickle.dump(obj, pickle_file, protocol=protocol)
