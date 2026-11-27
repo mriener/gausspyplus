@@ -126,12 +126,6 @@ def test_moment_map_orders():
     np.testing.assert_allclose(moment2.data[0, 0], expected_deviation, rtol=1e-2)
 
 
-@pytest.mark.xfail(
-    reason="moment-0 maps come out 1000x too large: the velocity bin is read after the WCS "
-    "round trip renormalized the spectral axis back to m/s, so the integrated intensity is "
-    "computed in the native unit instead of the requested one",
-    strict=True,
-)
 def test_moment_map_integrated_intensity_in_requested_unit():
     """The moment-0 value is the summed spectrum times the velocity bin in the
     requested velocity unit."""
@@ -190,12 +184,6 @@ def test_pv_map():
     assert pv_lng.header["COMMENT"] == "pv comment"
 
 
-@pytest.mark.xfail(
-    reason="the spectral axis of the PV map keeps the native unit of the cube: the requested "
-    "velocity unit is not applied because the WCS round trip renormalizes velocity axes back "
-    "to m/s",
-    strict=True,
-)
 def test_pv_map_velocity_axis_in_requested_unit():
     """The velocity axis of the PV map is converted to the requested unit."""
     hdu = fits.PrimaryHDU(data=make_ppv_data(), header=make_ppv_header())

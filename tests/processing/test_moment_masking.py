@@ -171,12 +171,6 @@ def test_moment_map_spatial_distribution(moment_masked):
     assert moment_data[LINE_LOCATION] > 0
 
 
-@pytest.mark.xfail(
-    reason="moment-0 maps come out 1000x too large: _get_moment_map reads velocity_bin after "
-    "wcslib renormalized the spectral axis back to m/s, so the integrated intensity is "
-    "computed in K*m/s instead of K*km/s",
-    strict=True,
-)
 def test_moment_map_integrated_intensity_in_km_s(moment_masked):
     """The moment-0 value is the summed spectrum times the velocity bin in km/s."""
     moment_masked.make_moment_map(order=0)
