@@ -6,6 +6,7 @@ from typing import List, Optional, Tuple, Literal, Union
 import astropy
 import numpy as np
 
+from astropy import units as u
 from astropy.io import fits
 from astropy.table import Table
 from astropy.wcs import WCS
@@ -63,6 +64,10 @@ class Finalize(BaseChecks):
         self.ypos_offset = 0
 
         self.main_beam_efficiency = None
+
+        self.vel_unit = u.km / u.s
+        self.suffix = None
+        self.use_ncpus = None
 
         self.initialized_state = False
 

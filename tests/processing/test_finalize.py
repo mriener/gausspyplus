@@ -129,9 +129,7 @@ def make_finalized(tmp_path):
     finalize = Finalize()
     finalize.path_to_pickle_file = path_to_pickle_file
     finalize.path_to_decomp_file = path_to_decomp_file
-    finalize.vel_unit = u.km / u.s
-    finalize.use_ncpus = 1
-    finalize.suffix = None  # normally provided via the config file
+    finalize.use_ncpus = 1  # serial table generation for the tests
     finalize.check_settings()
     finalize.initialize()
     return finalize
@@ -355,7 +353,6 @@ def _finalize_from_paths(tmp_path):
     finalize = Finalize()
     finalize.path_to_pickle_file = path_to_pickle_file
     finalize.path_to_decomp_file = path_to_decomp_file
-    finalize.vel_unit = u.km / u.s
     return finalize
 
 
