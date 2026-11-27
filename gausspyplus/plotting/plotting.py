@@ -104,8 +104,8 @@ def _pickle_load_file(pathToFile):
 def _get_positions_from(data_or_pixel_range: dict, axis: Literal["x", "y"] = "x") -> np.ndarray:
     try:
         # only data has the key location; pixel_range has the keys 'x' and 'y'
-        pos_min = min(data_or_pixel_range["location"], key=lambda pos: pos[int(axis == "x")])
-        pos_max = max(data_or_pixel_range["location"], key=lambda pos: pos[int(axis == "x")])
+        positions = [pos[int(axis == "x")] for pos in data_or_pixel_range["location"]]
+        pos_min, pos_max = min(positions), max(positions)
     except KeyError:
         pos_min, pos_max = data_or_pixel_range[axis]
     return np.arange(pos_min, pos_max + 1)[:: (1 if axis == "x" else -1)]

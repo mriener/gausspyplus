@@ -149,12 +149,6 @@ def test_get_positions_from_pixel_range():
     np.testing.assert_array_equal(_get_positions_from(pixel_range, axis="y"), [2, 1, 0])
 
 
-@pytest.mark.xfail(
-    reason="the position lookup on data locations passes the full (y, x) location tuple "
-    "to numpy.arange instead of the selected coordinate, so computing the position "
-    "range of a data cube raises TypeError",
-    strict=True,
-)
 def test_get_positions_from_data_locations():
     """The x positions of a data cube span the range of its location entries."""
     data = {"location": [(2, 0), (0, 3), (1, 1)]}
@@ -169,12 +163,6 @@ def test_get_grid_layout_none_branches():
     assert _get_grid_layout(data, subcube=True, pixel_range=None) is None
 
 
-@pytest.mark.xfail(
-    reason="the grid layout of a subcube is computed from the data locations, whose "
-    "position lookup passes a (y, x) location tuple to numpy.arange instead of the "
-    "selected coordinate, so it raises TypeError",
-    strict=True,
-)
 def test_get_grid_layout_subcube():
     """The grid layout of a subcube has one column per x position and one row
     per y position."""
