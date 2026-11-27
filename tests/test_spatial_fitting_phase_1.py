@@ -14,18 +14,13 @@ from tests.helpers import (
     REFIT_FWHM,
     REFIT_MEAN,
     REFIT_N_CHANNELS,
+    RTOL_FIT,
     assert_close,
     dump_pickle,
     initialize_stage,
     make_refitting_field,
     make_spatial_fitting_stage,
 )
-
-#  Fitted values of the synthetic field: the refits are well-conditioned fits
-#  of a noiseless-adjacent single Gaussian, but they pass through the full
-#  least-squares machinery, so a small tolerance guards against
-#  platform-level floating-point differences.
-RTOL_FIT = 5e-2
 
 #  channels of the synthetic spectra used in the interval tests
 CHANNELS = np.arange(REFIT_N_CHANNELS, dtype=float)
@@ -95,7 +90,7 @@ def test_phase_1_refits_blended_fit(tmp_path):
 
     sp.spatial_fitting()
 
-    center = 12
+    center = sp.length // 2  # the blended center pixel of the 5x5 field
     assert sp.decomposition["N_components"][center] == 1
     assert_close(sp.decomposition["means_fit"][center], [REFIT_MEAN], rtol=RTOL_FIT)
     assert_close(sp.decomposition["amplitudes_fit"][center], [REFIT_AMP], rtol=RTOL_FIT)
@@ -116,7 +111,8 @@ def test_refit_with_flagged_neighbors(tmp_path):
 
     sp.spatial_fitting()
 
-    assert sorted(sp.neighbor_indices[4]) == [0, 1, 2, 3, 5, 6, 7, 8]
+    center = sp.length // 2  # the refitted center pixel of the 3x3 field
+    assert sorted(sp.neighbor_indices[center]) == [0, 1, 2, 3, 5, 6, 7, 8]
 
 
 def test_get_refit_interval_blended(tmp_path):
@@ -272,12 +268,13 @@ def make_stage_with_rejected_refits(tmp_path):
     normality test, so the new fit solution is always rejected. Only the
     blended flag applies to the center spectrum.
     """
-    center = 4
-    data, decomposition = make_refitting_field(size=3, blended_center=True, noise=False)
+    size = 3
+    center = size * size // 2
+    data, decomposition = make_refitting_field(size=size, blended_center=True, noise=False)
     decomposition["pvalue"][center] = 0.4
     decomposition["best_fit_rchi2"][center] = 1.0
     decomposition["best_fit_aicc"][center] = 100.0
-    sp = make_spatial_fitting_stage(tmp_path, size=3, blended_center=True)
+    sp = make_spatial_fitting_stage(tmp_path, size=size, blended_center=True)
     dump_pickle(data, sp.path_to_pickle_file)
     dump_pickle(decomposition, sp.path_to_decomp_file)
     initialize_stage(sp)
@@ -338,16 +335,17 @@ def make_stage_with_exhausted_neighbors(tmp_path):
     the only remaining refit option.
     """
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3, all_blended=True))
+    center = sp.length // 2
     sp.determine_spectra_for_flagging()
     sp.use_all_neighors = True
     sp.refitting_iteration = 2
     #  neighbor solutions of the previous iteration; the reversed order makes
     #  them differ from the current neighbor selection
-    sp.neighbor_indices[4] = np.array([8, 7, 6, 5, 3, 2, 1, 0])
+    sp.neighbor_indices[center] = np.array([8, 7, 6, 5, 3, 2, 1, 0])
     sp.mask_refitted = np.zeros(sp.length)
     sp.mask_broad_refit = np.zeros(sp.length, dtype=bool)
     sp.mask_rchi2_refit = sp._define_mask(key="best_fit_rchi2", limit=sp.rchi2_limit_refit, flag=sp.refit_rchi2)
-    sp.indices_refit = np.arange(9)
+    sp.indices_refit = np.arange(sp.length)
     sp.locations_refit = np.array(sp.location)[sp.indices_refit]
     return sp
 
@@ -357,10 +355,12 @@ def test_refit_with_grouped_neighbor_solutions(tmp_path):
     back to the grouped fit solution of all neighbors: the blended pairs of the
     neighboring spectra are averaged into a single component and refit."""
     sp = make_stage_with_exhausted_neighbors(tmp_path)
+    center = sp.length // 2
 
-    result = sp.refit_spectrum_phase_1(index=4, i=4)
+    #  i is an arbitrary list position of the refit routine, not a spectrum index
+    result = sp.refit_spectrum_phase_1(index=center, i=4)
 
-    assert result[0] == 4
+    assert result[0] == center
     assert result[3] is True
     assert result[1]["N_components"] == 1
     assert_close(result[1]["means_fit"], [REFIT_MEAN], rtol=RTOL_FIT)

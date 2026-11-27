@@ -223,7 +223,7 @@ def test_get_spectral_axis_from_header():
     expected = header["CRVAL3"] + header["CDELT3"] * np.arange(10)
     np.testing.assert_allclose(get_spectral_axis(header=header), expected, rtol=RTOL_CLOSE)
     np.testing.assert_allclose(
-        get_spectral_axis(header=header, to_unit=u.km / u.s), expected / 1000.0, rtol=RTOL_CLOSE
+        get_spectral_axis(header=header, to_unit=u.km / u.s), expected * (u.m / u.s).to(u.km / u.s), rtol=RTOL_CLOSE
     )
 
 
@@ -536,15 +536,21 @@ def test_get_slice_parameters():
 
 def test_get_slice_parameters_defaults_units():
     """Missing units default to degree for the spatial axes and m/s for the
-    spectral axis."""
+    spectral axis, giving the same slices as the call with explicit units."""
+    header = make_ppv_header()
+    x_min = int(header["CRPIX1"]) - 1
+    y_min = int(header["CRPIX2"]) - 1
+    z_min = int(header["CRPIX3"]) - 1
+
     with pytest.warns(UserWarning, match="unit"):
         slices = get_slice_parameters(
-            header=make_ppv_header(),
-            range_x_wcs=[49.5, 49.53],
-            range_y_wcs=[0.0, 0.04],
-            range_z_wcs=[10000.0, 12000.0],
+            header=header,
+            range_x_wcs=[header["CRVAL1"], header["CRVAL1"] + 3 * header["CDELT1"]],
+            range_y_wcs=[header["CRVAL2"], header["CRVAL2"] + 2 * header["CDELT2"]],
+            range_z_wcs=[header["CRVAL3"], header["CRVAL3"] + 4 * header["CDELT3"]],
         )
-    assert slices[2] == slice(2, 7)
+
+    assert slices == (slice(z_min, z_min + 6), slice(y_min, y_min + 4), slice(x_min, x_min + 5))
 
 
 def test_get_list_slice_params_from_path(tmp_path):
@@ -860,7 +866,7 @@ def test_transform_coordinates_to_pixel():
     ]
 
     with pytest.raises(Exception, match="astropy.units"):
-        transform_coordinates_to_pixel([49.5, 0.0, 10000.0], header)
+        transform_coordinates_to_pixel([header["CRVAL1"], header["CRVAL2"], header["CRVAL3"]], header)
 
 
 def test_combine_fields_comments():

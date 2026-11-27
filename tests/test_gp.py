@@ -4,10 +4,9 @@ import numpy as np
 import pytest
 
 from gausspyplus.decomposition.gp import GaussianDecomposer
-from tests.helpers import dump_pickle, make_training_set_dict
+from tests.helpers import RTOL_FIT, dump_pickle, make_training_set_dict
 
 ALPHA1 = 2.0  # regularization strength recovering the components of the synthetic spectra
-FIT_RTOL = 0.05  # relative tolerance for recovered fit values (loose: the seeded noise of the training spectra)
 
 
 @pytest.fixture
@@ -52,9 +51,9 @@ def test_single_spectrum_decomposition(decomposer):
     assert results["N_components"] == [1]
     #  the fit recovers the truth values of the synthetic component (the
     #  seeded noise of the training set limits the achievable precision)
-    np.testing.assert_allclose(results["amplitudes_fit"][0], training_set["amplitudes"][0], rtol=FIT_RTOL)
-    np.testing.assert_allclose(results["fwhms_fit"][0], training_set["fwhms"][0], rtol=FIT_RTOL)
-    np.testing.assert_allclose(results["means_fit"][0], training_set["means"][0], rtol=FIT_RTOL)
+    np.testing.assert_allclose(results["amplitudes_fit"][0], training_set["amplitudes"][0], rtol=RTOL_FIT)
+    np.testing.assert_allclose(results["fwhms_fit"][0], training_set["fwhms"][0], rtol=RTOL_FIT)
+    np.testing.assert_allclose(results["means_fit"][0], training_set["means"][0], rtol=RTOL_FIT)
 
 
 def test_failed_decomposition_is_reported(decomposer, monkeypatch, capsys):

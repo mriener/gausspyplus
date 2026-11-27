@@ -14,20 +14,22 @@ from gausspyplus.decomposition.gaussian_functions import (
 )
 from gausspyplus.training.training_set import GaussPyTrainingSet
 from tests.helpers import (
+    GRS_RMS_NOISE,
+    LINE_AMP,
+    LINE_FWHM,
+    LINE_MEAN,
     RTOL_EXACT,
+    RTOL_FIT,
     SerialPool,
+    assert_close,
     dump_pickle,
     make_ppv_header,
     make_training_set_dict,
 )
 
-RMS = 0.10634302494716603  # noise level of the test spectrum at position (31, 40); recorded as the asserted output of determine_noise in test_noise_estimation.py
-
 NCHAN, NY, NX = 100, 2, 2  # dimensions of the synthetic training-set cube
-LINE_AMP, LINE_FWHM, LINE_MEAN = 1.0, 8.0, 50.0  # Gaussian component of every synthetic spectrum
 NOISE_RMS = 0.05  # rms of the seeded noise added to the synthetic spectra
 CUBE_SEED = 1234  # seed of the noise added to the synthetic cube
-FIT_RTOL = 0.05  # relative tolerance for recovered fit values (loose: SLSQP on noisy data)
 STD_AMP = 2.0  # stddev of the Gaussian used in the fit-parameter checks
 
 
@@ -70,7 +72,7 @@ def test_get_maxima(grs_test_field):
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift)
     spectrum = grs_test_field[:, 31, 40]
     training_set = GaussPyTrainingSet()
-    maxima = training_set._get_maxima(spectrum, RMS)
+    maxima = training_set._get_maxima(spectrum, GRS_RMS_NOISE)
     assert np.array_equal(maxima, np.array([155, 187, 232]))
 
 
@@ -80,18 +82,17 @@ def test_gaussian_fitting(grs_test_field):
     training_set.n_channels = spectrum.size
     training_set.maxStddev = training_set.max_fwhm / 2.355 if training_set.max_fwhm is not None else None
     training_set.minStddev = training_set.min_fwhm / 2.355 if training_set.min_fwhm is not None else None
-    fit_values = training_set.gaussian_fitting(spectrum, RMS)
+    fit_values = training_set.gaussian_fitting(spectrum, GRS_RMS_NOISE)
     #  characterization test: fit values recorded from the current
     #  implementation on the reference dependency stack; compared with a
     #  tolerance since fitting results drift in the low digits between
     #  dependency versions (see tests/test_pipeline.py for details)
-    assert np.allclose(
+    assert_close(
         fit_values,
         [
             [0.49323248704016304, 182.4598447452132, 16.670207796744403],
             [0.6966674945382034, 232.65252631359184, 5.672850108091679],
         ],
-        rtol=1e-3,
     )
 
 
@@ -176,9 +177,9 @@ def test_decompose_returns_fit_results(tmp_path):
     training_set = make_training_set(tmp_path)
     result = training_set.decompose(index=0, i=0)
     assert isinstance(result, FitResults)
-    np.testing.assert_allclose(result.amplitude_values, [LINE_AMP], rtol=FIT_RTOL)
-    np.testing.assert_allclose(result.mean_values, [LINE_MEAN], rtol=FIT_RTOL)
-    np.testing.assert_allclose(result.fwhm_values, [LINE_FWHM], rtol=2 * FIT_RTOL)
+    np.testing.assert_allclose(result.amplitude_values, [LINE_AMP], rtol=RTOL_FIT)
+    np.testing.assert_allclose(result.mean_values, [LINE_MEAN], rtol=RTOL_FIT)
+    np.testing.assert_allclose(result.fwhm_values, [LINE_FWHM], rtol=2 * RTOL_FIT)
     assert result.rms_noise == NOISE_RMS
     assert result.position_yx == (0, 0)
     assert result.index == 0
@@ -297,6 +298,6 @@ def test_decompose_spectra_serial(tmp_path, monkeypatch):
         training_set_out["means"],
         training_set_out["fwhms"],
     ):
-        np.testing.assert_allclose(amplitudes, [LINE_AMP], rtol=FIT_RTOL)
-        np.testing.assert_allclose(means, [LINE_MEAN - 10.0 * location[1]], rtol=FIT_RTOL)
-        np.testing.assert_allclose(fwhms, [LINE_FWHM], rtol=2 * FIT_RTOL)
+        np.testing.assert_allclose(amplitudes, [LINE_AMP], rtol=RTOL_FIT)
+        np.testing.assert_allclose(means, [LINE_MEAN - 10.0 * location[1]], rtol=RTOL_FIT)
+        np.testing.assert_allclose(fwhms, [LINE_FWHM], rtol=2 * RTOL_FIT)

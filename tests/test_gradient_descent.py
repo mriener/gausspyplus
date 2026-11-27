@@ -224,6 +224,9 @@ def test_train_recovers_minimum_of_quadratic_objective():
     )
     assert alpha1 == pytest.approx(ALPHA_MINIMUM_1, abs=ALPHA_TOLERANCE)
     assert alpha2 == pytest.approx(ALPHA_MINIMUM_2, abs=ALPHA_TOLERANCE)
+    # characterization test (deterministic function; any change here indicates
+    # a bug, not dependency drift): convergence iteration recorded from the
+    # current implementation on the reference stack
     assert gd.iter_of_convergence == 37
     # derivative estimates are recorded for every iteration; the trailing window
     # means only from the first tested iteration (2 x window_size + 1) onward
@@ -298,6 +301,9 @@ def test_train_default_hyperparameters():
     )
     assert alpha1 == 3.0
     assert np.isnan(alpha2)
+    # characterization test (deterministic function; any change here indicates
+    # a bug, not dependency drift): convergence iteration recorded from the
+    # current implementation on the reference stack
     assert gd.iter_of_convergence == 7
 
 
@@ -314,5 +320,8 @@ def test_train_with_real_objective_converges(monkeypatch):
     assert alpha1 == 3.0
     assert np.isnan(alpha2)
     # convergence testing starts after 2 x window_size iterations and requires
-    # more than iterations_for_convergence stable iterations
+    # more than iterations_for_convergence stable iterations;
+    # characterization test (deterministic function; any change here indicates
+    # a bug, not dependency drift): value recorded from the current
+    # implementation on the reference stack
     assert gd.iter_of_convergence == 31

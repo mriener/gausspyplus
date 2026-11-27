@@ -15,8 +15,7 @@ from gausspyplus.preparation.noise_estimation import (
     mask_channels,
     pad_intervals,
 )
-
-RMS = 0.10634302494716603  # noise level of the test spectrum at position (31, 40); see test_get_rms_noise
+from tests.helpers import GRS_RMS_NOISE
 
 
 def test_determine_maximum_consecutive_channels():
@@ -30,7 +29,7 @@ def test_get_rms_noise(grs_test_field):
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift)
     spectrum = grs_test_field[:, 31, 40]
     rms_noise = determine_noise(spectrum)
-    assert np.allclose(rms_noise, RMS)
+    assert np.allclose(rms_noise, GRS_RMS_NOISE)
 
 
 def test_intervals_where_mask_is_true(grs_test_field):

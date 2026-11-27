@@ -16,10 +16,9 @@ import pytest
 
 from gausspyplus.decomposition.decompose import GaussPyDecompose
 from gausspyplus.decomposition.gaussian_functions import single_component_gaussian_model
-from tests.helpers import dump_pickle
+from tests.helpers import LINE_AMP, LINE_FWHM, LINE_MEAN, LINE_N_CHANNELS, dump_pickle
 
-N_CHANNELS = 100
-LINE_AMP, LINE_FWHM, LINE_MEAN = 1.0, 8.0, 50.0
+N_CHANNELS = LINE_N_CHANNELS
 NOISE_RMS = 0.05
 ALPHA1, ALPHA2 = 2.0, 6.0
 FIT_RTOL = 1e-3  # relative tolerance for recovered fit values of the noise-free line

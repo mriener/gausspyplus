@@ -13,7 +13,6 @@ docstring there).
 import numpy as np
 import pytest
 
-from gausspyplus.definitions.definitions import SettingsImproveFit
 from gausspyplus.definitions.model import Model
 from gausspyplus.definitions.spectrum import Spectrum
 from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
@@ -27,39 +26,32 @@ from gausspyplus.decomposition.gp_plus import (
     check_for_negative_residual,
     get_best_fit_model,
 )
-from tests.helpers import RTOL_EXACT
+from tests.helpers import (
+    LINE_AMP,
+    LINE_FWHM,
+    LINE_MEAN,
+    LINE_N_CHANNELS,
+    RTOL_EXACT,
+    SEPARATION_FACTOR,
+    make_improve_fit_settings,
+)
 
-N_CHANNELS = 100
+N_CHANNELS = LINE_N_CHANNELS
 RMS_NOISE = 0.1
-LINE_AMP, LINE_FWHM, LINE_MEAN = 1.0, 8.0, 50.0
 BLEND_SEED = 42  # seed of the noise on the blended-feature spectrum
-# minimum mean separation at which two identical Gaussian peaks are still
-# distinguishable (2 sigma), expressed in FWHM units: 2 / (2 * sqrt(2 * ln(2)))
-SEPARATION_FACTOR = 0.8493218
 
 
-def _settings_improve_fit(**overrides) -> SettingsImproveFit:
+def _settings_improve_fit(**overrides):
+    """Fit-improvement settings of the stage defaults, with the optional refit
+    stages disabled."""
     values = dict(
-        improve_fitting=True,
-        min_fwhm=1.0,
-        max_fwhm=None,
-        snr=3.0,
-        snr_fit=1.5,
-        significance=5.0,
-        snr_negative=3.0,
-        rchi2_limit=1.5,
         max_amp_factor=2.0,
         refit_neg_res_peak=False,
         refit_broad=False,
         refit_blended=False,
-        fwhm_factor=2.0,
-        separation_factor=SEPARATION_FACTOR,
-        exclude_means_outside_channel_range=True,
-        min_pvalue=0.01,
-        max_ncomps=None,
     )
     values.update(overrides)
-    return SettingsImproveFit(**values)
+    return make_improve_fit_settings(**values)
 
 
 def _spectrum(intensity_values=None, **kwargs):

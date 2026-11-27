@@ -12,10 +12,23 @@ from gausspyplus.decomposition.gaussian_functions import (
     single_component_gaussian_model,
 )
 from gausspyplus.processing.finalize import Finalize
-from tests.helpers import RTOL_CLOSE, dump_pickle, load_pickle, make_ppv_header
+from tests.helpers import (
+    CHANNEL_WIDTH_KMS,
+    REFIT_AMP,
+    REFIT_FWHM,
+    REFIT_MEAN,
+    REFIT_RMS,
+    RTOL_CLOSE,
+    dump_pickle,
+    load_pickle,
+    make_ppv_header,
+)
 
 NCHAN = 30  # channels per synthetic spectrum
-VELOCITY_INCREMENT_KMS = 0.5  # channel width of the synthetic header in km/s
+# the decomposition cube is stored as float32, so expectations computed in
+# float64 agree with the cube values only within the float32 rounding accuracy
+RTOL_FLOAT32 = 1e-5
+ATOL_FLOAT32 = 1e-5
 
 # synthetic fit solutions: one single-component spectrum and one
 # well-separated two-component spectrum; the third spectrum is masked
@@ -151,8 +164,8 @@ def test_initialize(tmp_path):
     assert finalize.location == [(0, 0), (1, 1), (1, 2)]
     np.testing.assert_array_equal(finalize.nan_mask.sum(), NCHAN)  # one all-NaN spectrum
     # velocity_increment and to_unit convert the m/s spectral axis to km/s
-    np.testing.assert_allclose(finalize.velocity_increment, VELOCITY_INCREMENT_KMS, rtol=RTOL_CLOSE)
-    np.testing.assert_allclose(finalize.to_unit, 1e-3, rtol=RTOL_CLOSE)
+    np.testing.assert_allclose(finalize.velocity_increment, CHANNEL_WIDTH_KMS, rtol=RTOL_CLOSE)
+    np.testing.assert_allclose(finalize.to_unit, (u.m / u.s).to(u.km / u.s), rtol=RTOL_CLOSE)
 
 
 def test_get_flag_blended():
@@ -192,9 +205,9 @@ def test_get_table_rows(tmp_path):
     np.testing.assert_allclose([first["amp"], second["amp"]], AMPS[1], rtol=RTOL_CLOSE)
     # channel m maps to (10.0 + 0.5 * m) km/s on the synthetic spectral axis
     np.testing.assert_allclose([first["VLSR"], second["VLSR"]], [15.0, 20.0], rtol=RTOL_CLOSE)
-    expected_vel_disps = [f / CONVERSION_STD_TO_FWHM * VELOCITY_INCREMENT_KMS for f in FWHMS[1]]
+    expected_vel_disps = [f / CONVERSION_STD_TO_FWHM * CHANNEL_WIDTH_KMS for f in FWHMS[1]]
     np.testing.assert_allclose([first["vel_disp"], second["vel_disp"]], expected_vel_disps, rtol=RTOL_CLOSE)
-    expected_int_tot = [area_of_gaussian(a, f * VELOCITY_INCREMENT_KMS) for a, f in zip(AMPS[1], FWHMS[1])]
+    expected_int_tot = [area_of_gaussian(a, f * CHANNEL_WIDTH_KMS) for a, f in zip(AMPS[1], FWHMS[1])]
     np.testing.assert_allclose([first["int_tot"], second["int_tot"]], expected_int_tot, rtol=RTOL_CLOSE)
     np.testing.assert_allclose(first["rms"], 0.05, rtol=RTOL_CLOSE)
     np.testing.assert_allclose(first["rchi2"], 1.2, rtol=RTOL_CLOSE)
@@ -269,24 +282,22 @@ def test_make_cube(tmp_path):
 
     cube = finalize.make_cube(mode="full_decomposition", get_data=True)
     expected_spectrum = multi_component_gaussian_model(AMPS[1], FWHMS[1], MEANS[1], channels)
-    np.testing.assert_allclose(cube[:, 1, 1], expected_spectrum, rtol=1e-5, atol=1e-5)
+    np.testing.assert_allclose(cube[:, 1, 1], expected_spectrum, rtol=RTOL_FLOAT32, atol=ATOL_FLOAT32)
     assert np.all(np.isnan(cube[:, 0, 2]))  # nan mask restored
     assert (tmp_path / "decomp" / "FITS" / "gpy_finalized_decomp.fits").exists()
 
     cube = finalize.make_cube(mode="main_component", get_data=True)
     expected_main = single_component_gaussian_model(4.0, 6.0, 20.0, channels)
-    np.testing.assert_allclose(cube[:, 1, 1], expected_main, rtol=1e-5, atol=1e-5)
+    np.testing.assert_allclose(cube[:, 1, 1], expected_main, rtol=RTOL_FLOAT32, atol=ATOL_FLOAT32)
 
     cube = finalize.make_cube(mode="integrated_intensity", get_data=True)
-    expected_int_tot = [area_of_gaussian(a, f * VELOCITY_INCREMENT_KMS) for a, f in zip(AMPS[1], FWHMS[1])]
-    np.testing.assert_allclose(cube[10, 1, 1], expected_int_tot[0], rtol=1e-5)
-    np.testing.assert_allclose(cube[20, 1, 1], expected_int_tot[1], rtol=1e-5)
+    expected_int_tot = [area_of_gaussian(a, f * CHANNEL_WIDTH_KMS) for a, f in zip(AMPS[1], FWHMS[1])]
+    np.testing.assert_allclose(cube[10, 1, 1], expected_int_tot[0], rtol=RTOL_FLOAT32)
+    np.testing.assert_allclose(cube[20, 1, 1], expected_int_tot[1], rtol=RTOL_FLOAT32)
 
 
-#  uniform single-component fit and rms of the dense field consumed by the
-#  spatial refitting finalize path
-FIELD_AMP, FIELD_FWHM, FIELD_MEAN = 5.0, 4.0, 15.0
-FIELD_RMS = 0.1
+#  the dense field of the spatial-refitting finalize path consumes the uniform
+#  single-component fit shared with the spatial refitting tests (helpers.REFIT_*)
 MASKED_PIXEL = 2  # pixel (0, 2) is masked in the dense field
 
 
@@ -299,7 +310,7 @@ def make_dense_field():
     """
     channels = np.arange(NCHAN, dtype=float)
     locations = [(y, x) for y in range(2) for x in range(3)]
-    spectra = [multi_component_gaussian_model([FIELD_AMP], [FIELD_FWHM], [FIELD_MEAN], channels) for _ in locations]
+    spectra = [multi_component_gaussian_model([REFIT_AMP], [REFIT_FWHM], [REFIT_MEAN], channels) for _ in locations]
     nan_mask = np.zeros((NCHAN, 2, 3), dtype=bool)
     nan_mask[:, 0, MASKED_PIXEL] = True
     pickled_data = {
@@ -307,7 +318,7 @@ def make_dense_field():
         "location": locations,
         "data_list": spectra,
         "x_values": channels,
-        "error": [[FIELD_RMS] for _ in locations],
+        "error": [[REFIT_RMS] for _ in locations],
         "header": make_ppv_header(nchan=NCHAN, ny=2, nx=3),
         "nan_mask": nan_mask,
         "signal_ranges": [np.array([[5, 25]]) for _ in locations],
@@ -317,9 +328,9 @@ def make_dense_field():
     decomposition = {
         "index_fit": list(range(6)),
         "N_components": ncomps,
-        "amplitudes_fit": [[FIELD_AMP] if n is not None else None for n in ncomps],
-        "fwhms_fit": [[FIELD_FWHM] if n is not None else None for n in ncomps],
-        "means_fit": [[FIELD_MEAN] if n is not None else None for n in ncomps],
+        "amplitudes_fit": [[REFIT_AMP] if n is not None else None for n in ncomps],
+        "fwhms_fit": [[REFIT_FWHM] if n is not None else None for n in ncomps],
+        "means_fit": [[REFIT_MEAN] if n is not None else None for n in ncomps],
         "amplitudes_fit_err": [[0.1] if n is not None else None for n in ncomps],
         "fwhms_fit_err": [[0.2] if n is not None else None for n in ncomps],
         "means_fit_err": [[0.02] if n is not None else None for n in ncomps],
@@ -438,4 +449,4 @@ def test_make_cube_main_beam_efficiency(tmp_path):
     cube = finalize.make_cube(mode="main_component", save=False, get_data=True)
 
     expected_main = single_component_gaussian_model(AMPS[1][1] / 0.5, FWHMS[1][1], MEANS[1][1], channels)
-    np.testing.assert_allclose(cube[:, 1, 1], expected_main, rtol=1e-5, atol=1e-5)
+    np.testing.assert_allclose(cube[:, 1, 1], expected_main, rtol=RTOL_FLOAT32, atol=ATOL_FLOAT32)

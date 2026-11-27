@@ -8,13 +8,14 @@ from astropy.io import fits
 
 from gausspyplus.decomposition.gaussian_functions import single_component_gaussian_model
 from gausspyplus.processing.moment_masking import MomentMask
-from tests.helpers import RTOL_CLOSE, make_ppv_header
+from tests.helpers import CHANNEL_WIDTH_KMS, RTOL_CLOSE, make_ppv_header
 
 NCHAN, NY, NX = 40, 6, 6  # dimensions of the synthetic moment-masking cube
 LINE_LOCATION = (2, 2)  # spectrum containing the synthetic emission line
 QUIET_LOCATION = (0, 5)  # pure-noise spectrum far outside the line's kernel
 NAN_LOCATION = (0, 0)  # spectrum that is fully masked as invalid
-VELOCITY_INCREMENT_KMS = 0.5  # channel width of the synthetic header in km/s
+#  Gaussian emission line added to the spectrum at LINE_LOCATION
+EMISSION_AMP, EMISSION_FWHM, EMISSION_MEAN = 5.0, 3.5, 20.0
 
 
 def make_moment_masking_cube():
@@ -26,7 +27,9 @@ def make_moment_masking_cube():
     """
     channels = np.arange(NCHAN, dtype=float)
     data = 0.05 * np.random.default_rng(42).normal(size=(NCHAN, NY, NX))
-    data[:, LINE_LOCATION[0], LINE_LOCATION[1]] += single_component_gaussian_model(5.0, 3.5, 20.0, channels)
+    data[:, LINE_LOCATION[0], LINE_LOCATION[1]] += single_component_gaussian_model(
+        EMISSION_AMP, EMISSION_FWHM, EMISSION_MEAN, channels
+    )
     data[:, NAN_LOCATION[0], NAN_LOCATION[1]] = np.nan
     return data, make_ppv_header(nchan=NCHAN, ny=NY, nx=NX)
 
@@ -118,9 +121,11 @@ def test_moment_masking_end_to_end(moment_masked):
     """Full moment masking of a synthetic cube: the line survives, noise is masked."""
     moment_mask = moment_masked
 
-    # the emission line is preserved at its original (unsmoothed) strength
-    assert moment_mask.data[20, LINE_LOCATION[0], LINE_LOCATION[1]] > 4.0
-    assert moment_mask.masking_cube[20, LINE_LOCATION[0], LINE_LOCATION[1]] == 1
+    # the emission line is preserved at its original (unsmoothed) strength:
+    # the line channel keeps most of its peak value, far above the noise level
+    peak_channel = int(EMISSION_MEAN)
+    assert moment_mask.data[peak_channel, LINE_LOCATION[0], LINE_LOCATION[1]] > 0.8 * EMISSION_AMP
+    assert moment_mask.masking_cube[peak_channel, LINE_LOCATION[0], LINE_LOCATION[1]] == 1
 
     # pure noise stays below the clipping threshold: the spectrum is fully masked
     np.testing.assert_array_equal(moment_mask.data[:, QUIET_LOCATION[0], QUIET_LOCATION[1]], 0)
@@ -153,5 +158,5 @@ def test_moment_map_integrated_intensity_in_km_s(moment_masked):
     moment_masked.make_moment_map(order=0)
     path_to_moment_map = Path(moment_masked.output_directory) / "cube_mom_0_map.fits"
     moment_data = fits.getdata(path_to_moment_map)
-    expected = VELOCITY_INCREMENT_KMS * np.nansum(moment_masked.data[:, LINE_LOCATION[0], LINE_LOCATION[1]])
+    expected = CHANNEL_WIDTH_KMS * np.nansum(moment_masked.data[:, LINE_LOCATION[0], LINE_LOCATION[1]])
     np.testing.assert_allclose(moment_data[LINE_LOCATION], expected, rtol=RTOL_CLOSE)

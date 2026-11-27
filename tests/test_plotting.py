@@ -33,11 +33,11 @@ from gausspyplus.plotting.plotting import (
     plot_spectra,
     shiftedColorMap,
 )
-from tests.helpers import dump_pickle
+from tests.helpers import LINE_FWHM, LINE_MEAN, LINE_N_CHANNELS, dump_pickle
 
-N_CHANNELS = 100
+N_CHANNELS = LINE_N_CHANNELS
 RMS_NOISE = 0.1
-LINE_AMP, LINE_FWHM, LINE_MEAN = 0.5, 8.0, 50.0
+LINE_AMP = 0.5  # half the amplitude of the shared synthetic line
 #  the per-figure capacity must be given explicitly: the dataclass default of
 #  the max_rows_per_figure field is not a usable value
 MAX_ROWS_PER_FIGURE = 50
@@ -355,8 +355,11 @@ def test_data_spectral_channels_from_header(tmp_path):
     dataset = Data(path_to_data_pickle=path)
 
     assert dataset.header is not None
-    np.testing.assert_allclose(dataset.spectral_channels[:3], [1.0, 1.1, 1.2])
-    assert dataset.spectral_channels[-1] == pytest.approx(10.9)
+    # channel i maps to (CRVAL3 + CDELT3 * i) m/s on the synthetic header's
+    # spectral axis, converted to km/s
+    expected = (HEADER["CRVAL3"] + HEADER["CDELT3"] * np.arange(N_CHANNELS)) * (u.m / u.s).to(u.km / u.s)
+    np.testing.assert_allclose(dataset.spectral_channels[:3], expected[:3])
+    assert dataset.spectral_channels[-1] == pytest.approx(expected[-1])
 
 
 def test_figure_layout_properties():
@@ -367,7 +370,7 @@ def test_figure_layout_properties():
     assert figure.n_rows_total == 2
     assert figure.multiple_pdfs is False
     assert figure.colsize == figure.rowsize
-    #  wide spectra make the columns wider
+    #  wide spectra make the columns wider: colsize = round(rowsize * n_channels / 659, 2)
     assert Figure(header=None, n_channels=800).colsize == pytest.approx(9.41)
     #  a fixed grid layout overrides the row count
     assert Figure(header=None, n_spectra=12, grid_layout=[4, 2]).n_rows_total == 2
@@ -401,7 +404,9 @@ def test_figure_max_rows_per_figure_capacity():
 
 def test_figure_fontsize():
     """The fontsize grows with the row size, down to the base size of 10."""
+    #  fontsize = 10 +/- int(rowsize - 4): int(7.75 - 4) = 3 -> 13
     assert Figure(header=None, rowsize=7.75).fontsize == 13
+    #  int(3.5 - 4) = int(-0.5) = 0 (int truncates toward zero) -> base size 10
     assert Figure(header=None, rowsize=3.5).fontsize == 10
 
 

@@ -3,6 +3,7 @@
 import pickle
 
 import numpy as np
+from astropy import units as u
 from astropy.wcs import WCS
 
 # Conventions used in this test suite:
@@ -74,9 +75,19 @@ RTOL_EXACT = 1e-12
 # - RTOL_CLOSE: agreement of values that pass through an astropy WCS/FITS
 #   round-trip, which introduces small floating-point differences.
 RTOL_CLOSE = 1e-6
+# - RTOL_FIT: fitted values recovered through the real least-squares
+#   machinery, where seeded noise and platform-level floating-point
+#   differences loosen the agreement with the known true parameters.
+RTOL_FIT = 5e-2
 
 
-def make_ppv_header(nchan=10, ny=5, nx=5, cdelt3=500.0):
+#  Default spectral channel width of the synthetic PPV header, in the FITS
+#  canonical m/s and in the km/s unit the finalize stage works with.
+CHANNEL_WIDTH_MS = 500.0
+CHANNEL_WIDTH_KMS = (CHANNEL_WIDTH_MS * u.m / u.s).to_value(u.km / u.s)
+
+
+def make_ppv_header(nchan=10, ny=5, nx=5, cdelt3=CHANNEL_WIDTH_MS):
     """Synthetic 3D PPV FITS header with distinct pixel scales along all axes.
 
     The spectral axis uses the FITS-canonical unit m/s (astropy normalizes
@@ -144,6 +155,21 @@ class SerialPool:
         pass
 
 
+#  characterization test value (deterministic function; any change here
+#  indicates a bug, not dependency drift): rms noise level of the GRS test
+#  field spectrum at position (31, 40), recorded from determine_noise on the
+#  reference stack.
+GRS_RMS_NOISE = 0.10634302494716603
+
+#  Synthetic single-component emission line shared by the decomposition,
+#  training-set and plotting tests: a Gaussian of unit amplitude on a
+#  100-channel grid.
+LINE_AMP = 1.0
+LINE_FWHM = 8.0
+LINE_MEAN = 50.0
+LINE_N_CHANNELS = 100
+
+
 def make_training_set_dict(n_spectra=2, n_channels=100, rms=0.05, seed=1234):
     """Synthetic AGD training set: single-component spectra with known truth values.
 
@@ -194,6 +220,12 @@ BLENDED_MEANS = [14.2, 15.5]
 BLENDED_AMPS = [3.0, 3.0]
 
 
+#  Separation factor of the GaussPy+ stage defaults: the minimum mean
+#  separation at which two identical Gaussian peaks are still distinguishable
+#  (2 sigma), expressed in FWHM units: 2 / (2 * sqrt(2 * ln(2))).
+SEPARATION_FACTOR = 0.8493218
+
+
 def make_improve_fit_settings(**overrides):
     """Fit-improvement settings of the decomposition stage, with the stage defaults.
 
@@ -217,7 +249,7 @@ def make_improve_fit_settings(**overrides):
         refit_broad=True,
         refit_blended=True,
         fwhm_factor=2.0,
-        separation_factor=0.8493218,
+        separation_factor=SEPARATION_FACTOR,
         exclude_means_outside_channel_range=True,
         min_pvalue=0.01,
         max_ncomps=None,

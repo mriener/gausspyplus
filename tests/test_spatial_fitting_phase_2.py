@@ -10,12 +10,13 @@ import numpy as np
 from gausspyplus.spatial_fitting.spatial_fitting import SpatialFitting
 from tests.helpers import (
     REFIT_MEAN,
+    RTOL_FIT,
     assert_close,
     initialize_stage,
     make_spatial_fitting_stage,
 )
 
-#  Default weights corresponding to weight_factor=2 (see SpatialFitting set-up routine):
+#  weights corresponding to weight_factor=2 (see SpatialFitting set-up routine):
 #  w_1 for immediate neighbors, w_2 for neighbors two pixels away.
 W_1 = 1 / 3
 W_2 = 1 / 6
@@ -159,13 +160,6 @@ def test_check_for_required_components():
     assert checks["n_centroids"] == {"1": 1}
 
 
-#  Fitted values of the synthetic field: the refits are well-conditioned fits
-#  of a single Gaussian, but they pass through the full least-squares
-#  machinery, so a small tolerance guards against platform-level
-#  floating-point differences.
-RTOL_FIT = 5e-2
-
-
 def test_phase_2_refits_incoherent_centroid(tmp_path):
     """The full phase 2 run replaces a fit whose centroid position is
     incoherent with its neighbors by the coherent single-component fit and
@@ -180,7 +174,7 @@ def test_phase_2_refits_incoherent_centroid(tmp_path):
 
     sp.spatial_fitting(continuity=True)
 
-    center = 12
+    center = sp.length // 2  # the center pixel with the incoherent centroid
     assert sp.decomposition["N_components"][center] == 1
     assert_close(sp.decomposition["means_fit"][center], [REFIT_MEAN], rtol=RTOL_FIT)
     assert sp.decomposition["refit_iteration"][center] == 1
@@ -191,6 +185,7 @@ def test_choose_new_fit_requires_centroids_in_interval(tmp_path):
     """A new fit is only accepted in phase 2 if it contains the centroid
     positions required by the neighbors."""
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=5, fwhm=2.0, phase_two=True))
+    center = sp.length // 2
     sp.determine_spectra_for_flagging()
     fit_results = {
         "amplitudes_fit": [5.0],
@@ -204,10 +199,10 @@ def test_choose_new_fit_requires_centroids_in_interval(tmp_path):
     }
 
     outside = dict(fit_results, means_fit=[28.0])
-    assert not sp._choose_new_fit(fit_results=outside, index=12, interval=[13.0, 17.0], n_centroids=1)
+    assert not sp._choose_new_fit(fit_results=outside, index=center, interval=[13.0, 17.0], n_centroids=1)
 
     inside = dict(fit_results, means_fit=[15.0])
-    assert sp._choose_new_fit(fit_results=inside, index=12, interval=[13.0, 17.0], n_centroids=1)
+    assert sp._choose_new_fit(fit_results=inside, index=center, interval=[13.0, 17.0], n_centroids=1)
 
 
 def test_replace_flagged_interval_with_updated_fit_results(tmp_path):
@@ -221,6 +216,7 @@ def test_replace_flagged_interval_with_updated_fit_results(tmp_path):
     interval.
     """
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=5, fwhm=2.0, center_mean=22.0, phase_two=True))
+    center = sp.length // 2
     updated_fit_results = {
         "amplitudes_fit": [5.0],
         "fwhms_fit": [2.0],
@@ -229,10 +225,10 @@ def test_replace_flagged_interval_with_updated_fit_results(tmp_path):
     }
 
     fit_components = sp._replace_flagged_interval(
-        index=12,
-        index_neighbor=11,
-        intensity_values=sp.data[12],
-        rms=sp.errors[12][0],
+        index=center,
+        index_neighbor=center - 1,  # the neighbor directly left of the center pixel
+        intensity_values=sp.data[center],
+        rms=sp.errors[center][0],
         interval=[13.0, 17.0],
         updated_fit_results=updated_fit_results,
     )
