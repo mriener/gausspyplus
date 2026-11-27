@@ -1,6 +1,7 @@
 """Tests for the fit quality criteria (decomposition/fit_quality_checks.py)."""
 
 import numpy as np
+import pytest
 from scipy.stats import kstest, normaltest
 
 from gausspyplus.decomposition.fit_quality_checks import (
@@ -8,6 +9,7 @@ from gausspyplus.decomposition.fit_quality_checks import (
     determine_significance,
     get_pvalue_from_kstest,
     get_pvalue_from_normaltest,
+    goodness_of_fit,
     negative_residuals,
 )
 from tests.helpers import RTOL_EXACT
@@ -141,3 +143,18 @@ def test_negative_residuals_flags_components():
         means=[30.0, 10.0],
     )
     np.testing.assert_array_equal(flags, [1, 0])
+
+
+@pytest.mark.xfail(
+    reason="the AICc correction divides by the number of unused data points, which is zero when "
+    "the fitted interval contains exactly one channel more than the fit has free parameters",
+    strict=True,
+)
+def test_goodness_of_fit_aicc_fully_determined_fit():
+    """The goodness of fit of a fully determined fit is computable: the fit
+    reproduces the data exactly, so its reduced chi-square value is zero."""
+    data = _residual_noise(7)
+
+    rchi2, aicc = goodness_of_fit(data, data, RMS, ncomps_fit=2, get_aicc=True)
+
+    assert rchi2 == 0.0
