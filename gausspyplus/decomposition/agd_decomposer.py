@@ -217,6 +217,7 @@ def AGD(
         amps=agd_phase1["amps"], fwhms=agd_phase1["fwhms"], means=agd_phase1["means"]
     )
     ncomps_guess_phase2 = 0  # Default
+    agd_phase2 = None  # Default
     params_fit_phase1 = []  # Default
     residuals = data  # Default
 

@@ -86,12 +86,6 @@ def test_single_spectrum_two_phase():
     _assert_recovered_line(results)
 
 
-@pytest.mark.xfail(
-    reason="the fit-stage plot of a one-phase decomposition references a variable that is "
-    "only assigned during two-phase decomposition, so the single-spectrum path (which "
-    "enables plotting) raises UnboundLocalError",
-    strict=True,
-)
 def test_single_spectrum_one_phase():
     """The single-spectrum path in one-phase mode decomposes the spectrum."""
     stage = _decomposer()
