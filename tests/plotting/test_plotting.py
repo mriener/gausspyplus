@@ -234,12 +234,6 @@ def test_get_title():
     assert _get_title(spectrum, 5) == "Idx=5 (Idx$_{data}$=0), X=4, Y=3, N$_{comp}$=2, $\\chi_{red}^{2}$=1.234"
 
 
-@pytest.mark.xfail(
-    reason="a spectrum without a position is rejected by the unpacking of the position "
-    "before the empty-position guard can handle it, so the title of such a spectrum "
-    "raises TypeError",
-    strict=True,
-)
 def test_get_title_without_position():
     """A spectrum without a position gets a title without a location."""
     assert _get_title(SpectrumTuple(), 5) == "Idx=5"

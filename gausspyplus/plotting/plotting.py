@@ -169,7 +169,7 @@ def _plot_signal_ranges(ax, spectrum, spectral_channels, signal_ranges):
 
 def _get_title(spectrum, idx):
     idx_string = "" if spectrum.index is None or spectrum.index == idx else f" (Idx$_{{data}}$={spectrum.index})"
-    y_pos, x_pos = spectrum.position_yx
+    y_pos, x_pos = spectrum.position_yx if spectrum.position_yx is not None else (None, None)
     loc_string = "" if y_pos is None else f", X={x_pos}, Y={y_pos}"
     ncomps_string = "" if spectrum.n_fit_components is None else f", N$_{{comp}}$={spectrum.n_fit_components}"
     rchi2_string = (
