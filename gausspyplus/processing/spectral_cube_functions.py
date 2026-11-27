@@ -18,10 +18,7 @@ from datetime import datetime, timezone
 from tqdm import tqdm
 
 from gausspyplus.utils.output import format_warning, say
-from gausspyplus.preparation.noise_estimation import (
-    determine_maximum_consecutive_channels,
-    determine_noise,
-)
+from gausspyplus.preparation.noise_estimation import determine_maximum_consecutive_channels
 
 warnings.showwarning = format_warning
 
@@ -1009,8 +1006,8 @@ def spectral_smoothing(
     )
     kernel = Gaussian1DKernel(gaussian_width)
 
-    #  the next line doesn't work because of a bug in spectral_cube
-    #  the new_cube.mask attribute is set to None if cube is defined with data=X and header=X instead of reading it in from the cube; this leads to an error with spectral_smooth
+    # the next line doesn't work because of a bug in spectral_cube
+    # the new_cube.mask attribute is set to None if cube is defined with data=X and header=X instead of reading it in from the cube; this leads to an error with spectral_smooth
     # new_cube = cube.spectral_smooth(kernel)
     # data = new_cube.hdu.data
     # header = new_cube.hdu.header
@@ -1301,7 +1298,16 @@ def _clip_noise_below_threshold(
         import gausspyplus.parallel_processing.parallel_processing
 
         gausspyplus.parallel_processing.parallel_processing.init(
-            [locations, determine_noise, [data, max_consecutive_channels, pad_channels]]
+            [
+                locations,
+                [
+                    data,
+                    max_consecutive_channels,
+                    pad_channels,
+                    # no fallback rms: spectra whose noise cannot be determined are masked out
+                    None,
+                ],
+            ]
         )
 
         results_list = gausspyplus.parallel_processing.parallel_processing.func(use_ncpus=use_ncpus, function="noise")
@@ -1421,18 +1427,19 @@ def _get_moment_map(
     vel_unit: u.Quantity = u.km / u.s,
 ) -> fits.HDUList:
     """Produce moment map."""
-    wcs = WCS(header)
-
-    #  convert from the velocity unit of the cube to the desired unit
-    factor = wcs.wcs.cunit[2].to(vel_unit)
-    wcs.wcs.cunit[2] = vel_unit
-    wcs.wcs.cdelt[2] *= factor
-    wcs.wcs.crval[2] *= factor
-
-    header.update(wcs.to_header())
+    # convert the spectral axis keywords from the cube's velocity unit to the
+    # requested one; the keywords are scaled on a copy, because writing an
+    # in-memory WCS back to a header renormalizes velocity axes to their
+    # canonical unit and would undo the conversion, and the header handed
+    # over by the caller keeps its native unit
+    factor = WCS(header).wcs.cunit[2].to(vel_unit)
+    header = header.copy()
+    header["CDELT3"] *= factor
+    header["CRVAL3"] *= factor
+    header["CUNIT3"] = vel_unit.to_string()
 
     bunit = u.Unit("")
-    velocity_bin = wcs.wcs.cdelt[2]
+    velocity_bin = header["CDELT3"]
     spectral_channels = get_spectral_axis(header=header, to_unit=vel_unit)
 
     moment_data = np.zeros(data.shape[1:])
@@ -1617,15 +1624,17 @@ def _get_pv_map(
         Header/Data unit of the resulting FITS array.
 
     """
-    wcs = WCS(header)
-    if wcs.wcs.cunit[2] == "":
-        warnings.warn("Assuming m/s as spectral unit")
-        wcs.wcs.cunit[2] = u.m / u.s
-    factor = wcs.wcs.cunit[2].to(vel_unit)
-    wcs.wcs.cunit[2] = vel_unit
-    wcs.wcs.cdelt[2] *= factor
-    wcs.wcs.crval[2] *= factor
-    header.update(wcs.to_header())
+    # convert the spectral axis keywords from the cube's velocity unit to the
+    # requested one; the keywords are scaled on a copy, because writing an
+    # in-memory WCS back to a header renormalizes velocity axes to their
+    # canonical unit and would undo the conversion, and the header handed
+    # over by the caller keeps its native unit. An absent or empty spectral
+    # unit defaults to m/s in the WCS.
+    factor = WCS(header).wcs.cunit[2].to(vel_unit)
+    header = header.copy()
+    header["CDELT3"] *= factor
+    header["CRVAL3"] *= factor
+    header["CUNIT3"] = vel_unit.to_string()
 
     data = np.nansum(data[slice_z, :, :], sum_over_axis)
 
@@ -1724,7 +1733,7 @@ def pv_map(
         )
 
     wcs = WCS(header)
-    #  have to reverse the axis since we change between FITS and np standards
+    # have to reverse the axis since we change between FITS and np standards
     if sum_over_latitude:
         sum_over_axis = wcs.wcs.naxis - wcs.wcs.lat - 1
     else:

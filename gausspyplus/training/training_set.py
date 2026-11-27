@@ -338,8 +338,8 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
     @staticmethod
     def _perform_fit(initial_fit_model, channels, spectrum):
         fitter = fitting.SLSQPLSQFitter()
-        #  'verblevel' is the verbosity kwarg of astropy's SLSQP optimizer; it
-        #  is forwarded to scipy's fmin_slsqp as its 'disp' argument.
+        # 'verblevel' is the verbosity kwarg of astropy's SLSQP optimizer; it
+        # is forwarded to scipy's fmin_slsqp as its 'disp' argument.
         return fitter(initial_fit_model, channels, spectrum, verblevel=False)
 
     @staticmethod

@@ -150,7 +150,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if self.pixel_range is not None:
             self._mask_out_beyond_pixel_range()
 
-        #  starting condition so that refitting iteration can start
+        # starting condition so that refitting iteration can start
         # self.mask_refitted = np.ones(1)
         # TODO: Make mask_refitted a boolean array
         self.mask_refitted = np.ones(self.n_indices)
@@ -285,8 +285,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if fwhms is None or len(fwhms) < 2:
             return False
         # In case of multiple fit parameters select the one with the largest FWHM value and check whether it
-        #  exceeds the second largest FWHM value in that spectrum by a factor of 'self.fwhm_factor'; also check if
-        #  the absolute difference of their values exceeds 'self.fwhm_separation' to avoid narrow components.
+        # exceeds the second largest FWHM value in that spectrum by a factor of 'self.fwhm_factor'; also check if
+        # the absolute difference of their values exceeds 'self.fwhm_separation' to avoid narrow components.
         fwhms = sorted(fwhms)
         return (fwhms[-1] > self.fwhm_factor * fwhms[-2]) and (fwhms[-1] - fwhms[-2]) > self.fwhm_separation
 
@@ -300,8 +300,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
 
         # Check if the fit component with the largest FWHM value of a spectrum satisfies the criteria to be flagged as
-        #  a broad component by comparing it to the largest FWHM values of its 8 immediate neighbors.
-        #  The input 2D array consists of the maximum FWHM fit component per spectrum.
+        # a broad component by comparing it to the largest FWHM values of its 8 immediate neighbors.
+        # The input 2D array consists of the maximum FWHM fit component per spectrum.
         is_broad_compared_to_fit_components_of_neighbors = (
             ndimage.generic_filter(
                 input=np.array(
@@ -497,13 +497,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _stopping_criterion(self, n_refit_list: List) -> bool:
         """Check if spatial refitting iterations should be stopped."""
-        #  stop refitting if the user-defined maximum number of iterations are reached
+        # stop refitting if the user-defined maximum number of iterations are reached
         if self.refitting_iteration >= self.max_refitting_iteration:
             return True
-        #  stop refitting if the number of spectra selected for refitting is identical to a previous iteration
+        # stop refitting if the number of spectra selected for refitting is identical to a previous iteration
         if n_refit_list in self.list_n_refit:
             return True
-        #  stop refitting if the number of spectra selected for refitting got higher than in the previous iteration for each user-defined criterion
+        # stop refitting if the number of spectra selected for refitting got higher than in the previous iteration for each user-defined criterion
         if self.refitting_iteration > 0:
             return all(n_refit_list[i] >= min(n[i] for n in self.list_n_refit) for i in range(len(n_refit_list)))
 
@@ -511,13 +511,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         """Refit spectra with multiprocessing routine."""
         say(f"\nstart refit iteration #{self.refitting_iteration}...", logger=self.logger)
 
-        #  initialize the multiprocessing routine
+        # initialize the multiprocessing routine
 
         import gausspyplus.parallel_processing.parallel_processing
 
         gausspyplus.parallel_processing.parallel_processing.init([self.indices_refit, [self]])
 
-        #  try to refit spectra via the multiprocessing routine
+        # try to refit spectra via the multiprocessing routine
         results_list = gausspyplus.parallel_processing.parallel_processing.func(
             use_ncpus=self.use_ncpus,
             function="refit_phase_2" if self.phase_two else "refit_phase_1",
@@ -527,7 +527,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if self._finalize:
             return results_list
 
-        #  reset the mask for spectra selected for refitting
+        # reset the mask for spectra selected for refitting
         self.mask_refitted = np.zeros(self.n_indices)
 
         keys = [
@@ -547,7 +547,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         count_selected, count_refitted = 0, 0
 
-        #  collect results of the multiprocessing routine
+        # collect results of the multiprocessing routine
 
         for i, item in enumerate(results_list):
             if not isinstance(item, list):
@@ -565,7 +565,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 for key in keys:
                     self.decomposition[key][index] = fit_results[key]
 
-        #  print statistics of the refitting iteration to the terminal
+        # print statistics of the refitting iteration to the terminal
 
         refit_percent = 0 if count_selected == 0 else count_refitted / count_selected
         text = textwrap.dedent(f"""
@@ -575,7 +575,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             ***""")
         say(text, logger=self.logger)
 
-        #  check if one of the stopping criteria is fulfilled
+        # check if one of the stopping criteria is fulfilled
 
         if self.phase_two:
             if self._stopping_criterion([count_refitted]):
@@ -621,7 +621,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if indices_neighbors.size > 1:
             # Sort neighboring fit solutions according to lowest value of reduced chi-square.
             # TODO: change this so that this gets sorted according to the lowest difference of the reduced chi-square
-            #  values to the ideal value of 1 to prevent using fit solutions that 'overfit' the data
+            # values to the ideal value of 1 to prevent using fit solutions that 'overfit' the data
             sort_criterion = (
                 self.count_flags[indices_neighbors]
                 if include_flagged
@@ -744,14 +744,14 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             - is_successful_refit: states whether the refit was successful.
         """
 
-        #  prepare fit parameter values of all unflagged neighboring fit solutions for the grouping
+        # prepare fit parameter values of all unflagged neighboring fit solutions for the grouping
         amps, means, fwhms = self._get_initial_values(indices_neighbors)
         is_successful_refit = False
 
-        #  Group fit parameter values of all unflagged neighboring fit solutions and try to refit the spectrum with the
-        #  new resulting average fit parameter values. First we try to group the fit solutions only by their mean
-        #  position values. If this does not yield a new successful refit, we group the fit solutions by their mean
-        #  position and FWHM values.
+        # Group fit parameter values of all unflagged neighboring fit solutions and try to refit the spectrum with the
+        # new resulting average fit parameter values. First we try to group the fit solutions only by their mean
+        # position values. If this does not yield a new successful refit, we group the fit solutions by their mean
+        # position and FWHM values.
 
         for split_fwhm in [False, True]:
             fit_components = group_fit_solutions(
@@ -771,17 +771,17 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 fwhm_separation=self.fwhm_separation,
             )
 
-            #  try refit with the new average fit solution values
+            # try refit with the new average fit solution values
 
             if len(fit_components.keys()) > 0:
                 fit_results = self._gaussian_fitting(
                     spectrum=spectrum,
                     fit_components=fit_components,
                 )
-                is_successful_refit = True
                 if fit_results is None:
                     continue
                 if self._choose_new_fit(fit_results, index):
+                    is_successful_refit = True
                     return fit_results, is_successful_refit
 
         return None, is_successful_refit
@@ -799,11 +799,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         return (
             self.refitting_iteration > 1
-            #  check if spectrum was selected for refitting in any of the  previous iterations
+            # check if spectrum was selected for refitting in any of the  previous iterations
             and self.neighbor_indices[index] is not None
-            #  check if neighbor was used in that refitting iteration
+            # check if neighbor was used in that refitting iteration
             and index_neighbor in self.neighbor_indices[index]
-            #  check if neighbor was refit in previous iteration
+            # check if neighbor was refit in previous iteration
             and not self.mask_refitted[index_neighbor]
         )
 
@@ -839,13 +839,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         is_successful_refit = False
 
         for index_neighbor in indices_neighbors:
-            #  check whether to use the neighboring fit solution or skip it
+            # check whether to use the neighboring fit solution or skip it
             if self._skip_index_for_refitting(index, index_neighbor):
                 continue
 
-            #  try to only replace part of the fit solution with new initial guesses from the neighboring fit solution
-            #  for components flagged as broad, blended, or causing a negative residual feature. Otherwise use the
-            #  entire fit solution of the neighboring spectrum.
+            # try to only replace part of the fit solution with new initial guesses from the neighboring fit solution
+            # for components flagged as broad, blended, or causing a negative residual feature. Otherwise use the
+            # entire fit solution of the neighboring spectrum.
 
             # TODO: check if this if-elif condition is correct and can be simplified
             if flag in {"broad", "blended", "residual"}:
@@ -873,14 +873,12 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             if fit_components is None:
                 continue
 
-            #  try to refit with new fit solution
+            # try to refit with new fit solution
 
             fit_results = self._gaussian_fitting(
                 spectrum=spectrum,
                 fit_components=fit_components,
             )
-            # TODO: Does setting is_successful_refit to True here make sense?
-            is_successful_refit = True
             if fit_results is None:
                 continue
             if self._choose_new_fit(
@@ -890,6 +888,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 interval=interval,
                 n_centroids=n_centroids,
             ):
+                is_successful_refit = True
                 return fit_results, is_successful_refit
 
         return None, is_successful_refit
@@ -915,7 +914,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         [lower, upper].
         """
 
-        #  for component flagged as broad select the interval [mean - FWHM, mean + FWHM]
+        # for component flagged as broad select the interval [mean - FWHM, mean + FWHM]
         if flag == "blended":
             params = amps + fwhms + means
             separation_factor = self.decomposition["improve_fit_settings"].separation_factor
@@ -929,20 +928,26 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         elif flag == "residual":
             settings_improve_fit = self.decomposition["improve_fit_settings"]
 
-            #  TODO: What if multiple negative residual features occur in one spectrum?
+            # the negative residual check needs the fitted components to
+            # compute the residual and identify the component causing a
+            # negative residual feature
+            model = Model(
+                spectrum=Spectrum(
+                    intensity_values=intensity_values,
+                    channels=self.channels,
+                    rms_noise=rms,
+                )
+            )
+            model.parameters = amps + fwhms + means
+
+            # TODO: What if multiple negative residual features occur in one spectrum?
             idx = check_for_negative_residual(
-                model=Model(
-                    spectrum=Spectrum(
-                        intensity_values=intensity_values,
-                        channels=self.channels,
-                        rms_noise=rms,
-                    )
-                ),
+                model=model,
                 settings_improve_fit=settings_improve_fit,
                 get_idx=True,
             )
             if idx is None:
-                #  TODO: check if self.channels[-1] causes problems
+                # TODO: check if self.channels[-1] causes problems
                 return [self.channels[0], self.channels[-1]]
             lower = max(0, means[idx] - fwhms[idx])
             upper = means[idx] + fwhms[idx]
@@ -973,7 +978,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         :return: Dictionary containing updated initial guesses for the fit solution.
         """
 
-        #  for phase 2 of the spatially coherent refitting; if fit solution was already updated in previous iteration
+        # for phase 2 of the spatially coherent refitting; if fit solution was already updated in previous iteration
         if updated_fit_results is not None:
             amps = updated_fit_results["amplitudes_fit"]
             fwhms = updated_fit_results["fwhms_fit"]
@@ -985,7 +990,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             means = self.decomposition["means_fit"][index]
             means_err = self.decomposition["means_fit_err"][index]
 
-        #  remove fit solution(s) of fit component(s) that are causing the flagged feature
+        # remove fit solution(s) of fit component(s) that are causing the flagged feature
 
         if interval is None:
             interval = self._get_refit_interval(
@@ -1003,20 +1008,20 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         means = remove_elements_at_indices(means, indices)
         means_err = remove_elements_at_indices(means_err, indices)
 
-        #  get new initial guess(es) for removed component(s) from neighboring fit solution
+        # get new initial guess(es) for removed component(s) from neighboring fit solution
 
         amps_new = self.decomposition["amplitudes_fit"][index_neighbor]
         fwhms_new = self.decomposition["fwhms_fit"][index_neighbor]
         means_new = self.decomposition["means_fit"][index_neighbor]
         means_err_new = self.decomposition["means_fit_err"][index_neighbor]
 
-        #  check which of the neighboring fit components overlap with the interval containing the flagged feature(s)
+        # check which of the neighboring fit components overlap with the interval containing the flagged feature(s)
         indices, interval = indices_of_fit_components_in_interval(fwhms=fwhms_new, means=means_new, interval=interval)
 
         if len(indices) == 0:
             return
 
-        #  discard all neighboring fit components not overlappting with the interval containing the flagged feature(s)
+        # discard all neighboring fit components not overlappting with the interval containing the flagged feature(s)
         remove_indices = np.delete(np.arange(len(amps_new)), indices)
         amps_new = remove_elements_at_indices(amps_new, remove_indices)
         fwhms_new = remove_elements_at_indices(fwhms_new, remove_indices)
@@ -1026,7 +1031,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if len(amps_new) == 0:
             return
 
-        #  get best fit with new fit solution(s) for only the interval that contained the removed components
+        # get best fit with new fit solution(s) for only the interval that contained the removed components
 
         idx_lower = int(interval[0])
         idx_upper = int(interval[1]) + 2
@@ -1055,7 +1060,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if fit_results is None:
             return
 
-        #  create new dictionary of fit solution(s) by combining new fit component(s) taken from neighboring spectrum with the remaining fit component(s) outside the flagged interval
+        # create new dictionary of fit solution(s) by combining new fit component(s) taken from neighboring spectrum with the remaining fit component(s) outside the flagged interval
 
         fit_components = {}
         for amp, fwhm, mean, mean_err in zip(
@@ -1105,7 +1110,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         :return: Updated dictionary of fit components.
         """
 
-        #  TODO: add here also mean +/- stddev??
+        # TODO: add here also mean +/- stddev??
 
         fit_components[str(len(fit_components) + 1)] = {
             "amp_ini": amp,
@@ -1235,11 +1240,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             else (0, 0)
         )
 
-        #  only for phase 2: do not accept the new fit if there was no improvement for the centroid positions required in 'interval'
+        # only for phase 2: do not accept the new fit if there was no improvement for the centroid positions required in 'interval'
         if (n_centroids is not None) and (flag_centroids_new > 1):
             return False
 
-        #  compute total flag values
+        # compute total flag values
         n_flags_old, n_flags_new = np.array(
             [
                 (flag_blended_old, flag_blended_new),
@@ -1252,7 +1257,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             ]
         ).sum(axis=0)
 
-        #  do not accept new fit if the total flag value increased
+        # do not accept new fit if the total flag value increased
         if n_flags_new > n_flags_old:
             return False
 
@@ -1345,11 +1350,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         :return: Dictionary containing information about the fit results.
         """
 
-        #  correct dictionary key
+        # correct dictionary key
         settings_improve_fit = self.decomposition["improve_fit_settings"]
         settings_improve_fit.max_amp = settings_improve_fit.max_amp_factor * np.max(spectrum.intensity_values)
 
-        #  set limits for fit parameters
+        # set limits for fit parameters
         params, params_min, params_max = [], [], []
         for key in ["amp", "fwhm", "mean"]:
             for nr in fit_components.keys():
@@ -1357,7 +1362,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 params_min.append(fit_components[nr][f"{key}_bounds"][0])
                 params_max.append(fit_components[nr][f"{key}_bounds"][1])
 
-        #  get new best fit
+        # get new best fit
         model = get_best_fit_model(
             model=Model(spectrum=spectrum),
             params_fit=params,
@@ -1366,8 +1371,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             params_max=params_max,
         )
 
-        #  check for unfit residual peaks
-        #  TODO: set fitted_residual_peaks to input offset positions??
+        # check for unfit residual peaks
+        # TODO: set fitted_residual_peaks to input offset positions??
         fitted_residual_peaks = []
         new_fit = True
 
@@ -1422,7 +1427,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
 
     #
-    #  --- Phase 2: Refitting towards coherence in centroid positions ---
+    # --- Phase 2: Refitting towards coherence in centroid positions ---
     #
 
     def _get_n_centroid(self, n_centroids: np.ndarray, weights: np.ndarray) -> int:
@@ -1468,7 +1473,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             for key, interval in enumerate(intervals, start=1)
         }
         # TODO: The following lines also appear in _check_continuity_centroids; should this be refactored into its own
-        #  method?
+        # method?
         means_of_neighbors = [self.decomposition["means_fit"][idx] for idx in indices_neighbors]
         # estimate the expected number of centroids for interval
         ncomps_per_interval = {
@@ -1693,7 +1698,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         is_successful_refit = False
         fit_results, best_fit_results = None, None
-        #  TODO: check if this is correct:
+        # TODO: check if this is correct:
         indices_neighbors = []
         spatial_coherence_refit_requirements = self._check_for_required_components(
             idx=index,

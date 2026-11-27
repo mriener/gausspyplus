@@ -75,20 +75,17 @@ def test_add_noise_saves_next_to_input_by_default(tmp_path):
     assert (tmp_path / "cube_w_noise.fits").exists()
 
 
-@pytest.mark.xfail(
-    reason="the noise estimation without a supplied noise map hands its arguments to the "
-    "parallel processing interface in a structure it does not accept, so it crashes before "
-    "any noise value is estimated",
-    strict=True,
-)
 def test_clip_noise_below_threshold_without_noise_map():
     """Values are clipped below a per-spectrum noise estimate when no noise map
-    is supplied."""
-    data = np.zeros((10, 2, 2))
+    is supplied: most channels of a pure-noise cube fall below the threshold
+    and are set to zero."""
+    rng = np.random.RandomState(42)
+    data = rng.normal(0.0, 1.0, size=(100, 2, 2))
 
     clipped = _clip_noise_below_threshold(data.copy(), snr=3, use_ncpus=1)
 
-    assert clipped.shape == (10, 2, 2)
+    assert clipped.shape == data.shape
+    assert (clipped != 0).sum() < (data != 0).sum()
 
 
 # Synthetic line profile of the moment and smoothing tests: a Gaussian with
@@ -129,12 +126,6 @@ def test_moment_map_orders():
     np.testing.assert_allclose(moment2.data[0, 0], expected_deviation, rtol=1e-2)
 
 
-@pytest.mark.xfail(
-    reason="moment-0 maps come out 1000x too large: the velocity bin is read after the WCS "
-    "round trip renormalized the spectral axis back to m/s, so the integrated intensity is "
-    "computed in the native unit instead of the requested one",
-    strict=True,
-)
 def test_moment_map_integrated_intensity_in_requested_unit():
     """The moment-0 value is the summed spectrum times the velocity bin in the
     requested velocity unit."""
@@ -193,12 +184,6 @@ def test_pv_map():
     assert pv_lng.header["COMMENT"] == "pv comment"
 
 
-@pytest.mark.xfail(
-    reason="the spectral axis of the PV map keeps the native unit of the cube: the requested "
-    "velocity unit is not applied because the WCS round trip renormalizes velocity axes back "
-    "to m/s",
-    strict=True,
-)
 def test_pv_map_velocity_axis_in_requested_unit():
     """The velocity axis of the PV map is converted to the requested unit."""
     hdu = fits.PrimaryHDU(data=make_ppv_data(), header=make_ppv_header())

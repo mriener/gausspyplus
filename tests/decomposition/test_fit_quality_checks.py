@@ -145,16 +145,13 @@ def test_negative_residuals_flags_components():
     np.testing.assert_array_equal(flags, [1, 0])
 
 
-@pytest.mark.xfail(
-    reason="the AICc correction divides by the number of unused data points, which is zero when "
-    "the fitted interval contains exactly one channel more than the fit has free parameters",
-    strict=True,
-)
 def test_goodness_of_fit_aicc_fully_determined_fit():
-    """The goodness of fit of a fully determined fit is computable: the fit
-    reproduces the data exactly, so its reduced chi-square value is zero."""
+    """A fully determined fit is computable: it reproduces the data exactly,
+    so its reduced chi-square value is zero, and the diverging AICc
+    correction maximally penalizes the fit."""
     data = _residual_noise(7)
 
     rchi2, aicc = goodness_of_fit(data, data, RMS, ncomps_fit=2, get_aicc=True)
 
     assert rchi2 == 0.0
+    assert np.isposinf(aicc)

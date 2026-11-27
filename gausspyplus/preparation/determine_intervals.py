@@ -120,7 +120,7 @@ def get_signal_ranges(
     """
     n_channels = spectrum.size
 
-    #  TODO: max_amp_vals is calculated but not used -> can determine_peaks be simplified if max_amp_vals is not needed?
+    # TODO: max_amp_vals is calculated but not used -> can determine_peaks be simplified if max_amp_vals is not needed?
     _, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=snr * rms)
 
     ranges = check_if_intervals_contain_signal(spectrum, rms, ranges, snr=snr, significance=significance)
@@ -131,8 +131,8 @@ def get_signal_ranges(
     # TODO: can there be a more efficient implementation of the following buffering of intervals?
 
     # TODO: compared to the previous implementation this should give new results because of a bugfix; previously,
-    #  in the ranges got padded by 1 x pad_channels in the 1st iteration, 2 x pad_channels in the 2nd iteration,
-    #  3 x pad_channels in the 3rd iteration, and so on
+    # in the ranges got padded by 1 x pad_channels in the 1st iteration, 2 x pad_channels in the 2nd iteration,
+    # 3 x pad_channels in the 3rd iteration, and so on
     for i in itertools.count():
         ranges = _add_buffer_to_intervals(ranges, n_channels, pad_channels=pad_channels)
         mask_signal = mask_channels(n_channels, ranges, remove_intervals=remove_intervals)
@@ -193,7 +193,10 @@ def indices_of_fit_components_in_interval(fwhms: List, means: List, interval: Li
     for i, (mean, fwhm) in enumerate(zip(means, fwhms)):
         lower = max(0, mean - fwhm)
         upper = mean + fwhm
-        if (lower_interval <= lower <= upper_interval) or (lower_interval <= upper <= upper_interval):
+        # the component overlaps with the interval if the two ranges intersect:
+        # a component with an edge inside the interval, one reaching into it
+        # from outside, or one fully containing it all qualify
+        if (lower <= upper_interval) and (upper >= lower_interval):
             lower_interval_new = min(lower_interval_new, lower)
             upper_interval_new = max(upper_interval_new, upper)
             indices.append(i)

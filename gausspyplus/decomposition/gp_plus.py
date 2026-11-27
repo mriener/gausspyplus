@@ -55,7 +55,7 @@ def _perform_least_squares_fit(
         params_fit = vals_vec_from_lmfit(lmfit_params=result.params)
         params_errs = errs_vec_from_lmfit(lmfit_params=result.params)
         # TODO: implement bootstrapping method to estimate error in case
-        #  error is None (when parameters are close to given bounds)
+        # error is None (when parameters are close to given bounds)
         # if (len(params_errs) != 0) and (sum(params_errs) == 0):
         #     print('okay')
         #     mini = lmfit.Minimizer(objective_leastsq, lmfit_params)
@@ -555,7 +555,7 @@ def check_for_negative_residual(
         return len(amp_guesses)
 
     if len(amp_guesses) == 0:
-        return model
+        return None if get_idx else model
 
     # In case of multiple negative residual features, sort them in order of increasing amplitude values
     sorted_parameters = sort_parameters(amps=amp_guesses, fwhms=fwhm_guesses, means=offset_guesses, descending=False)

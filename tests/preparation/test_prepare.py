@@ -166,12 +166,6 @@ def test_get_spectrum_masks_out_ranges(tmp_path):
     np.testing.assert_array_equal(np.isnan(masked), mask_channels(N_CHANNELS, MASKED_RANGES))
 
 
-@pytest.mark.xfail(
-    reason="the settings check accepts a data cube given as an hdu instead of a file path, "
-    "but the input object always opens the file path, so the data access of such a stage "
-    "raises TypeError",
-    strict=True,
-)
 def test_input_from_hdu(tmp_path):
     """A data cube given as an hdu is read without a file path."""
     path = _write_fits_cube(tmp_path / "cube.fits")

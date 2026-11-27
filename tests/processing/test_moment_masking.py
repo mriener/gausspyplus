@@ -16,6 +16,7 @@ QUIET_LOCATION = (0, 5)  # pure-noise spectrum far outside the line's kernel
 NAN_LOCATION = (0, 0)  # spectrum that is fully masked as invalid
 # Gaussian emission line added to the spectrum at LINE_LOCATION
 EMISSION_AMP, EMISSION_FWHM, EMISSION_MEAN = 5.0, 3.5, 20.0
+NOISE_RMS = 0.05  # standard deviation of the cube's pure-noise spectra
 
 
 def make_moment_masking_cube():
@@ -26,7 +27,7 @@ def make_moment_masking_cube():
     moment-masking threshold with certainty for any random draw.
     """
     channels = np.arange(NCHAN, dtype=float)
-    data = 0.05 * np.random.default_rng(42).normal(size=(NCHAN, NY, NX))
+    data = NOISE_RMS * np.random.default_rng(42).normal(size=(NCHAN, NY, NX))
     data[:, LINE_LOCATION[0], LINE_LOCATION[1]] += single_component_gaussian_model(
         EMISSION_AMP, EMISSION_FWHM, EMISSION_MEAN, channels
     )
@@ -135,6 +136,29 @@ def test_moment_masking_end_to_end(moment_masked):
     np.testing.assert_array_equal(moment_mask.data[:, NAN_LOCATION[0], NAN_LOCATION[1]], 0)
 
 
+def test_moment_masking_with_noise_map(tmp_path):
+    """Moment masking with a supplied noise map: its rms values are used for the
+    thresholding step of the smoothed cube, the line survives and pure noise is
+    masked."""
+    data, header = make_moment_masking_cube()
+    path_to_file = tmp_path / "cube.fits"
+    fits.writeto(path_to_file, data, header=header)
+    path_to_noise_map = tmp_path / "noise_map.fits"
+    fits.writeto(path_to_noise_map, np.full((NY, NX), NOISE_RMS))
+
+    moment_mask = MomentMask()
+    moment_mask.path_to_file = path_to_file
+    moment_mask.path_to_noise_map = path_to_noise_map
+    moment_mask.verbose = False
+    moment_mask.moment_masking()
+
+    np.testing.assert_allclose(moment_mask.noiseSmoothedCube, NOISE_RMS)
+    peak_channel = int(EMISSION_MEAN)
+    assert moment_mask.data[peak_channel, LINE_LOCATION[0], LINE_LOCATION[1]] > 0.8 * EMISSION_AMP
+    assert moment_mask.masking_cube[peak_channel, LINE_LOCATION[0], LINE_LOCATION[1]] == 1
+    np.testing.assert_array_equal(moment_mask.data[:, QUIET_LOCATION[0], QUIET_LOCATION[1]], 0)
+
+
 def test_moment_map_spatial_distribution(moment_masked):
     """The moment-0 map covers the grid: NaNs restored at invalid spectra, zeros where masked."""
     moment_masked.make_moment_map(order=0)
@@ -147,12 +171,6 @@ def test_moment_map_spatial_distribution(moment_masked):
     assert moment_data[LINE_LOCATION] > 0
 
 
-@pytest.mark.xfail(
-    reason="moment-0 maps come out 1000x too large: _get_moment_map reads velocity_bin after "
-    "wcslib renormalized the spectral axis back to m/s, so the integrated intensity is "
-    "computed in K*m/s instead of K*km/s",
-    strict=True,
-)
 def test_moment_map_integrated_intensity_in_km_s(moment_masked):
     """The moment-0 value is the summed spectrum times the velocity bin in km/s."""
     moment_masked.make_moment_map(order=0)

@@ -1,5 +1,6 @@
 import functools
 import itertools
+import math
 import os
 import pickle
 import random
@@ -87,7 +88,7 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
         cdict["alpha"].append((si, a, a))
 
     newcmap = matplotlib.colors.LinearSegmentedColormap(name, cdict)
-    matplotlib.colormaps.register(newcmap, override_existing=True)
+    matplotlib.colormaps.register(newcmap, force=True)
 
     return newcmap
 
@@ -104,8 +105,8 @@ def _pickle_load_file(pathToFile):
 def _get_positions_from(data_or_pixel_range: dict, axis: Literal["x", "y"] = "x") -> np.ndarray:
     try:
         # only data has the key location; pixel_range has the keys 'x' and 'y'
-        pos_min = min(data_or_pixel_range["location"], key=lambda pos: pos[int(axis == "x")])
-        pos_max = max(data_or_pixel_range["location"], key=lambda pos: pos[int(axis == "x")])
+        positions = [pos[int(axis == "x")] for pos in data_or_pixel_range["location"]]
+        pos_min, pos_max = min(positions), max(positions)
     except KeyError:
         pos_min, pos_max = data_or_pixel_range[axis]
     return np.arange(pos_min, pos_max + 1)[:: (1 if axis == "x" else -1)]
@@ -168,7 +169,7 @@ def _plot_signal_ranges(ax, spectrum, spectral_channels, signal_ranges):
 
 def _get_title(spectrum, idx):
     idx_string = "" if spectrum.index is None or spectrum.index == idx else f" (Idx$_{{data}}$={spectrum.index})"
-    y_pos, x_pos = spectrum.position_yx
+    y_pos, x_pos = spectrum.position_yx if spectrum.position_yx is not None else (None, None)
     loc_string = "" if y_pos is None else f", X={x_pos}, Y={y_pos}"
     ncomps_string = "" if spectrum.n_fit_components is None else f", N$_{{comp}}$={spectrum.n_fit_components}"
     rchi2_string = (
@@ -250,8 +251,8 @@ class Data:
             ),
         )
         # TODO: homogenize this, so the same keys are used for training_set and decomposition
-        #  Currently training_set uses 'fwhms', 'means' and 'amplitudes' but decomposition uses
-        #  'fwhms_fit', 'means_fit', and 'amplitudes_fit'
+        # Currently training_set uses 'fwhms', 'means' and 'amplitudes' but decomposition uses
+        # 'fwhms_fit', 'means_fit', and 'amplitudes_fit'
         if self.decomposition:
             spectrum = self._update_spectrum_with_fit_results_from_decomposition(spectrum, idx)
         elif self.training_set:
@@ -289,7 +290,8 @@ class Figure:
 
     @functools.cached_property
     def n_rows_total(self):
-        return -int(-self.n_spectra / self.n_cols) if self.grid_layout is None else self.grid_layout[1]
+        # a final partial row still needs a row
+        return math.ceil(self.n_spectra / self.n_cols) if self.grid_layout is None else self.grid_layout[1]
 
     @functools.cached_property
     def colsize(self):
@@ -298,11 +300,6 @@ class Figure:
     @functools.cached_property
     def multiple_pdfs(self):
         return self.grid_layout is None and self.n_rows_total > self.max_rows_per_figure
-
-    # TODO: change property name to be distinct from instance name
-    @functools.cached_property
-    def max_rows_per_figure(self):
-        return min(self.n_rows_total, self.max_rows_per_figure)
 
     @functools.cached_property
     def x_label(self):
@@ -493,7 +490,7 @@ def plot_spectra(
             )
             plt.close()
 
-            #  close progress bar before print statement to avoid duplicate progress bars
+            # close progress bar before print statement to avoid duplicate progress bars
             if pbar.n >= figure.n_spectra:
                 pbar.close()
             print("\n\033[92mSAVED FILE:\033[0m '{}' in '{}'".format(filename, path_to_plots))

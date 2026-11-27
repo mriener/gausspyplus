@@ -1,7 +1,6 @@
 """Tests for the GaussPy training stage (training/training.py)."""
 
 import logging
-import sys
 
 import numpy as np
 import pytest
@@ -13,13 +12,6 @@ from tests.helpers import SerialPool, dump_pickle, make_training_set_dict
 
 DEFAULT_ALPHA1_INITIAL = 3.0  # fallback applied when no initial guess is given
 DEFAULT_ALPHA2_INITIAL = 6.0  # fallback applied when no initial guess is given
-
-PY313_XFAIL = pytest.mark.xfail(
-    sys.version_info >= (3, 13),
-    reason="objective_function deletes a key from the frame-locals mapping, which is a "
-    "read-only proxy since Python 3.13 (PEP 667), so training raises ValueError",
-    strict=True,
-)
 
 
 @pytest.fixture
@@ -121,7 +113,6 @@ def test_training_writes_log_file(monkeypatch, tmp_path, path_to_training_set):
     assert training.logger is False
 
 
-@PY313_XFAIL
 def test_training_runs_end_to_end(monkeypatch, path_to_training_set):
     """The full one-phase training chain runs on the synthetic training set and
     converges (the flat, perfect accuracy keeps alpha1 at its initial value)."""

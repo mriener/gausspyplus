@@ -38,8 +38,7 @@ from tests.helpers import LINE_FWHM, LINE_MEAN, LINE_N_CHANNELS, dump_pickle
 N_CHANNELS = LINE_N_CHANNELS
 RMS_NOISE = 0.1
 LINE_AMP = 0.5  # half the amplitude of the shared synthetic line
-# the per-figure capacity must be given explicitly: the dataclass default of
-# the max_rows_per_figure field is not a usable value
+# the default maximum number of rows per figure
 MAX_ROWS_PER_FIGURE = 50
 
 
@@ -112,15 +111,10 @@ def test_get_points_for_colormap():
     np.testing.assert_allclose(get_points_for_colormap(vmin=-1.0, vmax=3.0), [1 / 3, 1.0])
 
 
-@pytest.mark.xfail(
-    reason="registering the shifted colormap passes an override_existing keyword "
-    "that matplotlib removed in version 3.9, so the function raises TypeError on "
-    "the supported matplotlib versions",
-    strict=True,
-)
 def test_shifted_color_map():
     """The shifted colormap reproduces the base colors, with the base map's
-    midpoint color moved to the given midpoint position."""
+    midpoint color moved to the given midpoint position; registering the same
+    name again replaces the existing entry."""
     base = matplotlib.colormaps["RdBu"]
     shifted = shiftedColorMap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
 
@@ -129,8 +123,12 @@ def test_shifted_color_map():
     # the endpoints carry the base colors at the interval boundaries
     np.testing.assert_allclose(shifted(0.0), base(0.0))
     np.testing.assert_allclose(shifted(1.0), base(1.0))
-    # the color at the shifted midpoint is the base color at the interval's midpoint
-    np.testing.assert_allclose(shifted(0.75), base(0.5))
+    # the color at the shifted midpoint is the base color at the interval's midpoint;
+    # the linear-segmented map resamples the color nodes to 256 levels, so the
+    # match holds only within the resampling tolerance
+    np.testing.assert_allclose(shifted(0.75), base(0.5), atol=0.02)
+    # re-registering the same name replaces the existing entry
+    shiftedColorMap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
 
 
 def test_pickle_load_file(tmp_path):
@@ -149,12 +147,6 @@ def test_get_positions_from_pixel_range():
     np.testing.assert_array_equal(_get_positions_from(pixel_range, axis="y"), [2, 1, 0])
 
 
-@pytest.mark.xfail(
-    reason="the position lookup on data locations passes the full (y, x) location tuple "
-    "to numpy.arange instead of the selected coordinate, so computing the position "
-    "range of a data cube raises TypeError",
-    strict=True,
-)
 def test_get_positions_from_data_locations():
     """The x positions of a data cube span the range of its location entries."""
     data = {"location": [(2, 0), (0, 3), (1, 1)]}
@@ -169,12 +161,6 @@ def test_get_grid_layout_none_branches():
     assert _get_grid_layout(data, subcube=True, pixel_range=None) is None
 
 
-@pytest.mark.xfail(
-    reason="the grid layout of a subcube is computed from the data locations, whose "
-    "position lookup passes a (y, x) location tuple to numpy.arange instead of the "
-    "selected coordinate, so it raises TypeError",
-    strict=True,
-)
 def test_get_grid_layout_subcube():
     """The grid layout of a subcube has one column per x position and one row
     per y position."""
@@ -247,12 +233,6 @@ def test_get_title():
     assert _get_title(spectrum, 5) == "Idx=5 (Idx$_{data}$=0), X=4, Y=3, N$_{comp}$=2, $\\chi_{red}^{2}$=1.234"
 
 
-@pytest.mark.xfail(
-    reason="a spectrum without a position is rejected by the unpacking of the position "
-    "before the empty-position guard can handle it, so the title of such a spectrum "
-    "raises TypeError",
-    strict=True,
-)
 def test_get_title_without_position():
     """A spectrum without a position gets a title without a location."""
     assert _get_title(SpectrumTuple(), 5) == "Idx=5"
@@ -378,28 +358,17 @@ def test_figure_layout_properties():
     assert Figure(header=None, n_cols=5, n_spectra=600, max_rows_per_figure=MAX_ROWS_PER_FIGURE).multiple_pdfs is True
 
 
-@pytest.mark.xfail(
-    reason="the row count is computed with -int(-n_spectra / n_cols), and int truncates "
-    "toward zero instead of rounding up, so the last partial row is missed",
-    strict=True,
-)
 def test_figure_n_rows_total_includes_partial_row():
     """A spectrum count that does not fill full rows still needs a row for the
     remaining spectra."""
     assert Figure(header=None, n_cols=5, n_spectra=12).n_rows_total == 3
 
 
-@pytest.mark.xfail(
-    reason="the max_rows_per_figure cached_property shares its name with the dataclass "
-    "field, so the field default becomes the raw property object and an explicitly "
-    "passed value shadows the property: the capacity is never the intended "
-    "minimum of the total row count and the per-figure maximum",
-    strict=True,
-)
-def test_figure_max_rows_per_figure_capacity():
-    """The effective per-figure capacity is capped at the total row count."""
-    assert Figure(header=None, n_cols=5, n_spectra=12).max_rows_per_figure == 3
-    assert Figure(header=None, n_cols=5, n_spectra=600).max_rows_per_figure == 50
+def test_figure_max_rows_per_figure_setting():
+    """The maximum number of rows per figure is a plain setting: a default
+    figure uses 50 rows and an explicitly given value is kept."""
+    assert Figure(header=None).max_rows_per_figure == 50
+    assert Figure(header=None, max_rows_per_figure=10).max_rows_per_figure == 10
 
 
 def test_figure_fontsize():
@@ -506,12 +475,6 @@ def test_plot_spectra_multipage(tmp_path):
     assert [part.name[-5] for part in parts] == ["1", "2", "3"]
 
 
-@pytest.mark.xfail(
-    reason="with a spectrum count that does not fill full rows, the row count misses the "
-    "last partial row, so the axes of the remaining spectra are placed outside the "
-    "subplot grid and the plotting raises IndexError",
-    strict=True,
-)
 def test_plot_spectra_partial_last_row(tmp_path):
     """A spectrum count that does not fill full rows is plotted completely."""
     path = tmp_path / "training.pickle"

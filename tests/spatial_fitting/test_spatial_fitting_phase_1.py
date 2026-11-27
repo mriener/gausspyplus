@@ -149,13 +149,13 @@ def test_get_refit_interval_broad(tmp_path):
 
 
 def test_get_refit_interval_residual(tmp_path):
-    """The interval of a negative residual feature spans the full channel
-    range: the negative-residual check receives the spectrum without the fit
-    components, so it cannot identify a component causing the feature."""
+    """A negative dip that is present in the data itself is not a residual
+    feature introduced by the fit: no fit component is identified as its cause
+    and the interval falls back to the full channel range."""
     from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
 
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3))
-    # a spectrum whose fit misses a negative dip at channel 8
+    # a spectrum containing a negative dip that the fit does not model
     dipped = multi_component_gaussian_model([5.0, -2.5], [4.0, 2.0], [15.0, 8.0], CHANNELS)
 
     interval = sp._get_refit_interval(
@@ -165,25 +165,24 @@ def test_get_refit_interval_residual(tmp_path):
     assert interval == [CHANNELS[0], CHANNELS[-1]]
 
 
-@pytest.mark.xfail(
-    reason="the interval of a negative residual feature should be confined to the spectral channels "
-    "containing the flagged feature, but it always spans the full channel range because the "
-    "negative-residual check cannot identify a fit component causing the feature",
-    strict=True,
-)
 def test_get_refit_interval_residual_confined_to_feature(tmp_path):
-    """The interval of a negative residual feature contains the feature, not
-    the full spectrum."""
+    """The interval of a negative residual feature introduced by the fit is
+    confined to the channels of the fit component causing the feature."""
     from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
 
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3))
-    dipped = multi_component_gaussian_model([5.0, -2.5], [4.0, 2.0], [15.0, 8.0], CHANNELS)
+    # two real components bridged by a single overly broad fit component:
+    # the fit overpredicts the saddle between them, producing a negative
+    # residual feature at the saddle channel
+    bridged = multi_component_gaussian_model([5.0, 5.0], [2.5, 2.5], [10.0, 20.0], CHANNELS)
+    amp, fwhm, mean = 4.0, 12.0, 15.0
 
     interval = sp._get_refit_interval(
-        intensity_values=dipped, rms=0.1, amps=[5.0], fwhms=[4.0], means=[15.0], flag="residual"
+        intensity_values=bridged, rms=0.1, amps=[amp], fwhms=[fwhm], means=[mean], flag="residual"
     )
 
-    assert interval[0] > CHANNELS[0] or interval[1] < CHANNELS[-1]
+    # the interval spans the channels of the fit component causing the feature
+    assert interval == [max(0.0, mean - fwhm), mean + fwhm]
 
 
 def test_mask_out_beyond_pixel_range(tmp_path):
@@ -260,6 +259,25 @@ def test_getting_ready_writes_log_file(tmp_path):
     assert (tmp_path / "gpy_log").is_dir()
 
 
+def test_isolated_spectrum_is_not_flagged_for_component_count(tmp_path):
+    """A spectrum whose neighbors are all masked out is not flagged for its
+    component count: the weighted median of its neighborhood is its own
+    component count, so it cannot differ from it."""
+    sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3, blended_center=True))
+    center = sp.length // 2
+    # mask all spectra except the blended center, leaving it without a single
+    # valid neighbor
+    sp.nan_mask[:] = True
+    sp.nan_mask[center] = False
+
+    mask_neighbor, ncomps_wmedian, ncomps_jumps = sp._define_mask_neighbor_ncomps(flag=True)
+
+    ncomps_center = sp.decomposition["N_components"][center]
+    assert ncomps_wmedian[center] == ncomps_center
+    assert ncomps_jumps[center] == 0
+    assert not mask_neighbor[center]
+
+
 def make_stage_with_rejected_refits(tmp_path):
     """Stage on a noiseless field in which every refit of a neighbor's fit
     solution is rejected.
@@ -287,22 +305,18 @@ def make_stage_with_rejected_refits(tmp_path):
 
 
 def test_refit_returns_without_fit_results_when_all_refits_are_rejected(tmp_path):
-    """A refit whose neighbor solutions are all rejected returns without fit
-    results but records the attempt as a performed refit."""
+    """A refit whose individual and grouped neighbor solutions are all rejected
+    returns without fit results and records the refit as unsuccessful."""
     sp, center = make_stage_with_rejected_refits(tmp_path)
 
     result = sp.refit_spectrum_phase_1(index=center, i=0)
 
     assert result[0] == center
     assert result[1] is None
-    assert result[3] is True
+    assert result[3] is False
     assert sorted(result[2]) == [0, 1, 2, 3, 5, 6, 7, 8]
 
 
-@pytest.mark.xfail(
-    reason="a refit attempt whose new fit solution was rejected is nevertheless reported " "as a successful refit",
-    strict=True,
-)
 def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
     """A refit attempt whose new fit solution is rejected is unsuccessful."""
     from gausspyplus.definitions.spectrum import Spectrum

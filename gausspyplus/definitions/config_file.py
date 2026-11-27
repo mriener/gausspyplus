@@ -85,7 +85,7 @@ def get_values_from_config_file(self, config_file, config_key="DEFAULT"):
     for key, value in config[config_key].items():
         try:
             setattr(self, key, ast.literal_eval(value))
-        except ValueError as e:
+        except (ValueError, SyntaxError) as e:
             if key != "vel_unit":
                 raise Exception(f"Could not parse parameter {key} from config file") from e
             value = u.Unit(value)

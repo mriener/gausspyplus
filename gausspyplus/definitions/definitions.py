@@ -77,7 +77,7 @@ fields = [
 defaults = [None for field in fields]
 
 # TODO: Spectrum is used in gp_plus, spatial_fitting and plotting but not all fields are used everywhere. Maybe define
-#  multiple different Spectrum namedtuples?
+# multiple different Spectrum namedtuples?
 Spectrum = namedtuple("Spectrum", fields, defaults=defaults)
 
 

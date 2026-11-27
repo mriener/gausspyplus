@@ -6,6 +6,7 @@ from typing import List, Optional, Tuple, Literal, Union
 import astropy
 import numpy as np
 
+from astropy import units as u
 from astropy.io import fits
 from astropy.table import Table
 from astropy.wcs import WCS
@@ -63,6 +64,10 @@ class Finalize(BaseChecks):
         self.ypos_offset = 0
 
         self.main_beam_efficiency = None
+
+        self.vel_unit = u.km / u.s
+        self.suffix = None
+        self.use_ncpus = None
 
         self.initialized_state = False
 
@@ -169,8 +174,8 @@ class Finalize(BaseChecks):
         rows = []
         ncomps = self.decomposition["N_components"][idx]
 
-        #  do not continue if spectrum was masked out, was not fitted,
-        #  or was fitted by too many components
+        # do not continue if spectrum was masked out, was not fitted,
+        # or was fitted by too many components
         if ncomps is None:
             return rows
         elif ncomps == 0:
@@ -382,7 +387,7 @@ class Finalize(BaseChecks):
         FITS HDU object of the map.
 
         """
-        #  TODO: routine in case pickled_data is missing the header key
+        # TODO: routine in case pickled_data is missing the header key
         shape = (self.header["NAXIS2"], self.header["NAXIS1"])
         array = np.ones((shape[0], shape[1])) * np.nan
 
@@ -561,6 +566,9 @@ class Finalize(BaseChecks):
         Result from `return_hdu_options`.
 
         """
+        if not self.initialized_state:
+            self.check_settings()
+            self.initialize()
         say(f"\ncreate {mode} cube...")
 
         x = self.header["NAXIS1"]

@@ -108,7 +108,13 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
 
     @functools.cached_property
     def input_object(self):
-        hdu = fits.open(self.path_to_file)[0]
+        if self.hdu is None:
+            hdu = fits.open(self.path_to_file)[0]
+        else:
+            # work on copies so a handed-over hdu is never modified in place
+            # (the header correction rewrites keywords, add_noise writes noise
+            # into the data of the given hdu)
+            hdu = fits.PrimaryHDU(data=np.array(self.hdu.data, copy=True), header=self.hdu.header.copy())
         if self.simulation:
             hdu = add_noise(self.average_rms, hdu=hdu, get_hdu=True, random_seed=self.random_seed)
         # TODO: additional axes should be removed before adding noise for self.simulation
@@ -203,7 +209,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             "signal_ranges": [spectrum.signal_intervals for spectrum in results],
             "noise_spike_ranges": [spectrum.noise_spike_intervals for spectrum in results],
             # TODO: Info about NaNs can be saved more efficiently -> but where is this used? Make sure to change it
-            #  everywhere
+            # everywhere
             "nan_mask": np.isnan(self.data),
             "x_values": self.channels,
             "header": self.header,
@@ -300,7 +306,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         rms = self._get_rms_noise(index, spectrum)
 
         # TODO: does this make sense here?
-        #  if spectrum contains nans they will be replaced by noise values randomly sampled from the calculated rms
+        # if spectrum contains nans they will be replaced by noise values randomly sampled from the calculated rms
         if not np.isnan(rms):
             nans = np.isnan(spectrum)
             spectrum[nans] = np.random.randn(len(spectrum[nans])) * rms
@@ -318,7 +324,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         )
 
     # TODO: Use Finalize instead to produce the noise map; problem: finalize currently also requires the pickle file
-    #  of the fit results
+    # of the fit results
     def produce_noise_map(self, dtype="float32"):
         comments = ["noise map"]
         header = change_header(self.header.copy(), format="pp", comments=comments)
@@ -327,7 +333,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         path_to_file = os.path.join(os.path.dirname(self.dirpath_pickle), "gpy_maps", filename)
 
         save_fits(self.errors.astype(dtype), header, path_to_file, verbose=False)
-        #  TODO: put the color coding as an additional keyword in say?
+        # TODO: put the color coding as an additional keyword in say?
         say(
             f"\n'{filename}' in '{os.path.dirname(path_to_file)}'",
             task="save",

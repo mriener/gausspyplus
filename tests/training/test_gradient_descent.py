@@ -1,7 +1,5 @@
 """Tests for the AGD gradient descent training (training/gradient_descent.py)."""
 
-import sys
-
 import numpy as np
 import pytest
 
@@ -26,16 +24,6 @@ ALPHA_MINIMUM_2 = 1.5
 ALPHA_TOLERANCE = 0.1  # window-mean estimate of the minimum of the stub objective
 # accuracy of a training set in which one of two truth components is matched
 ACCURACY_TWO_THIRDS = 2.0 / 3.0
-
-# objective_function deletes a key from the locals mapping of its frame, which
-# is a read-only proxy on Python 3.13+ (PEP 667); AGD training therefore raises
-# ValueError before the first objective evaluation on those versions
-PY313_XFAIL = pytest.mark.xfail(
-    sys.version_info >= (3, 13),
-    reason="objective_function deletes a key from the frame-locals mapping, which is a "
-    "read-only proxy since Python 3.13 (PEP 667), so training raises ValueError",
-    strict=True,
-)
 
 
 def _example_kwargs(training_set, alpha, j, phase="one"):
@@ -153,7 +141,6 @@ def test_single_training_example_overbroad_guess():
     assert results == [(0.0, 1, 1), (0.0, 1, 1)]
 
 
-@PY313_XFAIL
 def test_objective_function_perfect_accuracy(monkeypatch):
     """All components matched: the objective value is -log(1) = 0."""
     monkeypatch.setattr("gausspyplus.training.gradient_descent.multiprocessing.Pool", SerialPool)
@@ -162,7 +149,6 @@ def test_objective_function_perfect_accuracy(monkeypatch):
     assert obj == pytest.approx(0.0, abs=1e-12)
 
 
-@PY313_XFAIL
 def test_objective_function_partial_accuracy(monkeypatch):
     """One of two truth components matched: the objective value is -log(2/3).
 
@@ -178,7 +164,6 @@ def test_objective_function_partial_accuracy(monkeypatch):
     assert obj == pytest.approx(-np.log(ACCURACY_TWO_THIRDS), rel=1e-12)
 
 
-@PY313_XFAIL
 def test_objective_function_no_match_is_infinite(monkeypatch):
     """Nothing matched: accuracy is zero and the objective value is infinite."""
     monkeypatch.setattr("gausspyplus.training.gradient_descent.multiprocessing.Pool", SerialPool)
@@ -314,7 +299,6 @@ def test_train_default_hyperparameters():
     assert gd.iter_of_convergence == 7
 
 
-@PY313_XFAIL
 def test_train_with_real_objective_converges(monkeypatch):
     """End-to-end one-phase training on the synthetic set: a perfect and flat
     accuracy keeps alpha1 at its initial value and training converges."""

@@ -7,7 +7,7 @@ from typing import Literal, Optional, Union
 
 
 def set_up_logger(parentDirname: Union[str, Path], filename: str, method: str = "g+_decomposition") -> logging.Logger:
-    #  setting up logger
+    # setting up logger
     now = datetime.now()
     date_string = "{}{}{}-{}{}{}".format(
         now.year,

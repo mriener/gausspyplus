@@ -129,9 +129,7 @@ def make_finalized(tmp_path):
     finalize = Finalize()
     finalize.path_to_pickle_file = path_to_pickle_file
     finalize.path_to_decomp_file = path_to_decomp_file
-    finalize.vel_unit = u.km / u.s
-    finalize.use_ncpus = 1
-    finalize.suffix = None  # normally provided via the config file
+    finalize.use_ncpus = 1  # serial table generation for the tests
     finalize.check_settings()
     finalize.initialize()
     return finalize
@@ -355,7 +353,6 @@ def _finalize_from_paths(tmp_path):
     finalize = Finalize()
     finalize.path_to_pickle_file = path_to_pickle_file
     finalize.path_to_decomp_file = path_to_decomp_file
-    finalize.vel_unit = u.km / u.s
     return finalize
 
 
@@ -426,12 +423,6 @@ def test_maps_initialize_the_stage(tmp_path):
     assert components.shape == (2, 3)
 
 
-@pytest.mark.xfail(
-    reason="the map producers initialize the stage from the given paths, but the cube "
-    "producer has no such initialization and raises AttributeError on an "
-    "uninitialized stage",
-    strict=True,
-)
 def test_make_cube_initializes_the_stage(tmp_path):
     """The cube producer initializes the stage from the given paths."""
     cube = _finalize_from_paths(tmp_path).make_cube(mode="full_decomposition", save=False, get_data=True)

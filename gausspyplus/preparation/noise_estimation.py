@@ -192,7 +192,7 @@ def _identify_valid_noise_values(
     pad_channels: Optional[int],
 ) -> np.ndarray:
     """Exclude spectral features that are broad or have high values and return remaining valid noise channels"""
-    #  Step 1: remove broad features based on number of consecutive channels
+    # Step 1: remove broad features based on number of consecutive channels
     consecutive_channels = _get_number_of_consecutive_channels(peak_intervals)
     mask_for_broad_features = mask_channels(
         n_channels=spectrum.size,
@@ -202,7 +202,7 @@ def _identify_valid_noise_values(
     if np.count_nonzero(~mask_for_broad_features) == 0:
         return np.empty(0)
 
-    #  Step 2: remove features with high positive or negative data values
+    # Step 2: remove features with high positive or negative data values
     spectrum_negative_values = spectrum[~np.logical_or(mask_for_broad_features, spectrum > 0)]
     reflected_noise = np.concatenate((spectrum_negative_values, np.abs(spectrum_negative_values)))
 
@@ -289,7 +289,7 @@ def determine_noise(
     np.random.seed(random_seed)  # TODO: check if this is really needed here?
 
     # TODO: The following is only a problem if channels WITHIN the spectrum are NaNs, so that the calculation of
-    #  consecutive intervals can be faulty
+    # consecutive intervals can be faulty
     spectrum_without_nans = spectrum[~np.isnan(spectrum)]
     if spectrum_without_nans.size == 0:
         return np.nan
