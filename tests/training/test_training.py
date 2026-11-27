@@ -47,6 +47,7 @@ def make_training(path_to_training_set, two_phase=True):
 
 
 def test_training_requires_path_to_training_set():
+    """Calling the training stage without a training set path raises."""
     with pytest.raises(AttributeIsNoneException, match="path_to_training_set"):
         GaussPyTraining().training()
 

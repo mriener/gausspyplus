@@ -22,11 +22,12 @@ from tests.helpers import (
     make_spatial_fitting_stage,
 )
 
-#  channels of the synthetic spectra used in the interval tests
+# channels of the synthetic spectra used in the interval tests
 CHANNELS = np.arange(REFIT_N_CHANNELS, dtype=float)
 
 
 def test_define_mask_broad():
+    """The broad mask flags spectra whose FWHM exceeds their neighbors by the factor and separation criteria."""
     sp = SpatialFitting()
     sp.length = 16
     sp.shape = (4, 4)
@@ -154,7 +155,7 @@ def test_get_refit_interval_residual(tmp_path):
     from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
 
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3))
-    #  a spectrum whose fit misses a negative dip at channel 8
+    # a spectrum whose fit misses a negative dip at channel 8
     dipped = multi_component_gaussian_model([5.0, -2.5], [4.0, 2.0], [15.0, 8.0], CHANNELS)
 
     interval = sp._get_refit_interval(
@@ -339,8 +340,8 @@ def make_stage_with_exhausted_neighbors(tmp_path):
     sp.determine_spectra_for_flagging()
     sp.use_all_neighors = True
     sp.refitting_iteration = 2
-    #  neighbor solutions of the previous iteration; the reversed order makes
-    #  them differ from the current neighbor selection
+    # neighbor solutions of the previous iteration; the reversed order makes
+    # them differ from the current neighbor selection
     sp.neighbor_indices[center] = np.array([8, 7, 6, 5, 3, 2, 1, 0])
     sp.mask_refitted = np.zeros(sp.length)
     sp.mask_broad_refit = np.zeros(sp.length, dtype=bool)
@@ -357,7 +358,7 @@ def test_refit_with_grouped_neighbor_solutions(tmp_path):
     sp = make_stage_with_exhausted_neighbors(tmp_path)
     center = sp.length // 2
 
-    #  i is an arbitrary list position of the refit routine, not a spectrum index
+    # i is an arbitrary list position of the refit routine, not a spectrum index
     result = sp.refit_spectrum_phase_1(index=center, i=4)
 
     assert result[0] == center

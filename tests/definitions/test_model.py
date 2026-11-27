@@ -21,6 +21,7 @@ def make_model(intensity_values=None, parameters=None, **kwargs):
 
 
 def test_model_defaults():
+    """An unset model carries None defaults for all fit quantities and empty lists for the logs."""
     model = Model(spectrum=make_spectrum())
     assert model.parameters is None
     assert model.n_components == 0
@@ -39,6 +40,7 @@ def test_model_defaults():
 
 
 def test_model_parameters_setter_splits_parameters():
+    """Setting the parameters splits them into per-component amplitudes, FWHM values and mean positions."""
     model = make_model(parameters=[1, 2, 3, 4, 5, 6])
     assert model.n_components == 2
     assert model.amps == [1, 2]
@@ -47,12 +49,14 @@ def test_model_parameters_setter_splits_parameters():
 
 
 def test_model_parameters_setter_invalid_length_raises():
+    """A parameter list whose length is not divisible by three raises."""
     model = make_model()
     with pytest.raises(Exception, match="One or more fit parameters are missing"):
         model.parameters = [1, 2, 3, 4]
 
 
 def test_model_parameter_uncertainties():
+    """Setting the parameter uncertainties splits them per component; an incomplete list raises."""
     model = make_model()
     assert model.parameter_uncertainties == []
     model.parameter_uncertainties = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
@@ -64,6 +68,7 @@ def test_model_parameter_uncertainties():
 
 
 def test_model_computed_fit_properties():
+    """Modelled values, residual, rchi2, aicc and pvalue follow from the parameters, the spectrum and its noise."""
     model = make_model(parameters=[1, 12, 50])
     # the modelled intensity values correspond to the Gaussian component (amp=1, fwhm=12, mean=50)
     np.testing.assert_allclose(model.modelled_intensity_values, SPECTRUM_GAUSSIAN)
@@ -89,6 +94,7 @@ def test_model_computed_fit_properties():
 
 
 def test_model_blended_components():
+    """Overlapping components are identified as blended and counted; well-separated ones are not."""
     # components 0 (amp=1, fwhm=10, mean=50) and 1 (amp=5, fwhm=10, mean=55) are blended:
     # their separation (5) is smaller than 0.8493... * min(fwhm) (~8.49); component 2 is well separated
     model = make_model(parameters=[1, 5, 2, 10, 10, 30, 50, 55, 80])
@@ -97,18 +103,21 @@ def test_model_blended_components():
 
 
 def test_model_blended_components_sorted_by_amplitude():
+    """Blended component indices are sorted by ascending amplitude."""
     # indices of blended components are sorted by ascending amplitude value
     model = make_model(parameters=[5, 1, 10, 10, 50, 55])
     np.testing.assert_array_equal(model.indices_of_blended_components(), [1, 0])
 
 
 def test_model_no_blended_components():
+    """Well-separated components yield no blended components."""
     model = make_model(parameters=[1, 5, 10, 10, 50, 80])
     assert model.indices_of_blended_components().size == 0
     assert model.number_of_blended_components() == 0
 
 
 def test_model_number_of_negative_residual_peaks():
+    """Fit overshoots beyond the spectrum count as negative residual peaks above the required signal-to-noise ratio."""
     # the fitted component (amp=5) overshoots the spectrum (amp=1) by 4 at channel 50,
     # which is counted as a negative residual peak for the default neg_res_snr=3.0
     model = make_model(intensity_values=SPECTRUM_GAUSSIAN, parameters=[5, 12, 50])
@@ -121,6 +130,7 @@ def test_model_number_of_negative_residual_peaks():
 
 
 def test_model_log_in_case_of_successful_refit():
+    """A successful refit is logged per mode; without new_best_fit nothing is logged."""
     model = make_model()
     # without new_best_fit set, nothing is logged
     model.log_in_case_of_successful_refit(mode="blended")
@@ -137,6 +147,7 @@ def test_model_log_in_case_of_successful_refit():
 
 
 def test_model_quality_control():
+    """The quality-control list defaults to empty and accepts replacement."""
     model = make_model()
     assert model.quality_control == []
     model.quality_control = [True, False]

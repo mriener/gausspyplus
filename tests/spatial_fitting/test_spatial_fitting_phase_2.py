@@ -16,8 +16,8 @@ from tests.helpers import (
     make_spatial_fitting_stage,
 )
 
-#  weights corresponding to weight_factor=2 (see SpatialFitting set-up routine):
-#  w_1 for immediate neighbors, w_2 for neighbors two pixels away.
+# weights corresponding to weight_factor=2 (see SpatialFitting set-up routine):
+# w_1 for immediate neighbors, w_2 for neighbors two pixels away.
 W_1 = 1 / 3
 W_2 = 1 / 6
 
@@ -103,6 +103,7 @@ def test_get_indices_and_weights_of_valid_neighbors():
 
 
 def test_get_indices_and_weights_of_valid_neighbors_diagonal():
+    """Diagonal neighbors are selected with the immediate-neighbor weight divided by sqrt(2)."""
     sp = make_spatial_fitting()
     sp.shape = (3, 3)
     sp.decomposition = {"N_components": [1, 1, 1, 1, 1, 1, 1, 1, 1]}

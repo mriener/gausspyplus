@@ -19,6 +19,7 @@ from tests.helpers import GRS_RMS_NOISE
 
 
 def test_determine_maximum_consecutive_channels():
+    """The maximum allowed run of consecutive channels grows with the spectrum length and shrinks with the noise level."""
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift)
     assert determine_maximum_consecutive_channels(100, 0.05) == 11
     assert determine_maximum_consecutive_channels(200, 0.02) == 14
@@ -26,6 +27,7 @@ def test_determine_maximum_consecutive_channels():
 
 
 def test_get_rms_noise(grs_test_field):
+    """The noise level of the GRS test spectrum is determined."""
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift)
     spectrum = grs_test_field[:, 31, 40]
     rms_noise = determine_noise(spectrum)
@@ -33,6 +35,7 @@ def test_get_rms_noise(grs_test_field):
 
 
 def test_intervals_where_mask_is_true(grs_test_field):
+    """Segments of consecutive True mask values are returned as [start, end] intervals."""
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift)
     spectrum = grs_test_field[:, 31, 40]
     assert intervals_where_mask_is_true(spectrum > 0.5) == [
@@ -43,6 +46,7 @@ def test_intervals_where_mask_is_true(grs_test_field):
 
 
 def test_determine_peaks():
+    """Peak amplitudes and their channel ranges are returned for positive and negative peaks."""
     spectrum = np.array([0.0, 2.0, 5.0, 2.0, 0.0, -1.0, -4.0, 0.0])
     amp_vals, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=1.0)
     np.testing.assert_allclose(amp_vals, [5.0])
@@ -53,6 +57,7 @@ def test_determine_peaks():
 
 
 def test_determine_peaks_threshold_filtering():
+    """Only peaks exceeding the threshold are returned; without a threshold all peaks pass."""
     spectrum = np.array([0.0, 2.0, 5.0, 2.0, 0.0, -1.0, -4.0, 0.0])
     # no peak feature exceeds the threshold
     amp_vals, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=6.0)
@@ -65,6 +70,7 @@ def test_determine_peaks_threshold_filtering():
 
 
 def test_determine_peaks_grs(grs_test_field):
+    """The recorded peaks of the GRS test spectrum are returned with consistent amplitudes and ranges."""
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift):
     # the peak amplitudes and ranges below were recorded from the current implementation on the reference stack
     spectrum = grs_test_field[:, 31, 40]
@@ -85,6 +91,7 @@ def test_determine_peaks_grs(grs_test_field):
 
 
 def test_pad_intervals():
+    """Intervals are padded symmetrically, clipped to the given limits, and returned unchanged for pad_channels=None."""
     assert pad_intervals([[10, 20]], pad_channels=5, upper_limit=100) == [[5, 25]]
     # the padded intervals are clipped to the given limits
     assert pad_intervals([[1, 98]], pad_channels=5, upper_limit=100) == [[0, 100]]
@@ -95,6 +102,7 @@ def test_pad_intervals():
 
 
 def test_mask_channels():
+    """The channel mask covers the given ranges, extended by padding and reduced by removed intervals."""
     mask = mask_channels(n_channels=20, ranges=[[5, 10], [15, 16]])
     np.testing.assert_array_equal(mask, [False] * 5 + [True] * 5 + [False] * 5 + [True] + [False] * 4)
     # pad_channels extend the ranges before the mask is built
@@ -106,6 +114,7 @@ def test_mask_channels():
 
 
 def test_determine_noise_edge_cases():
+    """All-NaN spectra and all-positive spectra yield NaN as the noise level."""
     # a spectrum containing only NaNs is masked out
     assert np.isnan(determine_noise(np.full(10, np.nan)))
     # a spectrum containing only values >= 0 is masked out
@@ -113,12 +122,14 @@ def test_determine_noise_edge_cases():
 
 
 def test_calculate_average_rms_noise(grs_test_field):
+    """The average noise level of the GRS test field is computed from sampled spectra."""
     # characterization test (deterministic given the fixed random seed; any change here indicates a bug,
     # not dependency drift): value recorded from the current implementation on the reference stack
     assert np.isclose(calculate_average_rms_noise(grs_test_field, 10), 0.09361524408773854)
 
 
 def test_calculate_average_rms_noise_samples_requested_number_of_spectra():
+    """The requested number of spectra is sampled; all-NaN spectra do not contribute to the average."""
     # cube with four noise spectra of very different rms and four spectra that are all NaN
     rng = np.random.RandomState(0)
     n_channels = 100

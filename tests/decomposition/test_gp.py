@@ -49,8 +49,8 @@ def test_single_spectrum_decomposition(decomposer):
 
     assert results["index_fit"] == [0]
     assert results["N_components"] == [1]
-    #  the fit recovers the truth values of the synthetic component (the
-    #  seeded noise of the training set limits the achievable precision)
+    # the fit recovers the truth values of the synthetic component (the
+    # seeded noise of the training set limits the achievable precision)
     np.testing.assert_allclose(results["amplitudes_fit"][0], training_set["amplitudes"][0], rtol=RTOL_FIT)
     np.testing.assert_allclose(results["fwhms_fit"][0], training_set["fwhms"][0], rtol=RTOL_FIT)
     np.testing.assert_allclose(results["means_fit"][0], training_set["means"][0], rtol=RTOL_FIT)

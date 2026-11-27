@@ -637,9 +637,9 @@ def test_change_header_formats():
     assert pp_cd["CDELT2"] == header_cd["CD2_2"]
 
 
-#  Synthetic line profile of the moment and smoothing tests: a Gaussian with
-#  its center at LINE_CHANNEL and a standard deviation of LINE_WIDTH channels,
-#  scaled by the row index so that every pixel carries a different amplitude.
+# Synthetic line profile of the moment and smoothing tests: a Gaussian with
+# its center at LINE_CHANNEL and a standard deviation of LINE_WIDTH channels,
+# scaled by the row index so that every pixel carries a different amplitude.
 LINE_CHANNEL = 4
 LINE_WIDTH = 1.0
 

@@ -31,10 +31,10 @@ def test_make_writes_essential_keywords_only(tmp_path):
 
     assert (tmp_path / DEFAULT_FILENAME).exists()
     config = _read_config_file(tmp_path / DEFAULT_FILENAME)
-    #  the special DEFAULT section is not listed among the regular sections
+    # the special DEFAULT section is not listed among the regular sections
     assert config.sections() == SECTION_NAMES
     assert config["DEFAULT"]["snr"] == "3.0"
-    #  min_fwhm is an optional parameter and is omitted in the default mode
+    # min_fwhm is an optional parameter and is omitted in the default mode
     assert "min_fwhm" not in (tmp_path / DEFAULT_FILENAME).read_text()
 
 
@@ -81,14 +81,14 @@ def test_generated_config_file_round_trip(tmp_path):
 
     stage = GaussPyDecompose(config_file=tmp_path / DEFAULT_FILENAME)
 
-    #  float from the DEFAULT section (read through the requested section)
+    # float from the DEFAULT section (read through the requested section)
     assert stage.snr == 3.0
-    #  bool from the decomposition section
+    # bool from the decomposition section
     assert stage.save_initial_guesses is False
-    #  parameters without a default are written as None and parse back to None
+    # parameters without a default are written as None and parse back to None
     assert stage.alpha1 is None
-    #  vel_unit is the one parameter that cannot round-trip through
-    #  ast.literal_eval and is converted to an astropy unit instead
+    # vel_unit is the one parameter that cannot round-trip through
+    # ast.literal_eval and is converted to an astropy unit instead
     assert stage.vel_unit == u.km / u.s
 
 

@@ -45,15 +45,15 @@ FIELD_FILES = {
     "10x10": "grs-test_field_10x10.fits",
 }
 
-#  Baselines recorded on the reference stack (see module docstring).
+# Baselines recorded on the reference stack (see module docstring).
 EXPECTED = {
     "5x5": {
         "prepare": [0.10368932, 2.5922327],
         # [sum N_components, sum fwhms_fit, sum fwhms_fit_err]
         "decompose_g": [40, 698.6367721321028, 86.91550132053058],
         # [sum N_components, sum fwhms_fit, sum fwhms_fit_err, sum pvalue,
-        #  sum best_fit_rchi2, sum best_fit_aicc, sum log_gplus,
-        #  number of non-empty log_gplus entries]
+        # sum best_fit_rchi2, sum best_fit_aicc, sum log_gplus,
+        # number of non-empty log_gplus entries]
         "decompose_gplus": [
             63,
             1078.9933965125817,
@@ -65,7 +65,7 @@ EXPECTED = {
             20,
         ],
         # [refitting_iteration, sum N_components, sum fwhms_fit,
-        #  sum fwhms_fit_err, sum refit_iteration]
+        # sum fwhms_fit_err, sum refit_iteration]
         "sf1": [2, 63, 1064.3349631531858, 145.23931605029236, 7],
         "sf2": [6, 63, 1064.3349631531858, 145.23931605029236, 0],
     },
@@ -90,6 +90,7 @@ EXPECTED = {
 
 @pytest.mark.parametrize("field", ["5x5", pytest.param("10x10", marks=pytest.mark.slow)])
 def test_pipeline(field, data_path, results_dir):
+    """The full prepare, decompose and spatial refitting chain reproduces the recorded golden values of every stage."""
     from gausspyplus.decomposition.decompose import GaussPyDecompose
     from gausspyplus.preparation.prepare import GaussPyPrepare
     from gausspyplus.spatial_fitting.spatial_fitting import SpatialFitting
@@ -118,8 +119,8 @@ def test_pipeline(field, data_path, results_dir):
     # Stage 2: decompose with plain GaussPy
     decompose = GaussPyDecompose()
     decompose.path_to_pickle_file = str(workdir / "gpy_prepared" / f"{stem}.pickle")
-    #  AGD regularization parameters trained on the GRS survey data, the same
-    #  values as the GRS tutorial (tutorials/step_4-decompose--grs.py)
+    # AGD regularization parameters trained on the GRS survey data, the same
+    # values as the GRS tutorial (tutorials/step_4-decompose--grs.py)
     decompose.alpha1 = 2.58
     decompose.alpha2 = 5.14
     decompose.use_ncpus = 1
@@ -195,22 +196,22 @@ def test_pipeline(field, data_path, results_dir):
     exp = expected["sf1"]
     assert_count(sp.refitting_iteration, exp[0], tol=2, msg=f"{field}: sf1 refitting_iteration")
     assert_count(sum_flat(fitted_p1["N_components"]), exp[1], tol=2, msg=f"{field}: sf1 components")
-    #  One degenerate spectrum (5x5 spectrum 21 == 10x10 spectrum 96) refits
-    #  to genuinely different solutions per CPU architecture (~14 channels of
-    #  FWHM sum between arm64 and x86_64); all other spectra agree to ~1e-4
-    #  or better. The bounds semantics governing these refits are pinned in
-    #  tests/decomposition/test_gp_plus.py; see the module docstring.
+    # One degenerate spectrum (5x5 spectrum 21 == 10x10 spectrum 96) refits
+    # to genuinely different solutions per CPU architecture (~14 channels of
+    # FWHM sum between arm64 and x86_64); all other spectra agree to ~1e-4
+    # or better. The bounds semantics governing these refits are pinned in
+    # tests/decomposition/test_gp_plus.py; see the module docstring.
     assert_close(
         [sum_nested(fitted_p1["fwhms_fit"])],
         exp[2:3],
         rtol=0.05,
         msg=f"{field}: sf1",
     )
-    #  FWHM error sums are discontinuous for marginally degenerate refits:
-    #  gaussian_functions.errs_vec_from_lmfit reports a spectrum's errors as
-    #  NaN when lmfit's covariance estimation fails (the sum helpers skip
-    #  them), and that failure depends on platform-level floating-point
-    #  differences. See the module docstring.
+    # FWHM error sums are discontinuous for marginally degenerate refits:
+    # gaussian_functions.errs_vec_from_lmfit reports a spectrum's errors as
+    # NaN when lmfit's covariance estimation fails (the sum helpers skip
+    # them), and that failure depends on platform-level floating-point
+    # differences. See the module docstring.
     assert_close(
         [sum_nested(fitted_p1["fwhms_fit_err"])],
         exp[3:4],
@@ -244,8 +245,8 @@ def test_pipeline(field, data_path, results_dir):
         rtol=0.05,
         msg=f"{field}: sf2",
     )
-    #  Same discontinuity as in phase 1: phase 2 inherits the phase 1 errors,
-    #  including any NaN-reported ones (see module docstring).
+    # Same discontinuity as in phase 1: phase 2 inherits the phase 1 errors,
+    # including any NaN-reported ones (see module docstring).
     assert_close(
         [sum_nested(fitted_p2["fwhms_fit_err"])],
         exp[3:4],
