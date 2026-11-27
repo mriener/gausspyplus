@@ -17,10 +17,10 @@ from gausspyplus.processing.finalize import Finalize
 
 # ------------MULTIPROCESSING------------
 
-#  The worker functions in this module read module-level state (mp_params,
-#  mp_data, ...) that is set in the parent process, so the process pool
-#  requires the 'fork' start method to inherit that state. Fall back to the
-#  platform default where 'fork' is unavailable (e.g. Windows).
+# The worker functions in this module read module-level state (mp_params,
+# mp_data, ...) that is set in the parent process, so the process pool
+# requires the 'fork' start method to inherit that state. Fall back to the
+# platform default where 'fork' is unavailable (e.g. Windows).
 try:
     _mp_context = multiprocessing.get_context("fork")
 except ValueError:

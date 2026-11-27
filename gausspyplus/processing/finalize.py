@@ -169,8 +169,8 @@ class Finalize(BaseChecks):
         rows = []
         ncomps = self.decomposition["N_components"][idx]
 
-        #  do not continue if spectrum was masked out, was not fitted,
-        #  or was fitted by too many components
+        # do not continue if spectrum was masked out, was not fitted,
+        # or was fitted by too many components
         if ncomps is None:
             return rows
         elif ncomps == 0:
@@ -382,7 +382,7 @@ class Finalize(BaseChecks):
         FITS HDU object of the map.
 
         """
-        #  TODO: routine in case pickled_data is missing the header key
+        # TODO: routine in case pickled_data is missing the header key
         shape = (self.header["NAXIS2"], self.header["NAXIS1"])
         array = np.ones((shape[0], shape[1])) * np.nan
 

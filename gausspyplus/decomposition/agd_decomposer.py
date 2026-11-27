@@ -229,7 +229,7 @@ def AGD(
 
         # ----------------------------------------------------------#
         # Produce the residual signal                               #
-        #  -- Either the original data, or intermediate subtraction #
+        # -- Either the original data, or intermediate subtraction #
         # ----------------------------------------------------------#
         if agd_phase1["N_components"] == 0:
             say(

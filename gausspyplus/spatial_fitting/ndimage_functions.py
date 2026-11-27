@@ -10,15 +10,15 @@ def weighted_median(data):
     w_1 = 1
     w_2 = 1 / np.sqrt(2)
     weights = np.array([w_2, w_1, w_2, w_1, w_1, w_2, w_1, w_2])
-    #  Skip if central spectrum was masked out.
+    # Skip if central spectrum was masked out.
     if np.isnan(central_value := data[4]):
         return 0
     data = np.delete(data, 4)
-    #  Remove all neighbors that are NaN.
+    # Remove all neighbors that are NaN.
     mask = ~np.isnan(data)
     data = data[mask]
     weights = weights[mask]
-    #  Skip if there are no valid available neighbors.
+    # Skip if there are no valid available neighbors.
     if data.size == 0:
         return 0
 
@@ -76,16 +76,16 @@ def broad_components(
     FWHM value in case of a broad fit component, 0 otherwise.
 
     """
-    #  Skip if central spectrum was masked out.
+    # Skip if central spectrum was masked out.
     if np.isnan(central_value := values[4]):
         return 0
     values = np.delete(values, 4)
-    #  Remove all neighbors that are NaN.
+    # Remove all neighbors that are NaN.
     values = values[~np.isnan(values)]
-    #  Skip if there are no valid available neighbors.
+    # Skip if there are no valid available neighbors.
     if values.size == 0:
         return 0
-    #  Compare the largest FWHM value of the central spectrum with the largest FWHM values of its neighbors.
+    # Compare the largest FWHM value of the central spectrum with the largest FWHM values of its neighbors.
     counter = sum(
         not np.isnan(value) and central_value > value * fwhm_factor and (central_value - value) > fwhm_separation
         for value in values

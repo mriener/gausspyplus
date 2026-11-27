@@ -133,7 +133,7 @@ def group_fit_solutions(
     ordered_fit_components : Ordered dictionary containing the results of the grouping.
 
     """
-    #  group with regards to mean positions only
+    # group with regards to mean positions only
     split_indices = np.flatnonzero(np.ediff1d(means_tot, to_begin=0) > mean_separation)
     split_means_tot = np.split(means_tot, split_indices)
     split_fwhms_tot = np.split(fwhms_tot, split_indices)
@@ -147,7 +147,7 @@ def group_fit_solutions(
             fit_components[key] = {"amps": amps, "means": means, "fwhms": fwhms}
             continue
 
-        #  also group with regards to FWHM values
+        # also group with regards to FWHM values
 
         lst_of_grouped_indices = []
         for i in range(len(means)):
@@ -156,7 +156,7 @@ def group_fit_solutions(
             ind = np.intersect1d(grouped_indices_means, grouped_indices_fwhms)
             lst_of_grouped_indices.append(list(ind))
 
-        #  merge all sublists from lst_of_grouped_indices that share common indices
+        # merge all sublists from lst_of_grouped_indices that share common indices
 
         G = to_graph(lst_of_grouped_indices)
         lst = list(connected_components(G))
@@ -207,7 +207,7 @@ def determine_average_values(
     """
     for key in fit_components.copy().keys():
         amps = np.array(fit_components[key]["amps"])
-        #  TODO: also exclude all groups with two points?
+        # TODO: also exclude all groups with two points?
         if len(amps) == 1:
             fit_components.pop(key)
             continue
@@ -223,7 +223,7 @@ def determine_average_values(
             fit_components.pop(key)
             continue
 
-        #  determine fitting constraints for mean value
+        # determine fitting constraints for mean value
         lower_interval = max(abs(mean_ini - np.min(means)), mean_separation)
         mean_min = max(0, mean_ini - lower_interval)
 
@@ -234,7 +234,7 @@ def determine_average_values(
         fwhm_max = None
 
         if constrain_fwhm:
-            #  determine fitting constraints for fwhm value
+            # determine fitting constraints for fwhm value
             lower_interval = max(abs(fwhm_ini - np.min(fwhms)), fwhm_separation)
             fwhm_min = max(0, fwhm_ini - lower_interval)
 

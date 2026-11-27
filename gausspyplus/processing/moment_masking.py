@@ -192,7 +192,7 @@ class MomentMask(object):
             spectrum_smoothed[nan_mask] = 0
             rms_smoothed = self.noiseSmoothedCube[ypos, xpos]
 
-            #  do not unmask anything if rms could not be calculated
+            # do not unmask anything if rms could not be calculated
             if np.isnan(rms_smoothed):
                 continue
 

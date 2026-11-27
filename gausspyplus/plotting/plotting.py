@@ -250,8 +250,8 @@ class Data:
             ),
         )
         # TODO: homogenize this, so the same keys are used for training_set and decomposition
-        #  Currently training_set uses 'fwhms', 'means' and 'amplitudes' but decomposition uses
-        #  'fwhms_fit', 'means_fit', and 'amplitudes_fit'
+        # Currently training_set uses 'fwhms', 'means' and 'amplitudes' but decomposition uses
+        # 'fwhms_fit', 'means_fit', and 'amplitudes_fit'
         if self.decomposition:
             spectrum = self._update_spectrum_with_fit_results_from_decomposition(spectrum, idx)
         elif self.training_set:
@@ -493,7 +493,7 @@ def plot_spectra(
             )
             plt.close()
 
-            #  close progress bar before print statement to avoid duplicate progress bars
+            # close progress bar before print statement to avoid duplicate progress bars
             if pbar.n >= figure.n_spectra:
                 pbar.close()
             print("\n\033[92mSAVED FILE:\033[0m '{}' in '{}'".format(filename, path_to_plots))

@@ -83,13 +83,13 @@ def goodness_of_fit(data, best_fit_final, errors, ncomps_fit, mask=None, get_aic
     rchi2 = chi2 / (n_samples - n_params)
     if get_aicc:
         if n_samples > n_params + 1:
-            #  sum of squared residuals
+            # sum of squared residuals
             ssr = np.sum(squared_residuals)
             log_likelihood = -0.5 * n_samples * np.log(ssr / n_samples)
             aicc = 2.0 * (n_params - log_likelihood) + 2.0 * n_params * (n_params + 1.0) / (n_samples - n_params - 1.0)
         else:
-            #  the small-sample correction diverges when the fit uses up all
-            #  its data points; such a fit is maximally penalized
+            # the small-sample correction diverges when the fit uses up all
+            # its data points; such a fit is maximally penalized
             aicc = np.inf
         return rchi2, aicc
     return rchi2

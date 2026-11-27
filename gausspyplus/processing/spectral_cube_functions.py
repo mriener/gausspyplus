@@ -1009,8 +1009,8 @@ def spectral_smoothing(
     )
     kernel = Gaussian1DKernel(gaussian_width)
 
-    #  the next line doesn't work because of a bug in spectral_cube
-    #  the new_cube.mask attribute is set to None if cube is defined with data=X and header=X instead of reading it in from the cube; this leads to an error with spectral_smooth
+    # the next line doesn't work because of a bug in spectral_cube
+    # the new_cube.mask attribute is set to None if cube is defined with data=X and header=X instead of reading it in from the cube; this leads to an error with spectral_smooth
     # new_cube = cube.spectral_smooth(kernel)
     # data = new_cube.hdu.data
     # header = new_cube.hdu.header
@@ -1423,7 +1423,7 @@ def _get_moment_map(
     """Produce moment map."""
     wcs = WCS(header)
 
-    #  convert from the velocity unit of the cube to the desired unit
+    # convert from the velocity unit of the cube to the desired unit
     factor = wcs.wcs.cunit[2].to(vel_unit)
     wcs.wcs.cunit[2] = vel_unit
     wcs.wcs.cdelt[2] *= factor
@@ -1724,7 +1724,7 @@ def pv_map(
         )
 
     wcs = WCS(header)
-    #  have to reverse the axis since we change between FITS and np standards
+    # have to reverse the axis since we change between FITS and np standards
     if sum_over_latitude:
         sum_over_axis = wcs.wcs.naxis - wcs.wcs.lat - 1
     else:

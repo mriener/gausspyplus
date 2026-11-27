@@ -114,7 +114,7 @@ class GaussianDecomposer(object):
             parallel_processing.init_gausspy()
             result_list = parallel_processing.func(use_ncpus=self.p["use_ncpus"], function="gausspy_decompose")
         else:
-            #  if only a single spectrum is decomposed
+            # if only a single spectrum is decomposed
             parallel_processing.init_gausspy([self, dct, ilist])
             result_list = [parallel_processing.decompose_one(0)]
 
