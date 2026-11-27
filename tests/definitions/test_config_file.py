@@ -112,12 +112,6 @@ def test_unparseable_parameter_raises_parse_error(tmp_path):
         GaussPyDecompose(config_file=config_file)
 
 
-@pytest.mark.xfail(
-    reason="a syntactically invalid parameter value makes ast.literal_eval raise "
-    "SyntaxError, which the parser does not catch, so the intended error message "
-    "naming the parameter is never shown",
-    strict=True,
-)
 def test_invalid_syntax_value_raises_parse_error(tmp_path):
     """A parameter value with invalid syntax raises the parse error naming the
     offending parameter."""
