@@ -117,7 +117,7 @@ def test_return_single_prepared_spectrum(tmp_path):
     assert result["header"] is not None
     assert result["nan_mask"].shape == (N_CHANNELS, 1, 1)
     np.testing.assert_allclose(result["x_values"], np.arange(N_CHANNELS))
-    #  the data is that of the requested pixel
+    # the data is that of the requested pixel
     np.testing.assert_array_equal(result["data_list"][0], fits.getdata(path)[:, 1, 2])
     assert result["error"][0][0] > 0.0
 

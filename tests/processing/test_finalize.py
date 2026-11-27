@@ -296,8 +296,8 @@ def test_make_cube(tmp_path):
     np.testing.assert_allclose(cube[20, 1, 1], expected_int_tot[1], rtol=RTOL_FLOAT32)
 
 
-#  the dense field of the spatial-refitting finalize path consumes the uniform
-#  single-component fit shared with the spatial refitting tests (helpers.REFIT_*)
+# the dense field of the spatial-refitting finalize path consumes the uniform
+# single-component fit shared with the spatial refitting tests (helpers.REFIT_*)
 MASKED_PIXEL = 2  # pixel (0, 2) is masked in the dense field
 
 
@@ -388,7 +388,7 @@ def test_finalize_dct(tmp_path):
     finalize.path_to_pickle_file = path_to_pickle_file
     finalize.path_to_decomp_file = path_to_decomp_file
     finalize.vel_unit = u.km / u.s
-    #  the spatial refitting runs serially (its stage settings come from dct_params)
+    # the spatial refitting runs serially (its stage settings come from dct_params)
     finalize.dct_params = {"use_ncpus": 1}
 
     finalize.finalize_dct()

@@ -14,7 +14,7 @@ NCHAN, NY, NX = 40, 6, 6  # dimensions of the synthetic moment-masking cube
 LINE_LOCATION = (2, 2)  # spectrum containing the synthetic emission line
 QUIET_LOCATION = (0, 5)  # pure-noise spectrum far outside the line's kernel
 NAN_LOCATION = (0, 0)  # spectrum that is fully masked as invalid
-#  Gaussian emission line added to the spectrum at LINE_LOCATION
+# Gaussian emission line added to the spectrum at LINE_LOCATION
 EMISSION_AMP, EMISSION_FWHM, EMISSION_MEAN = 5.0, 3.5, 20.0
 
 

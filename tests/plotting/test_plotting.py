@@ -38,8 +38,8 @@ from tests.helpers import LINE_FWHM, LINE_MEAN, LINE_N_CHANNELS, dump_pickle
 N_CHANNELS = LINE_N_CHANNELS
 RMS_NOISE = 0.1
 LINE_AMP = 0.5  # half the amplitude of the shared synthetic line
-#  the per-figure capacity must be given explicitly: the dataclass default of
-#  the max_rows_per_figure field is not a usable value
+# the per-figure capacity must be given explicitly: the dataclass default of
+# the max_rows_per_figure field is not a usable value
 MAX_ROWS_PER_FIGURE = 50
 
 
@@ -86,7 +86,7 @@ def _decomposition_dict(n_spectra=3):
     }
 
 
-#  spectral header of a synthetic data cube: velocities from 1 km/s in 0.1 km/s steps
+# spectral header of a synthetic data cube: velocities from 1 km/s in 0.1 km/s steps
 HEADER = {
     "CTYPE1": "RA",
     "CTYPE2": "DEC",
@@ -104,11 +104,11 @@ HEADER = {
 def test_get_points_for_colormap():
     """The colormap interval is asymmetric around the central value: the longer
     side of the value range covers the longer half of the colormap."""
-    #  symmetric range: the colormap is used unchanged
+    # symmetric range: the colormap is used unchanged
     assert get_points_for_colormap(vmin=-1.0, vmax=1.0) == (0.0, 1.0)
-    #  range extending further below the central value: the upper part shrinks
+    # range extending further below the central value: the upper part shrinks
     np.testing.assert_allclose(get_points_for_colormap(vmin=-3.0, vmax=1.0), [0.0, 2 / 3])
-    #  range extending further above the central value: the lower part shrinks
+    # range extending further above the central value: the lower part shrinks
     np.testing.assert_allclose(get_points_for_colormap(vmin=-1.0, vmax=3.0), [1 / 3, 1.0])
 
 
@@ -126,10 +126,10 @@ def test_shifted_color_map():
 
     assert isinstance(shifted, matplotlib.colors.LinearSegmentedColormap)
     assert shifted.name == "shifted_test_cmap"
-    #  the endpoints carry the base colors at the interval boundaries
+    # the endpoints carry the base colors at the interval boundaries
     np.testing.assert_allclose(shifted(0.0), base(0.0))
     np.testing.assert_allclose(shifted(1.0), base(1.0))
-    #  the color at the shifted midpoint is the base color at the interval's midpoint
+    # the color at the shifted midpoint is the base color at the interval's midpoint
     np.testing.assert_allclose(shifted(0.75), base(0.5))
 
 
@@ -234,7 +234,7 @@ def test_get_list_indices_n_spectra():
 
     assert len(indices) == 3
     assert 1 not in indices
-    #  the subsampling is seeded, so the order is the same on every run
+    # the subsampling is seeded, so the order is the same on every run
     assert indices == _get_list_indices(data, n_spectra=3)
 
 
@@ -370,11 +370,11 @@ def test_figure_layout_properties():
     assert figure.n_rows_total == 2
     assert figure.multiple_pdfs is False
     assert figure.colsize == figure.rowsize
-    #  wide spectra make the columns wider: colsize = round(rowsize * n_channels / 659, 2)
+    # wide spectra make the columns wider: colsize = round(rowsize * n_channels / 659, 2)
     assert Figure(header=None, n_channels=800).colsize == pytest.approx(9.41)
-    #  a fixed grid layout overrides the row count
+    # a fixed grid layout overrides the row count
     assert Figure(header=None, n_spectra=12, grid_layout=[4, 2]).n_rows_total == 2
-    #  more rows than the per-figure maximum are split over multiple files
+    # more rows than the per-figure maximum are split over multiple files
     assert Figure(header=None, n_cols=5, n_spectra=600, max_rows_per_figure=MAX_ROWS_PER_FIGURE).multiple_pdfs is True
 
 
@@ -404,9 +404,9 @@ def test_figure_max_rows_per_figure_capacity():
 
 def test_figure_fontsize():
     """The fontsize grows with the row size, down to the base size of 10."""
-    #  fontsize = 10 +/- int(rowsize - 4): int(7.75 - 4) = 3 -> 13
+    # fontsize = 10 +/- int(rowsize - 4): int(7.75 - 4) = 3 -> 13
     assert Figure(header=None, rowsize=7.75).fontsize == 13
-    #  int(3.5 - 4) = int(-0.5) = 0 (int truncates toward zero) -> base size 10
+    # int(3.5 - 4) = int(-0.5) = 0 (int truncates toward zero) -> base size 10
     assert Figure(header=None, rowsize=3.5).fontsize == 10
 
 
@@ -423,7 +423,7 @@ def test_figure_axis_labels():
 
     incomplete = Figure(header=fits.Header({"BTYPE": "TEMP"}))
     assert incomplete.x_label == "Channels"
-    #  a missing BUNIT leaves the axis labelled by the brightness type alone
+    # a missing BUNIT leaves the axis labelled by the brightness type alone
     assert incomplete.y_label == "TEMP"
 
 
@@ -441,13 +441,13 @@ def test_figure_axes_and_properties():
     figure.add_figure_properties(ax=ax, rms=RMS_NOISE, spectral_channels=spectral_channels)
     assert ax.get_xlabel() == "Channels"
     assert ax.get_ylabel() == "Intensity"
-    #  zero line, plus/minus rms lines and the 3*rms significance line
+    # zero line, plus/minus rms lines and the 3*rms significance line
     assert len(ax.lines) == 4
 
     residual_ax = figure.get_axis(0, residual=True)
     figure.add_figure_properties(ax=residual_ax, rms=RMS_NOISE, spectral_channels=spectral_channels, residual=True)
     assert residual_ax.get_title() == "Residual"
-    #  the significance line is reserved for the spectrum axis
+    # the significance line is reserved for the spectrum axis
     assert len(residual_ax.lines) == 3
 
     plt.close(plt_figure)
@@ -614,6 +614,6 @@ def test_plot_fit_stages(phase, with_phase2):
         params_fit_phase1=[LINE_AMP, LINE_FWHM, LINE_MEAN],
     )
 
-    #  one panel each for the phase-one guess, the intermediate fit, the
-    #  phase-two guess and the final fit
+    # one panel each for the phase-one guess, the intermediate fit, the
+    # phase-two guess and the final fit
     assert len(plt.gcf().axes) == 4

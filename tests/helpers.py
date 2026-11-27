@@ -7,6 +7,11 @@ from astropy import units as u
 from astropy.wcs import WCS
 
 # Conventions used in this test suite:
+# - Every test carries a one-line docstring describing the asserted behavior.
+# - Analytically derived expected values are compared with the numpy.testing
+#   assertions and the shared tolerance constants (RTOL_EXACT, RTOL_CLOSE);
+#   recorded regression goldens are compared with assert_close/assert_count,
+#   which document their drift tolerance in place.
 # - "characterization test" comments mark assertions whose expected values were
 #   recorded from the current implementation on the reference dependency stack
 #   (real-data results have no independently computable ground truth). They
@@ -81,8 +86,8 @@ RTOL_CLOSE = 1e-6
 RTOL_FIT = 5e-2
 
 
-#  Default spectral channel width of the synthetic PPV header, in the FITS
-#  canonical m/s and in the km/s unit the finalize stage works with.
+# Default spectral channel width of the synthetic PPV header, in the FITS
+# canonical m/s and in the km/s unit the finalize stage works with.
 CHANNEL_WIDTH_MS = 500.0
 CHANNEL_WIDTH_KMS = (CHANNEL_WIDTH_MS * u.m / u.s).to_value(u.km / u.s)
 
@@ -155,19 +160,39 @@ class SerialPool:
         pass
 
 
-#  characterization test value (deterministic function; any change here
-#  indicates a bug, not dependency drift): rms noise level of the GRS test
-#  field spectrum at position (31, 40), recorded from determine_noise on the
-#  reference stack.
+# characterization test value (deterministic function; any change here
+# indicates a bug, not dependency drift): rms noise level of the GRS test
+# field spectrum at position (31, 40), recorded from determine_noise on the
+# reference stack.
 GRS_RMS_NOISE = 0.10634302494716603
 
-#  Synthetic single-component emission line shared by the decomposition,
-#  training-set and plotting tests: a Gaussian of unit amplitude on a
-#  100-channel grid.
+# Synthetic single-component emission line shared by the decomposition,
+# training-set and plotting tests: a Gaussian of unit amplitude on a
+# 100-channel grid.
 LINE_AMP = 1.0
 LINE_FWHM = 8.0
 LINE_MEAN = 50.0
 LINE_N_CHANNELS = 100
+
+# Synthetic spectrum of the dataclass tests: a Gaussian component
+# (amp=1, fwhm=12, mean=50) plus a deterministic alternating +/-0.05
+# fake-noise pattern on a 100-channel grid with rms noise 1.0.
+SPECTRUM_N_CHANNELS = 100
+SPECTRUM_RMS_NOISE = 1.0
+SPECTRUM_GAUSSIAN = np.exp(-4.0 * np.log(2) * (np.arange(SPECTRUM_N_CHANNELS) - 50) ** 2 / 12**2)
+SPECTRUM_RESIDUAL_NOISE = 0.05 * np.where(np.arange(SPECTRUM_N_CHANNELS) % 2 == 0, 1.0, -1.0)
+
+
+def make_spectrum(intensity_values=None, channels=None, rms_noise=SPECTRUM_RMS_NOISE, **kwargs):
+    """Spectrum on the synthetic dataclass grid, with the Gaussian-plus-noise
+    intensity values by default."""
+    from gausspyplus.definitions.spectrum import Spectrum
+
+    if intensity_values is None:
+        intensity_values = SPECTRUM_GAUSSIAN + SPECTRUM_RESIDUAL_NOISE
+    if channels is None:
+        channels = np.arange(SPECTRUM_N_CHANNELS)
+    return Spectrum(intensity_values=intensity_values, channels=channels, rms_noise=rms_noise, **kwargs)
 
 
 def make_training_set_dict(n_spectra=2, n_channels=100, rms=0.05, seed=1234):
@@ -203,26 +228,26 @@ def make_training_set_dict(n_spectra=2, n_channels=100, rms=0.05, seed=1234):
     }
 
 
-#  Synthetic field of the spatial refitting stage: a single noisy Gaussian per
-#  pixel, with the signal-to-noise regime of a normal decomposition input.
+# Synthetic field of the spatial refitting stage: a single noisy Gaussian per
+# pixel, with the signal-to-noise regime of a normal decomposition input.
 REFIT_N_CHANNELS = 30
 REFIT_AMP = 5.0
 REFIT_FWHM = 4.0
 REFIT_MEAN = 15.0
 REFIT_RMS = 0.1
 REFIT_NOISE_SEED = 42
-#  The blended center fit of the field splits the true component into a pair
-#  of narrower, overlapping components (blended per the separation criterion).
-#  The pair's FWHM values are wide enough that the interval fit of the refit
-#  has more data points than fit parameters.
+# The blended center fit of the field splits the true component into a pair
+# of narrower, overlapping components (blended per the separation criterion).
+# The pair's FWHM values are wide enough that the interval fit of the refit
+# has more data points than fit parameters.
 BLENDED_FWHMS = [3.0, 3.0]
 BLENDED_MEANS = [14.2, 15.5]
 BLENDED_AMPS = [3.0, 3.0]
 
 
-#  Separation factor of the GaussPy+ stage defaults: the minimum mean
-#  separation at which two identical Gaussian peaks are still distinguishable
-#  (2 sigma), expressed in FWHM units: 2 / (2 * sqrt(2 * ln(2))).
+# Separation factor of the GaussPy+ stage defaults: the minimum mean
+# separation at which two identical Gaussian peaks are still distinguishable
+# (2 sigma), expressed in FWHM units: 2 / (2 * sqrt(2 * ln(2))).
 SEPARATION_FACTOR = 0.8493218
 
 

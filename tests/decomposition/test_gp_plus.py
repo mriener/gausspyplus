@@ -75,15 +75,15 @@ def test_quality_control_refit_keeps_component_bounds():
     the returned model must carry the first component's bounds.
     """
     channels = np.arange(100, dtype=float)
-    #  A single Gaussian component with a small deterministic perturbation:
-    #  the fit converges to it deterministically on every platform.
+    # A single Gaussian component with a small deterministic perturbation:
+    # the fit converges to it deterministically on every platform.
     intensity_values = multi_component_gaussian_model([1.0], [6.0], [50.0], channels)
     intensity_values = intensity_values + 0.001 * np.sin(channels / 5.0)
     spectrum = Spectrum(intensity_values=intensity_values, channels=channels, rms_noise=0.1)
 
-    #  The second component sits on a signal-free region of the spectrum; its
-    #  mean is confined there via the bounds, so the fit drives its amplitude
-    #  to zero and it fails the snr_fit criterion.
+    # The second component sits on a signal-free region of the spectrum; its
+    # mean is confined there via the bounds, so the fit drives its amplitude
+    # to zero and it fails the snr_fit criterion.
     params_fit = [1.0, 0.01, 6.0, 4.0, 50.0, 10.0]
     params_min = [0.0, 0.0, 2.0, 0.5, 45.0, 5.0]
     params_max = [2.0, 2.0, 8.0, 5.0, 55.0, 15.0]
@@ -96,18 +96,18 @@ def test_quality_control_refit_keeps_component_bounds():
         params_max=params_max,
     )
 
-    #  The signal-to-noise criterion (quality control flag 2) discarded the
-    #  second component and triggered a refit of the first one.
+    # The signal-to-noise criterion (quality control flag 2) discarded the
+    # second component and triggered a refit of the first one.
     assert model.n_components == 1
     assert 2 in model.quality_control
 
-    #  The bounds were pruned to the surviving component and propagated to the
-    #  refit and to the returned model.
+    # The bounds were pruned to the surviving component and propagated to the
+    # refit and to the returned model.
     assert model.parameters_min_values == pytest.approx([0.0, 2.0, 45.0])
     assert model.parameters_max_values == pytest.approx([2.0, 8.0, 55.0])
 
-    #  The refit converged to the underlying component and stayed within its
-    #  bounds.
+    # The refit converged to the underlying component and stayed within its
+    # bounds.
     assert model.amps == pytest.approx([1.0], rel=1e-2)
     assert model.fwhms == pytest.approx([6.0], rel=1e-2)
     assert model.means == pytest.approx([50.0], rel=1e-2)
@@ -140,7 +140,7 @@ def test_remove_components_above_max_ncomps_is_noop_below_limit():
 def test_remove_components_above_max_ncomps_removes_weakest_first():
     """Above the maximum component count the weakest components (by
     integrated intensity) are removed first until the limit is satisfied."""
-    #  four components with integrated intensities increasing with their index
+    # four components with integrated intensities increasing with their index
     params_fit = [1.0, 1.0, 1.0, 1.0, 4.0, 2.0, 8.0, 16.0, 25.0, 50.0, 75.0, 90.0]
     remove_indices, quality_control = _remove_components_above_max_ncomps(
         params_fit=params_fit, ncomps_max=2, remove_indices=[], quality_control=[]
@@ -235,8 +235,8 @@ def test_check_params_fit_accepts_valid_component():
 def test_check_which_gaussian_contains_feature():
     """The index of the Gaussian whose interval contains the feature range is
     returned; among several containing Gaussians the broadest one is picked."""
-    #  feature range (40, 60): the interval of the Gaussian (46, 54) does not
-    #  contain it, the interval (30, 70) does
+    # feature range (40, 60): the interval of the Gaussian (46, 54) does not
+    # contain it, the interval (30, 70) does
     assert _check_which_gaussian_contains_feature(40, 60, fwhms_fit=[4.0], offsets_fit=[50.0]) is None
     assert _check_which_gaussian_contains_feature(40, 60, fwhms_fit=[20.0], offsets_fit=[50.0]) == 0
     assert _check_which_gaussian_contains_feature(40, 60, fwhms_fit=[20.0, 40.0], offsets_fit=[50.0, 50.0]) == 1
