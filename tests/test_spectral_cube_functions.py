@@ -5,6 +5,7 @@ import os
 import numpy as np
 import pytest
 from astropy import units as u
+from astropy.constants import c as speed_of_light
 from astropy.io import fits
 from astropy.wcs import WCS
 
@@ -31,6 +32,12 @@ from gausspyplus.processing.spectral_cube_functions import (
     swap_axes,
     update_header,
 )
+from tests.helpers import RTOL_CLOSE, RTOL_EXACT
+
+# Values reused across the tests of this module:
+CROTA_DEG = 30.0  # nonzero header rotation, converted to PC*_* matrix keywords
+RMS_NOISE = 0.1  # rms of the noise that add_noise adds
+NOISE_SEED = 111  # random seed for reproducible noise
 
 
 def make_header(nchan=10, ny=5, nx=5, cdelt3=500.0):
@@ -94,15 +101,17 @@ def test_transform_header_from_crota_to_pc_zero_rotation():
 def test_transform_header_from_crota_to_pc_nonzero_rotation():
     """A nonzero CROTA1 is converted into PC*_* matrix keywords."""
     header = make_header()
-    header["CROTA1"] = 30.0
-    crota = np.radians(30.0)
+    header["CROTA1"] = CROTA_DEG
+    crota = np.radians(CROTA_DEG)
     with pytest.warns(UserWarning):
         header = _transform_header_from_crota_to_pc(header)
     assert "CROTA1" not in header.keys()
-    np.testing.assert_allclose(header["PC1_1"], np.cos(crota), rtol=1e-12)
-    np.testing.assert_allclose(header["PC1_2"], -(header["CDELT2"] / header["CDELT1"]) * np.sin(crota), rtol=1e-12)
-    np.testing.assert_allclose(header["PC2_1"], (header["CDELT1"] / header["CDELT1"]) * np.sin(crota), rtol=1e-12)
-    np.testing.assert_allclose(header["PC2_2"], np.cos(crota), rtol=1e-12)
+    np.testing.assert_allclose(header["PC1_1"], np.cos(crota), rtol=RTOL_EXACT)
+    np.testing.assert_allclose(
+        header["PC1_2"], -(header["CDELT2"] / header["CDELT1"]) * np.sin(crota), rtol=RTOL_EXACT
+    )
+    np.testing.assert_allclose(header["PC2_1"], (header["CDELT1"] / header["CDELT1"]) * np.sin(crota), rtol=RTOL_EXACT)
+    np.testing.assert_allclose(header["PC2_2"], np.cos(crota), rtol=RTOL_EXACT)
 
 
 def test_correct_header_velocity():
@@ -123,9 +132,11 @@ def test_correct_header_velocity_frequency_axis():
     header["CRVAL3"] = restfreq - 1.0e5
     header["CDELT3"] = -2.5e3
     header = _correct_header_velocity(header)
-    c = 299792.458  # km/s
-    expected_crval3 = c * (1.0 - (restfreq - 1.0e5) / restfreq)
-    expected_cdelt3 = c * (1.0 - (restfreq - 2.5e3) / restfreq)
+    c_kms = speed_of_light.to(u.km / u.s).value
+    expected_crval3 = c_kms * (1.0 - (restfreq - 1.0e5) / restfreq)
+    expected_cdelt3 = c_kms * (1.0 - (restfreq - 2.5e3) / restfreq)
+    # astropy's doppler_radio equivalency and the closed-form radio velocity
+    # agree only to ~1e-4 (different rounding paths through the unit engine)
     assert header["CTYPE3"] == "VELOCITY"
     assert header["CUNIT3"] == "km / s"
     np.testing.assert_allclose(header["CRVAL3"], expected_crval3, rtol=1e-4)
@@ -232,8 +243,10 @@ def test_get_spectral_axis_from_header():
     """The spectral axis follows CRVAL3 + CDELT3 * channel and is converted to the target unit."""
     header = make_header(nchan=10, cdelt3=500.0)
     expected = header["CRVAL3"] + header["CDELT3"] * np.arange(10)
-    np.testing.assert_allclose(get_spectral_axis(header=header), expected, rtol=1e-6)
-    np.testing.assert_allclose(get_spectral_axis(header=header, to_unit=u.km / u.s), expected / 1000.0, rtol=1e-6)
+    np.testing.assert_allclose(get_spectral_axis(header=header), expected, rtol=RTOL_CLOSE)
+    np.testing.assert_allclose(
+        get_spectral_axis(header=header, to_unit=u.km / u.s), expected / 1000.0, rtol=RTOL_CLOSE
+    )
 
 
 def test_get_slices():
@@ -336,22 +349,24 @@ def test_add_noise_is_deterministic_per_seed(tmp_path):
     """Seeded noise is reproducible, matches the requested rms, and can be saved to disk."""
     data = make_data(nchan=50, ny=10, nx=10, seed=99)
     # add_noise modifies the data of the given hdu in place, so each call gets a fresh copy
-    noisy_1, _ = add_noise(0.1, hdu=fits.PrimaryHDU(data=data.copy()), random_seed=111)
-    noisy_2, _ = add_noise(0.1, hdu=fits.PrimaryHDU(data=data.copy()), random_seed=111)
+    noisy_1, _ = add_noise(RMS_NOISE, hdu=fits.PrimaryHDU(data=data.copy()), random_seed=NOISE_SEED)
+    noisy_2, _ = add_noise(RMS_NOISE, hdu=fits.PrimaryHDU(data=data.copy()), random_seed=NOISE_SEED)
     np.testing.assert_array_equal(noisy_1, noisy_2)
     assert not np.array_equal(noisy_1, data)
 
     added_noise = noisy_1 - data
-    assert abs(np.mean(added_noise)) < 0.01
-    np.testing.assert_allclose(np.std(added_noise), 0.1, rtol=0.1)
+    assert abs(np.mean(added_noise)) < RMS_NOISE / 10.0
+    # the true std of the added noise is RMS_NOISE, but the empirical std of a
+    # finite sample (5000 draws) scatters by ~1% around it; 10% is a loose, robust window
+    np.testing.assert_allclose(np.std(added_noise), RMS_NOISE, rtol=0.1)
 
     path_to_file = tmp_path / "cube.fits"
     save_fits(data.copy(), make_header(), path_to_file, verbose=False)
-    noisy_from_file, _ = add_noise(0.1, path_to_file=path_to_file, random_seed=111)
+    noisy_from_file, _ = add_noise(RMS_NOISE, path_to_file=path_to_file, random_seed=NOISE_SEED)
     assert noisy_from_file.shape == data.shape
 
     path_to_output = tmp_path / "cube_w_noise.fits"
-    add_noise(0.1, hdu=fits.PrimaryHDU(data=data.copy()), save=True, path_to_output_file=path_to_output)
+    add_noise(RMS_NOISE, hdu=fits.PrimaryHDU(data=data.copy()), save=True, path_to_output_file=path_to_output)
     assert path_to_output.exists()
 
 

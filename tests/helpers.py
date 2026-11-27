@@ -63,3 +63,13 @@ def assert_count(actual, expected, tol, msg=""):
     a decision threshold. ``tol=0`` enforces an exact match.
     """
     assert abs(actual - expected) <= tol, f"{msg}: {actual} differs from expected {expected} (tol={tol})"
+
+
+# Shared numeric constants of the test suite, so test files avoid re-deriving
+# or re-typing recurring magic numbers:
+# - RTOL_EXACT: agreement of values computed by the identical formula in two
+#   places (e.g. a value round-tripped through a header).
+RTOL_EXACT = 1e-12
+# - RTOL_CLOSE: agreement of values that pass through an astropy WCS/FITS
+#   round-trip, which introduces small floating-point differences.
+RTOL_CLOSE = 1e-6
