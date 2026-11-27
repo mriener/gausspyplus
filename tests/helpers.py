@@ -117,3 +117,61 @@ def dump_pickle(obj, path, protocol=2):
     """Pickle obj to path, using the protocol of the pipeline's stage intermediates."""
     with open(path, "wb") as pickle_file:
         pickle.dump(obj, pickle_file, protocol=protocol)
+
+
+class SerialPool:
+    """Minimal stand-in for multiprocessing.Pool that maps serially in-process.
+
+    Lets tests exercise pool-based code paths deterministically and in
+    environments where the kernel forbids creating POSIX semaphores. Pool
+    initializers are intentionally not run: they only adjust signal handling
+    of worker processes.
+    """
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def map(self, function, iterable):
+        return [function(item) for item in iterable]
+
+    def imap_unordered(self, func, iterable):
+        return iter([func(item) for item in iterable])
+
+    def close(self):
+        pass
+
+    def terminate(self):
+        pass
+
+
+def make_training_set_dict(n_spectra=2, n_channels=100, rms=0.05, seed=1234):
+    """Synthetic AGD training set: single-component spectra with known truth values.
+
+    Returns the dictionary format written by the training-set generation stage;
+    each spectrum is a Gaussian of known amplitude/FWHM/mean plus seeded noise.
+    """
+    from gausspyplus.decomposition.gaussian_functions import single_component_gaussian_model
+
+    channels = np.arange(n_channels, dtype=float)
+    rng = np.random.default_rng(seed)
+    spectra, amplitudes, fwhms, means = [], [], [], []
+    for i in range(n_spectra):
+        amp = 1.0 - 0.1 * i
+        fwhm = 8.0 + 2.0 * i
+        mean = 40.0 + 10.0 * i
+        spectrum = single_component_gaussian_model(amp, fwhm, mean, channels)
+        spectra.append(spectrum + rms * rng.normal(size=n_channels))
+        amplitudes.append([amp])
+        fwhms.append([fwhm])
+        means.append([mean])
+    return {
+        "data_list": spectra,
+        "location": [(0, i) for i in range(n_spectra)],
+        "index": list(range(n_spectra)),
+        "error": [[rms] for _ in range(n_spectra)],
+        "amplitudes": amplitudes,
+        "fwhms": fwhms,
+        "means": means,
+        "x_values": channels,
+        "header": None,
+    }
