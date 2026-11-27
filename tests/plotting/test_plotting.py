@@ -38,8 +38,7 @@ from tests.helpers import LINE_FWHM, LINE_MEAN, LINE_N_CHANNELS, dump_pickle
 N_CHANNELS = LINE_N_CHANNELS
 RMS_NOISE = 0.1
 LINE_AMP = 0.5  # half the amplitude of the shared synthetic line
-# the per-figure capacity must be given explicitly: the dataclass default of
-# the max_rows_per_figure field is not a usable value
+# the default maximum number of rows per figure
 MAX_ROWS_PER_FIGURE = 50
 
 
@@ -372,17 +371,11 @@ def test_figure_n_rows_total_includes_partial_row():
     assert Figure(header=None, n_cols=5, n_spectra=12).n_rows_total == 3
 
 
-@pytest.mark.xfail(
-    reason="the max_rows_per_figure cached_property shares its name with the dataclass "
-    "field, so the field default becomes the raw property object and an explicitly "
-    "passed value shadows the property: the capacity is never the intended "
-    "minimum of the total row count and the per-figure maximum",
-    strict=True,
-)
-def test_figure_max_rows_per_figure_capacity():
-    """The effective per-figure capacity is capped at the total row count."""
-    assert Figure(header=None, n_cols=5, n_spectra=12).max_rows_per_figure == 3
-    assert Figure(header=None, n_cols=5, n_spectra=600).max_rows_per_figure == 50
+def test_figure_max_rows_per_figure_setting():
+    """The maximum number of rows per figure is a plain setting: a default
+    figure uses 50 rows and an explicitly given value is kept."""
+    assert Figure(header=None).max_rows_per_figure == 50
+    assert Figure(header=None, max_rows_per_figure=10).max_rows_per_figure == 10
 
 
 def test_figure_fontsize():

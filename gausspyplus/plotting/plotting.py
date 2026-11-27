@@ -301,11 +301,6 @@ class Figure:
     def multiple_pdfs(self):
         return self.grid_layout is None and self.n_rows_total > self.max_rows_per_figure
 
-    # TODO: change property name to be distinct from instance name
-    @functools.cached_property
-    def max_rows_per_figure(self):
-        return min(self.n_rows_total, self.max_rows_per_figure)
-
     @functools.cached_property
     def x_label(self):
         return (
