@@ -366,11 +366,6 @@ def test_figure_layout_properties():
     assert Figure(header=None, n_cols=5, n_spectra=600, max_rows_per_figure=MAX_ROWS_PER_FIGURE).multiple_pdfs is True
 
 
-@pytest.mark.xfail(
-    reason="the row count is computed with -int(-n_spectra / n_cols), and int truncates "
-    "toward zero instead of rounding up, so the last partial row is missed",
-    strict=True,
-)
 def test_figure_n_rows_total_includes_partial_row():
     """A spectrum count that does not fill full rows still needs a row for the
     remaining spectra."""
@@ -494,12 +489,6 @@ def test_plot_spectra_multipage(tmp_path):
     assert [part.name[-5] for part in parts] == ["1", "2", "3"]
 
 
-@pytest.mark.xfail(
-    reason="with a spectrum count that does not fill full rows, the row count misses the "
-    "last partial row, so the axes of the remaining spectra are placed outside the "
-    "subplot grid and the plotting raises IndexError",
-    strict=True,
-)
 def test_plot_spectra_partial_last_row(tmp_path):
     """A spectrum count that does not fill full rows is plotted completely."""
     path = tmp_path / "training.pickle"

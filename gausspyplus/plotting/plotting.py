@@ -1,5 +1,6 @@
 import functools
 import itertools
+import math
 import os
 import pickle
 import random
@@ -289,7 +290,8 @@ class Figure:
 
     @functools.cached_property
     def n_rows_total(self):
-        return -int(-self.n_spectra / self.n_cols) if self.grid_layout is None else self.grid_layout[1]
+        # a final partial row still needs a row
+        return math.ceil(self.n_spectra / self.n_cols) if self.grid_layout is None else self.grid_layout[1]
 
     @functools.cached_property
     def colsize(self):
