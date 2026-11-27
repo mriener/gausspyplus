@@ -18,10 +18,7 @@ from datetime import datetime, timezone
 from tqdm import tqdm
 
 from gausspyplus.utils.output import format_warning, say
-from gausspyplus.preparation.noise_estimation import (
-    determine_maximum_consecutive_channels,
-    determine_noise,
-)
+from gausspyplus.preparation.noise_estimation import determine_maximum_consecutive_channels
 
 warnings.showwarning = format_warning
 
@@ -1301,7 +1298,16 @@ def _clip_noise_below_threshold(
         import gausspyplus.parallel_processing.parallel_processing
 
         gausspyplus.parallel_processing.parallel_processing.init(
-            [locations, determine_noise, [data, max_consecutive_channels, pad_channels]]
+            [
+                locations,
+                [
+                    data,
+                    max_consecutive_channels,
+                    pad_channels,
+                    # no fallback rms: spectra whose noise cannot be determined are masked out
+                    None,
+                ],
+            ]
         )
 
         results_list = gausspyplus.parallel_processing.parallel_processing.func(use_ncpus=use_ncpus, function="noise")

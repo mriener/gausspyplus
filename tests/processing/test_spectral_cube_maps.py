@@ -75,20 +75,17 @@ def test_add_noise_saves_next_to_input_by_default(tmp_path):
     assert (tmp_path / "cube_w_noise.fits").exists()
 
 
-@pytest.mark.xfail(
-    reason="the noise estimation without a supplied noise map hands its arguments to the "
-    "parallel processing interface in a structure it does not accept, so it crashes before "
-    "any noise value is estimated",
-    strict=True,
-)
 def test_clip_noise_below_threshold_without_noise_map():
     """Values are clipped below a per-spectrum noise estimate when no noise map
-    is supplied."""
-    data = np.zeros((10, 2, 2))
+    is supplied: most channels of a pure-noise cube fall below the threshold
+    and are set to zero."""
+    rng = np.random.RandomState(42)
+    data = rng.normal(0.0, 1.0, size=(100, 2, 2))
 
     clipped = _clip_noise_below_threshold(data.copy(), snr=3, use_ncpus=1)
 
-    assert clipped.shape == (10, 2, 2)
+    assert clipped.shape == data.shape
+    assert (clipped != 0).sum() < (data != 0).sum()
 
 
 # Synthetic line profile of the moment and smoothing tests: a Gaussian with
