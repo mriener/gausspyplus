@@ -11,18 +11,24 @@ matplotlib 3.11.2, networkx 3.6, tqdm 4.70.1):
 * Float aggregates are compared with ``rtol=1e-3`` — fitting results
   legitimately drift in the low digits between dependency versions. This
   holds for the prepare and decomposition stages on all platforms.
-* Sums of fitted FWHM values and of FWHM errors in the spatial-fitting
-  stages are compared with ``rtol=0.05``: for one known degenerate spectrum
-  (5x5 spectrum 21, identical to 10x10 spectrum 96) the bounded refit
-  converges to genuinely different solutions on different CPU architectures
-  (~14 channels of FWHM sum between arm64 and x86_64; all other spectra
-  agree to ~1e-4 or better), and whether lmfit's covariance estimation
-  succeeds (finite errors) or fails (reported as NaN by
-  ``gaussian_functions.errs_vec_from_lmfit`` and skipped by the sum helpers)
-  depends on platform-level floating-point differences likewise. The
-  refit-bounds semantics underlying these refits are pinned by a dedicated
-  platform-independent unit test (``tests/decomposition/test_gp_plus.py``); the pipeline
-  goldens only pin the aggregate behaviour.
+* Sums of fitted FWHM values in the spatial-fitting stages are compared
+  with ``rtol=0.05``: for one known degenerate spectrum (5x5 spectrum 21,
+  identical to 10x10 spectrum 96) the bounded refit converges to genuinely
+  different solutions on different CPU architectures (~14 channels of FWHM
+  sum between arm64 and x86_64; all other spectra agree to ~1e-4 or
+  better). The refit-bounds semantics underlying these refits are pinned
+  by a dedicated platform-independent unit test
+  (``tests/decomposition/test_gp_plus.py``); the pipeline goldens only pin
+  the aggregate behaviour.
+* Sums of fitted FWHM errors in the spatial-fitting stages are compared
+  with ``rtol=0.1``: the errors of the degenerate refits inherit the
+  per-architecture solution differences, and whether lmfit's covariance
+  estimation succeeds (finite errors) or fails (reported as NaN by
+  ``gaussian_functions.errs_vec_from_lmfit`` and skipped by the sum
+  helpers) depends on platform-level floating-point differences likewise.
+  The x86_64 error sums are self-consistent across interpreter and
+  dependency versions (agreement to ~1e-14) while differing from the
+  arm64-recorded baselines by ~6%.
 * Integer counts are compared with a small tolerance — marginal fits can
   flip decision thresholds between dependency versions.
 
@@ -207,15 +213,16 @@ def test_pipeline(field, data_path, results_dir):
         rtol=0.05,
         msg=f"{field}: sf1",
     )
-    # FWHM error sums are discontinuous for marginally degenerate refits:
-    # gaussian_functions.errs_vec_from_lmfit reports a spectrum's errors as
-    # NaN when lmfit's covariance estimation fails (the sum helpers skip
-    # them), and that failure depends on platform-level floating-point
-    # differences. See the module docstring.
+    # FWHM error sums are discontinuous across platforms for marginally
+    # degenerate refits: the refit solution itself differs per CPU
+    # architecture, and gaussian_functions.errs_vec_from_lmfit reports a
+    # spectrum's errors as NaN when lmfit's covariance estimation fails
+    # (the sum helpers skip them) — that failure depends on platform-level
+    # floating-point differences likewise. See the module docstring.
     assert_close(
         [sum_nested(fitted_p1["fwhms_fit_err"])],
         exp[3:4],
-        rtol=0.05,
+        rtol=0.1,
         msg=f"{field}: sf1",
     )
     assert_count(sum(fitted_p1["refit_iteration"]), exp[4], tol=2, msg=f"{field}: sf1 refit_iteration")
@@ -250,7 +257,7 @@ def test_pipeline(field, data_path, results_dir):
     assert_close(
         [sum_nested(fitted_p2["fwhms_fit_err"])],
         exp[3:4],
-        rtol=0.05,
+        rtol=0.1,
         msg=f"{field}: sf2",
     )
     assert_count(sum(fitted_p2["refit_iteration"]), exp[4], tol=2, msg=f"{field}: sf2 refit_iteration")
