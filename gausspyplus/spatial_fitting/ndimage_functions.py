@@ -18,9 +18,10 @@ def weighted_median(data):
     mask = ~np.isnan(data)
     data = data[mask]
     weights = weights[mask]
-    # Skip if there are no valid available neighbors.
+    # The central value is the only available value of the neighborhood if no
+    # valid neighbor is left.
     if data.size == 0:
-        return 0
+        return central_value
 
     s_data, s_weights = map(np.array, zip(*sorted(zip(data, weights))))
     midpoint = 0.5 * sum(s_weights)

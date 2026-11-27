@@ -72,10 +72,10 @@ def test_weighted_median_masked_central_spectrum():
 
 
 def test_weighted_median_no_valid_neighbors():
-    """A valid central spectrum without valid neighbors yields 0."""
+    """A valid central spectrum without valid neighbors yields its own value: it is the only available value of the neighborhood."""
     # central spectrum valid but all neighbors masked out
     data = np.array([np.nan, np.nan, np.nan, np.nan, 5, np.nan, np.nan, np.nan, np.nan])
-    assert weighted_median(data) == 0
+    assert weighted_median(data) == 5
 
 
 def test_number_of_component_jumps():

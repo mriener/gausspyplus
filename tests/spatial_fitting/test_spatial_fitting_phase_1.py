@@ -259,6 +259,25 @@ def test_getting_ready_writes_log_file(tmp_path):
     assert (tmp_path / "gpy_log").is_dir()
 
 
+def test_isolated_spectrum_is_not_flagged_for_component_count(tmp_path):
+    """A spectrum whose neighbors are all masked out is not flagged for its
+    component count: the weighted median of its neighborhood is its own
+    component count, so it cannot differ from it."""
+    sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3, blended_center=True))
+    center = sp.length // 2
+    # mask all spectra except the blended center, leaving it without a single
+    # valid neighbor
+    sp.nan_mask[:] = True
+    sp.nan_mask[center] = False
+
+    mask_neighbor, ncomps_wmedian, ncomps_jumps = sp._define_mask_neighbor_ncomps(flag=True)
+
+    ncomps_center = sp.decomposition["N_components"][center]
+    assert ncomps_wmedian[center] == ncomps_center
+    assert ncomps_jumps[center] == 0
+    assert not mask_neighbor[center]
+
+
 def make_stage_with_rejected_refits(tmp_path):
     """Stage on a noiseless field in which every refit of a neighbor's fit
     solution is rejected.
