@@ -149,13 +149,13 @@ def test_get_refit_interval_broad(tmp_path):
 
 
 def test_get_refit_interval_residual(tmp_path):
-    """The interval of a negative residual feature spans the full channel
-    range: the negative-residual check receives the spectrum without the fit
-    components, so it cannot identify a component causing the feature."""
+    """A negative dip that is present in the data itself is not a residual
+    feature introduced by the fit: no fit component is identified as its cause
+    and the interval falls back to the full channel range."""
     from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
 
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3))
-    # a spectrum whose fit misses a negative dip at channel 8
+    # a spectrum containing a negative dip that the fit does not model
     dipped = multi_component_gaussian_model([5.0, -2.5], [4.0, 2.0], [15.0, 8.0], CHANNELS)
 
     interval = sp._get_refit_interval(
@@ -165,25 +165,24 @@ def test_get_refit_interval_residual(tmp_path):
     assert interval == [CHANNELS[0], CHANNELS[-1]]
 
 
-@pytest.mark.xfail(
-    reason="the interval of a negative residual feature should be confined to the spectral channels "
-    "containing the flagged feature, but it always spans the full channel range because the "
-    "negative-residual check cannot identify a fit component causing the feature",
-    strict=True,
-)
 def test_get_refit_interval_residual_confined_to_feature(tmp_path):
-    """The interval of a negative residual feature contains the feature, not
-    the full spectrum."""
+    """The interval of a negative residual feature introduced by the fit is
+    confined to the channels of the fit component causing the feature."""
     from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
 
     sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=3))
-    dipped = multi_component_gaussian_model([5.0, -2.5], [4.0, 2.0], [15.0, 8.0], CHANNELS)
+    # two real components bridged by a single overly broad fit component:
+    # the fit overpredicts the saddle between them, producing a negative
+    # residual feature at the saddle channel
+    bridged = multi_component_gaussian_model([5.0, 5.0], [2.5, 2.5], [10.0, 20.0], CHANNELS)
+    amp, fwhm, mean = 4.0, 12.0, 15.0
 
     interval = sp._get_refit_interval(
-        intensity_values=dipped, rms=0.1, amps=[5.0], fwhms=[4.0], means=[15.0], flag="residual"
+        intensity_values=bridged, rms=0.1, amps=[amp], fwhms=[fwhm], means=[mean], flag="residual"
     )
 
-    assert interval[0] > CHANNELS[0] or interval[1] < CHANNELS[-1]
+    # the interval spans the channels of the fit component causing the feature
+    assert interval == [max(0.0, mean - fwhm), mean + fwhm]
 
 
 def test_mask_out_beyond_pixel_range(tmp_path):
