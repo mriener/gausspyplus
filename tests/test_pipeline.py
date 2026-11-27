@@ -21,7 +21,7 @@ matplotlib 3.11.2, networkx 3.6, tqdm 4.70.1):
   ``gaussian_functions.errs_vec_from_lmfit`` and skipped by the sum helpers)
   depends on platform-level floating-point differences likewise. The
   refit-bounds semantics underlying these refits are pinned by a dedicated
-  platform-independent unit test (``tests/test_gp_plus.py``); the pipeline
+  platform-independent unit test (``tests/decomposition/test_gp_plus.py``); the pipeline
   goldens only pin the aggregate behaviour.
 * Integer counts are compared with a small tolerance — marginal fits can
   flip decision thresholds between dependency versions.
@@ -199,7 +199,7 @@ def test_pipeline(field, data_path, results_dir):
     #  to genuinely different solutions per CPU architecture (~14 channels of
     #  FWHM sum between arm64 and x86_64); all other spectra agree to ~1e-4
     #  or better. The bounds semantics governing these refits are pinned in
-    #  tests/test_gp_plus.py; see the module docstring.
+    #  tests/decomposition/test_gp_plus.py; see the module docstring.
     assert_close(
         [sum_nested(fitted_p1["fwhms_fit"])],
         exp[2:3],

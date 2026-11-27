@@ -169,6 +169,26 @@ LINE_FWHM = 8.0
 LINE_MEAN = 50.0
 LINE_N_CHANNELS = 100
 
+#  Synthetic spectrum of the dataclass tests: a Gaussian component
+#  (amp=1, fwhm=12, mean=50) plus a deterministic alternating +/-0.05
+#  fake-noise pattern on a 100-channel grid with rms noise 1.0.
+SPECTRUM_N_CHANNELS = 100
+SPECTRUM_RMS_NOISE = 1.0
+SPECTRUM_GAUSSIAN = np.exp(-4.0 * np.log(2) * (np.arange(SPECTRUM_N_CHANNELS) - 50) ** 2 / 12**2)
+SPECTRUM_RESIDUAL_NOISE = 0.05 * np.where(np.arange(SPECTRUM_N_CHANNELS) % 2 == 0, 1.0, -1.0)
+
+
+def make_spectrum(intensity_values=None, channels=None, rms_noise=SPECTRUM_RMS_NOISE, **kwargs):
+    """Spectrum on the synthetic dataclass grid, with the Gaussian-plus-noise
+    intensity values by default."""
+    from gausspyplus.definitions.spectrum import Spectrum
+
+    if intensity_values is None:
+        intensity_values = SPECTRUM_GAUSSIAN + SPECTRUM_RESIDUAL_NOISE
+    if channels is None:
+        channels = np.arange(SPECTRUM_N_CHANNELS)
+    return Spectrum(intensity_values=intensity_values, channels=channels, rms_noise=rms_noise, **kwargs)
+
 
 def make_training_set_dict(n_spectra=2, n_channels=100, rms=0.05, seed=1234):
     """Synthetic AGD training set: single-component spectra with known truth values.
