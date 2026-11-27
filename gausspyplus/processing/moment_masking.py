@@ -175,6 +175,7 @@ class MomentMask(object):
                 f"Using rms values from {os.path.basename(self.path_to_noise_map)} for the thresholding step for the smoothed cube...",
                 verbose=self.verbose,
             )
+            self.noiseSmoothedCube = self.noiseMap
 
         # 4) Generate a masking cube M(v,x,y) initially filled with zeros with the same dimensions as T and TS. The moment masked cube TM(v,x,y) will be calculated as M*T.
 
