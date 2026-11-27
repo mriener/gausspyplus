@@ -1,12 +1,19 @@
 """Unit tests for phase 2 methods (continuity of centroid positions) of the SpatialFitting class.
 
 The heavy orchestration methods (_check_continuity, refit_spectrum_phase_2, _refitting) are
-covered end-to-end by tests/test_pipeline.py (stage 5); this file covers the decision logic.
+covered end-to-end by tests/test_pipeline.py (stage 5) and by the synthetic-field refit test
+below; this file covers the decision logic.
 """
 
 import numpy as np
 
 from gausspyplus.spatial_fitting.spatial_fitting import SpatialFitting
+from tests.helpers import (
+    REFIT_MEAN,
+    assert_close,
+    initialize_stage,
+    make_spatial_fitting_stage,
+)
 
 #  Default weights corresponding to weight_factor=2 (see SpatialFitting set-up routine):
 #  w_1 for immediate neighbors, w_2 for neighbors two pixels away.
@@ -150,3 +157,86 @@ def test_check_for_required_components():
     checks = sp._check_for_required_components(idx=1, spatial_coherence_checks=spatial_coherence_checks)
     assert checks["means_interval"] == {"1": [2, 20]}
     assert checks["n_centroids"] == {"1": 1}
+
+
+#  Fitted values of the synthetic field: the refits are well-conditioned fits
+#  of a single Gaussian, but they pass through the full least-squares
+#  machinery, so a small tolerance guards against platform-level
+#  floating-point differences.
+RTOL_FIT = 5e-2
+
+
+def test_phase_2_refits_incoherent_centroid(tmp_path):
+    """The full phase 2 run replaces a fit whose centroid position is
+    incoherent with its neighbors by the coherent single-component fit and
+    saves the updated results.
+
+    The fitted centroid position of the center pixel lies outside the
+    centroid interval required by its neighbors, so the refit inserts the
+    neighbors' component and the quality control drops the original
+    component, which has no signal.
+    """
+    sp = make_spatial_fitting_stage(tmp_path, size=5, fwhm=2.0, center_mean=22.0)
+
+    sp.spatial_fitting(continuity=True)
+
+    center = 12
+    assert sp.decomposition["N_components"][center] == 1
+    assert_close(sp.decomposition["means_fit"][center], [REFIT_MEAN], rtol=RTOL_FIT)
+    assert sp.decomposition["refit_iteration"][center] == 1
+    assert (tmp_path / "decomp" / "gpy_decomp_sf-p2.pickle").exists()
+
+
+def test_choose_new_fit_requires_centroids_in_interval(tmp_path):
+    """A new fit is only accepted in phase 2 if it contains the centroid
+    positions required by the neighbors."""
+    sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=5, fwhm=2.0, phase_two=True))
+    sp.determine_spectra_for_flagging()
+    fit_results = {
+        "amplitudes_fit": [5.0],
+        "fwhms_fit": [2.0],
+        "N_components": 1,
+        "N_blended": 0,
+        "N_neg_res_peak": 0,
+        "best_fit_rchi2": 1.0,
+        "best_fit_aicc": 10.0,
+        "pvalue": 0.4,
+    }
+
+    outside = dict(fit_results, means_fit=[28.0])
+    assert not sp._choose_new_fit(fit_results=outside, index=12, interval=[13.0, 17.0], n_centroids=1)
+
+    inside = dict(fit_results, means_fit=[15.0])
+    assert sp._choose_new_fit(fit_results=inside, index=12, interval=[13.0, 17.0], n_centroids=1)
+
+
+def test_replace_flagged_interval_with_updated_fit_results(tmp_path):
+    """In phase 2, a refit that was already updated in a previous neighbor
+    attempt continues from the updated fit parameters, not from the stored
+    decomposition results.
+
+    The updated fit claims a component at channel 25 whereas the stored
+    decomposition results claim channel 22; the replacement must keep the
+    updated component and add the neighbor's component in the required
+    interval.
+    """
+    sp = initialize_stage(make_spatial_fitting_stage(tmp_path, size=5, fwhm=2.0, center_mean=22.0, phase_two=True))
+    updated_fit_results = {
+        "amplitudes_fit": [5.0],
+        "fwhms_fit": [2.0],
+        "means_fit": [25.0],
+        "means_fit_err": [0.02],
+    }
+
+    fit_components = sp._replace_flagged_interval(
+        index=12,
+        index_neighbor=11,
+        intensity_values=sp.data[12],
+        rms=sp.errors[12][0],
+        interval=[13.0, 17.0],
+        updated_fit_results=updated_fit_results,
+    )
+
+    means = sorted(values["mean_ini"] for values in fit_components.values())
+    assert len(means) == 2
+    assert_close(means, [REFIT_MEAN, 25.0], rtol=RTOL_FIT)
