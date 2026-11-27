@@ -111,15 +111,10 @@ def test_get_points_for_colormap():
     np.testing.assert_allclose(get_points_for_colormap(vmin=-1.0, vmax=3.0), [1 / 3, 1.0])
 
 
-@pytest.mark.xfail(
-    reason="registering the shifted colormap passes an override_existing keyword "
-    "that matplotlib removed in version 3.9, so the function raises TypeError on "
-    "the supported matplotlib versions",
-    strict=True,
-)
 def test_shifted_color_map():
     """The shifted colormap reproduces the base colors, with the base map's
-    midpoint color moved to the given midpoint position."""
+    midpoint color moved to the given midpoint position; registering the same
+    name again replaces the existing entry."""
     base = matplotlib.colormaps["RdBu"]
     shifted = shiftedColorMap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
 
@@ -128,8 +123,12 @@ def test_shifted_color_map():
     # the endpoints carry the base colors at the interval boundaries
     np.testing.assert_allclose(shifted(0.0), base(0.0))
     np.testing.assert_allclose(shifted(1.0), base(1.0))
-    # the color at the shifted midpoint is the base color at the interval's midpoint
-    np.testing.assert_allclose(shifted(0.75), base(0.5))
+    # the color at the shifted midpoint is the base color at the interval's midpoint;
+    # the linear-segmented map resamples the color nodes to 256 levels, so the
+    # match holds only within the resampling tolerance
+    np.testing.assert_allclose(shifted(0.75), base(0.5), atol=0.02)
+    # re-registering the same name replaces the existing entry
+    shiftedColorMap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
 
 
 def test_pickle_load_file(tmp_path):

@@ -88,7 +88,7 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
         cdict["alpha"].append((si, a, a))
 
     newcmap = matplotlib.colors.LinearSegmentedColormap(name, cdict)
-    matplotlib.colormaps.register(newcmap, override_existing=True)
+    matplotlib.colormaps.register(newcmap, force=True)
 
     return newcmap
 
