@@ -287,13 +287,14 @@ def test_plot_individual_components():
         fwhm_values=[LINE_FWHM, 4.0],
         mean_values=[LINE_MEAN, 30.0],
     )
-    _, ax = plt.subplots()
 
+    _, ax = plt.subplots()
     _plot_individual_components(ax, channels, channels, spectrum, gaussians=True)
     assert len(ax.lines) == 2
 
-    _plot_individual_components(ax, channels, channels, spectrum, gaussians=False)
-    assert len(ax.lines) == 2
+    _, ax_off = plt.subplots()
+    _plot_individual_components(ax_off, channels, channels, spectrum, gaussians=False)
+    assert len(ax_off.lines) == 0
 
 
 def test_data_get_spectrum_training_set(tmp_path):
