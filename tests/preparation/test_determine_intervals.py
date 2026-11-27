@@ -151,17 +151,13 @@ def test_indices_of_fit_components_in_interval():
 
 def test_indices_of_fit_components_in_interval_no_match():
     """A component disjoint from the interval is not selected and the interval stays unchanged."""
-    # neither the lower nor the upper bound of the component lies within the interval
-    indices, interval_new = indices_of_fit_components_in_interval(fwhms=[10], means=[50], interval=[45, 55])
+    # neither edge of the component (mean=40, fwhm=4) lies within the interval and its
+    # range [36, 44] does not intersect the interval [45, 55]
+    indices, interval_new = indices_of_fit_components_in_interval(fwhms=[4], means=[40], interval=[45, 55])
     assert indices == []
     assert interval_new == [45, 55]
 
 
-@pytest.mark.xfail(
-    reason="a component whose mean +/- FWHM range fully contains the interval overlaps with it, "
-    "but only components with an edge inside the interval are selected",
-    strict=True,
-)
 def test_indices_of_fit_components_in_interval_containing_component():
     """A component fully containing the interval overlaps with it and is selected."""
     # the component (mean=50, fwhm=10) contains the interval [45, 55] completely

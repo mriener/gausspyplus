@@ -193,7 +193,10 @@ def indices_of_fit_components_in_interval(fwhms: List, means: List, interval: Li
     for i, (mean, fwhm) in enumerate(zip(means, fwhms)):
         lower = max(0, mean - fwhm)
         upper = mean + fwhm
-        if (lower_interval <= lower <= upper_interval) or (lower_interval <= upper <= upper_interval):
+        # the component overlaps with the interval if the two ranges intersect:
+        # a component with an edge inside the interval, one reaching into it
+        # from outside, or one fully containing it all qualify
+        if (lower <= upper_interval) and (upper >= lower_interval):
             lower_interval_new = min(lower_interval_new, lower)
             upper_interval_new = max(upper_interval_new, upper)
             indices.append(i)
