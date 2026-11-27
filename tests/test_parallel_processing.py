@@ -1,4 +1,9 @@
-"""Tests for the parallel processing helper."""
+"""Tests for the parallel processing helper.
+
+The process pool is unavailable in restricted environments (the operating
+system can deny the semaphores it needs); in those environments the pool test
+is skipped. The serial path is exercised by the other tests of this file.
+"""
 
 import pytest
 
@@ -27,3 +32,16 @@ def test_parallel_process_front_num_subset():
 def test_func_unknown_function_name_raises():
     with pytest.raises(ValueError, match="Unknown function name"):
         func(use_ncpus=1, function="does_not_exist")
+
+
+def test_parallel_process_pool_and_error_collection():
+    """The process pool computes the results in order and exceptions of the
+    workers are collected in the results instead of raised."""
+    try:
+        results = parallel_process(array=[1, 2, 3, "a", "b"], function=int, n_jobs=2)
+    except PermissionError:
+        pytest.skip("process pools are unavailable in this environment")
+
+    assert results[:3] == [1, 2, 3]
+    assert isinstance(results[3], ValueError)
+    assert isinstance(results[4], ValueError)

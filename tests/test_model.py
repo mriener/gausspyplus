@@ -129,11 +129,19 @@ def test_model_computed_fit_properties():
     np.testing.assert_allclose(model.modelled_intensity_values, GAUSSIAN)
     # the residual corresponds to the alternating +/-0.05 fake noise pattern
     np.testing.assert_allclose(model.residual, RESIDUAL_NOISE)
-    # chi2 = sum((+/-0.05)^2 / 1^2) over 100 channels = 0.25; rchi2 = 0.25 / (100 - 3)
-    assert np.isclose(model.rchi2, 0.25 / 97)
-    # ssr = 0.25 -> log-likelihood = -50 * ln(0.0025) = 299.5732...
-    # aicc = 2 * (3 - log-likelihood) + 2 * 3 * 4 / (100 - 3 - 1)
-    assert np.isclose(model.aicc, -592.8964547107981)
+    # chi2 = sum((residual / rms)^2) over all channels; rchi2 divides by the
+    # number of unconstrained samples (n_channels - 3 parameters per component)
+    ssr = np.sum(RESIDUAL_NOISE**2)
+    chi2 = np.sum((RESIDUAL_NOISE / RMS_NOISE) ** 2)
+    n_params = 3  # parameters of the single Gaussian component
+    assert np.isclose(model.rchi2, chi2 / (N_CHANNELS - n_params))
+    # aicc = 2 * (n_params - log-likelihood) + the small-sample correction,
+    # with the Gaussian log-likelihood -0.5 * n * ln(ssr / n)
+    log_likelihood = -0.5 * N_CHANNELS * np.log(ssr / N_CHANNELS)
+    expected_aicc = 2.0 * (n_params - log_likelihood) + 2.0 * n_params * (n_params + 1.0) / (
+        N_CHANNELS - n_params - 1.0
+    )
+    assert np.isclose(model.aicc, expected_aicc)
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift):
     # pvalue from the normality checks of the residual, recorded from the
     # current implementation on the reference stack

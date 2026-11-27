@@ -1,6 +1,7 @@
 """Tests for the determine_intervals.py module."""
 
 import numpy as np
+import pytest
 
 from gausspyplus.preparation.determine_intervals import (
     _add_buffer_to_intervals,
@@ -142,3 +143,15 @@ def test_indices_of_fit_components_in_interval_no_match():
     indices, interval_new = indices_of_fit_components_in_interval(fwhms=[10], means=[50], interval=[45, 55])
     assert indices == []
     assert interval_new == [45, 55]
+
+
+@pytest.mark.xfail(
+    reason="a component whose mean +/- FWHM range fully contains the interval overlaps with it, "
+    "but only components with an edge inside the interval are selected",
+    strict=True,
+)
+def test_indices_of_fit_components_in_interval_containing_component():
+    # the component (mean=50, fwhm=10) contains the interval [45, 55] completely
+    indices, interval_new = indices_of_fit_components_in_interval(fwhms=[10], means=[50], interval=[45, 55])
+    assert indices == [0]
+    assert interval_new == [40, 60]

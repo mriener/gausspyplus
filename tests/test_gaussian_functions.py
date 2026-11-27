@@ -16,6 +16,7 @@ from gausspyplus.decomposition.gaussian_functions import (
     upper_limit_for_amplitude,
     vals_vec_from_lmfit,
 )
+from tests.helpers import RTOL_EXACT
 
 
 def test_conversion_std_to_fwhm_constant():
@@ -25,13 +26,13 @@ def test_conversion_std_to_fwhm_constant():
 
 def test_area_of_gaussian():
     """Integrated area of a Gaussian is amp * sigma * sqrt(2*pi), with fwhm = sigma * CONVERSION_STD_TO_FWHM."""
-    amp, fwhm = 3.0, 4.7096  # sigma = 2.0
-    expected = amp * 2.0 * np.sqrt(2.0 * np.pi)
-    np.testing.assert_allclose(area_of_gaussian(amp, fwhm), expected, rtol=1e-4)
+    amp, sigma = 3.0, 2.0
+    expected = amp * sigma * np.sqrt(2.0 * np.pi)
+    np.testing.assert_allclose(area_of_gaussian(amp, sigma * CONVERSION_STD_TO_FWHM), expected, rtol=RTOL_EXACT)
     # unit amplitude and sigma=1 (fwhm = CONVERSION_STD_TO_FWHM) gives area sqrt(2*pi)
-    np.testing.assert_allclose(area_of_gaussian(1.0, CONVERSION_STD_TO_FWHM), np.sqrt(2.0 * np.pi), rtol=1e-12)
+    np.testing.assert_allclose(area_of_gaussian(1.0, CONVERSION_STD_TO_FWHM), np.sqrt(2.0 * np.pi), rtol=RTOL_EXACT)
     # area scales linearly with the amplitude
-    np.testing.assert_allclose(area_of_gaussian(2.0, 4.0), 2.0 * area_of_gaussian(1.0, 4.0), rtol=1e-12)
+    np.testing.assert_allclose(area_of_gaussian(2.0, 4.0), 2.0 * area_of_gaussian(1.0, 4.0), rtol=RTOL_EXACT)
 
 
 def test_area_of_gaussian_matches_numerical_integral():
@@ -50,13 +51,13 @@ def test_single_component_gaussian_model():
     model = single_component_gaussian_model(amp, fwhm, mean, x)
     assert model.shape == x.shape
     np.testing.assert_allclose(model[x == mean], amp)
-    np.testing.assert_allclose(model[x == mean - fwhm / 2.0], amp / 2.0, rtol=1e-12)
-    np.testing.assert_allclose(model[x == mean + fwhm / 2.0], amp / 2.0, rtol=1e-12)
+    np.testing.assert_allclose(model[x == mean - fwhm / 2.0], amp / 2.0, rtol=RTOL_EXACT)
+    np.testing.assert_allclose(model[x == mean + fwhm / 2.0], amp / 2.0, rtol=RTOL_EXACT)
     # symmetry around the mean
     np.testing.assert_allclose(
         single_component_gaussian_model(amp, fwhm, mean, x),
         single_component_gaussian_model(amp, fwhm, mean, 2.0 * mean - x),
-        rtol=1e-12,
+        rtol=RTOL_EXACT,
     )
     # essentially zero several FWHM away from the mean
     tail = single_component_gaussian_model(amp, fwhm, mean, np.array([mean + 10.0 * fwhm]))
@@ -70,12 +71,12 @@ def test_multi_component_gaussian_model_equals_sum_of_singles():
     expected = np.zeros(x.size)
     for amp, fwhm, mean in zip(amps, fwhms, means):
         expected += single_component_gaussian_model(amp, fwhm, mean, x)
-    np.testing.assert_allclose(multi_component_gaussian_model(amps, fwhms, means, x), expected, rtol=1e-12)
+    np.testing.assert_allclose(multi_component_gaussian_model(amps, fwhms, means, x), expected, rtol=RTOL_EXACT)
     # also accepts numpy arrays instead of lists
     np.testing.assert_allclose(
         multi_component_gaussian_model(np.array(amps), np.array(fwhms), np.array(means), x),
         expected,
-        rtol=1e-12,
+        rtol=RTOL_EXACT,
     )
 
 

@@ -118,6 +118,8 @@ def test_pipeline(field, data_path, results_dir):
     # Stage 2: decompose with plain GaussPy
     decompose = GaussPyDecompose()
     decompose.path_to_pickle_file = str(workdir / "gpy_prepared" / f"{stem}.pickle")
+    #  AGD regularization parameters trained on the GRS survey data, the same
+    #  values as the GRS tutorial (tutorials/step_4-decompose--grs.py)
     decompose.alpha1 = 2.58
     decompose.alpha2 = 5.14
     decompose.use_ncpus = 1
