@@ -22,6 +22,7 @@ dev = [
     "jupyterlab>=4.0",
     "pre-commit>=4.0",
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.pytest.ini_options]
@@ -29,6 +30,14 @@ testpaths = ["tests"]
 markers = [
     "slow: slow end-to-end pipeline tests on the 10x10 test field",
 ]
+
+[tool.coverage.run]
+source = ["gausspyplus"]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+sort = "cover"
 
 [tool.black]
 line-length = 119
