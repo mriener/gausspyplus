@@ -566,6 +566,9 @@ class Finalize(BaseChecks):
         Result from `return_hdu_options`.
 
         """
+        if not self.initialized_state:
+            self.check_settings()
+            self.initialize()
         say(f"\ncreate {mode} cube...")
 
         x = self.header["NAXIS1"]

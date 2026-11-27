@@ -423,12 +423,6 @@ def test_maps_initialize_the_stage(tmp_path):
     assert components.shape == (2, 3)
 
 
-@pytest.mark.xfail(
-    reason="the map producers initialize the stage from the given paths, but the cube "
-    "producer has no such initialization and raises AttributeError on an "
-    "uninitialized stage",
-    strict=True,
-)
 def test_make_cube_initializes_the_stage(tmp_path):
     """The cube producer initializes the stage from the given paths."""
     cube = _finalize_from_paths(tmp_path).make_cube(mode="full_decomposition", save=False, get_data=True)
