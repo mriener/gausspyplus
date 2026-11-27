@@ -286,22 +286,18 @@ def make_stage_with_rejected_refits(tmp_path):
 
 
 def test_refit_returns_without_fit_results_when_all_refits_are_rejected(tmp_path):
-    """A refit whose neighbor solutions are all rejected returns without fit
-    results but records the attempt as a performed refit."""
+    """A refit whose individual and grouped neighbor solutions are all rejected
+    returns without fit results and records the refit as unsuccessful."""
     sp, center = make_stage_with_rejected_refits(tmp_path)
 
     result = sp.refit_spectrum_phase_1(index=center, i=0)
 
     assert result[0] == center
     assert result[1] is None
-    assert result[3] is True
+    assert result[3] is False
     assert sorted(result[2]) == [0, 1, 2, 3, 5, 6, 7, 8]
 
 
-@pytest.mark.xfail(
-    reason="a refit attempt whose new fit solution was rejected is nevertheless reported " "as a successful refit",
-    strict=True,
-)
 def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
     """A refit attempt whose new fit solution is rejected is unsuccessful."""
     from gausspyplus.definitions.spectrum import Spectrum

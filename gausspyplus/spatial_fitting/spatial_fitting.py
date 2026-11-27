@@ -778,10 +778,10 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                     spectrum=spectrum,
                     fit_components=fit_components,
                 )
-                is_successful_refit = True
                 if fit_results is None:
                     continue
                 if self._choose_new_fit(fit_results, index):
+                    is_successful_refit = True
                     return fit_results, is_successful_refit
 
         return None, is_successful_refit
@@ -879,8 +879,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 spectrum=spectrum,
                 fit_components=fit_components,
             )
-            # TODO: Does setting is_successful_refit to True here make sense?
-            is_successful_refit = True
             if fit_results is None:
                 continue
             if self._choose_new_fit(
@@ -890,6 +888,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 interval=interval,
                 n_centroids=n_centroids,
             ):
+                is_successful_refit = True
                 return fit_results, is_successful_refit
 
         return None, is_successful_refit
