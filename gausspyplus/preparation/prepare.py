@@ -108,7 +108,13 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
 
     @functools.cached_property
     def input_object(self):
-        hdu = fits.open(self.path_to_file)[0]
+        if self.hdu is None:
+            hdu = fits.open(self.path_to_file)[0]
+        else:
+            # work on copies so a handed-over hdu is never modified in place
+            # (the header correction rewrites keywords, add_noise writes noise
+            # into the data of the given hdu)
+            hdu = fits.PrimaryHDU(data=np.array(self.hdu.data, copy=True), header=self.hdu.header.copy())
         if self.simulation:
             hdu = add_noise(self.average_rms, hdu=hdu, get_hdu=True, random_seed=self.random_seed)
         # TODO: additional axes should be removed before adding noise for self.simulation
