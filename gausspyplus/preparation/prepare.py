@@ -163,7 +163,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         self.testing = True
         self.log_output = False
         self.check_settings()
-        spectrum = self.calculate_rms_noise(index=0)
+        spectrum = self.prepare_spectrum(index=0)
         return {
             "header": self.header,
             "nan_mask": np.isnan(self.data),
@@ -237,7 +237,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         gausspyplus.parallel_processing.parallel_processing.init_workers([len(self.locations), [self]])
 
         results_list = gausspyplus.parallel_processing.parallel_processing.run_parallel(
-            use_ncpus=self.use_ncpus, function="rms_noise"
+            use_ncpus=self.use_ncpus, function="prepare_spectrum"
         )
         print("SUCCESS\n")
 
@@ -296,8 +296,8 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             remove_intervals=noise_spike_ranges,
         )
 
-    # TODO: Rename this method to `prepare_spectrum`?
-    def calculate_rms_noise(self, index: int) -> PreparedSpectrum:
+    def prepare_spectrum(self, index: int) -> PreparedSpectrum:
+        """Prepare a spectrum: determine its rms noise value, replace NaN channels and determine its signal intervals."""
         spectrum = self._get_spectrum(index)
         rms = self._get_rms_noise(index, spectrum)
 
