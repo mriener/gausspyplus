@@ -152,7 +152,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
 
     @functools.cached_property
     def dirpath_pickle(self) -> Path:
-        # TODO: is the self.testing condition really necessary?
+        # single-spectrum testing mode does not persist the prepared data
         if self.testing:
             return None
         (dirpath_pickle := Path(self.dirpath, "gpy_prepared")).mkdir(parents=True, exist_ok=True)
@@ -210,7 +210,6 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             "nan_mask": np.isnan(self.data),
             "x_values": self.channels,
             "header": self.header,
-            # TODO: does the following lead to problems?
             "testing": self.testing,
         }
 

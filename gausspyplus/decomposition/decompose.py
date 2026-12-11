@@ -60,9 +60,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         with open(self.path_to_pickle_file, "rb") as pickle_file:
             return pickle.load(pickle_file, encoding="latin1")
 
-    # TODO: Problem with tests: if improve_fitting is changed from False to True cached_property prevents updating the
-    # dictionary
-    # @functools.cached_property
+    # a plain property, not a cached one: the settings values can change between reads
     @property
     def fitting(self) -> SettingsImproveFit:
         return SettingsImproveFit(

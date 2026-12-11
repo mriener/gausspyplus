@@ -348,7 +348,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             np.array(self.decomposition["N_components"], dtype=float),
         )
 
-        # TODO: Is it a problem that self.ncomps is a float array?
+        # The float dtype is required: masked spectra carry a NaN component count.
         ncomps_wmedian = ndimage.generic_filter(
             input=self.ncomps.reshape(self.shape),
             function=weighted_median,

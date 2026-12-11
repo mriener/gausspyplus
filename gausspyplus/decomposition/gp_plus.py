@@ -319,7 +319,7 @@ def _replace_gaussian_with_two_new_ones(
     ncomps_fit = number_of_gaussian_components(params=params_fit)
     amps_fit, fwhms_fit, offsets_fit = split_params(params=params_fit, ncomps=ncomps_fit)
 
-    # TODO: check if this is still necessary?
+    # without a component to replace the parameters are returned unchanged
     if exclude_idx is None:
         return params_fit
 
