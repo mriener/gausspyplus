@@ -323,8 +323,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             .flatten()
             .astype("bool")
         )
-        # TODO: is nan_mask masking needed if _mask_out_beyond_pixel_range is set?
-        # is_broad_compared_to_other_fit_components_in_spectrum[self.nan_mask] = False
         return is_broad_compared_to_other_fit_components_in_spectrum | is_broad_compared_to_fit_components_of_neighbors
 
     def _define_mask_neighbor_ncomps(

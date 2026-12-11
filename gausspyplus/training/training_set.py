@@ -386,8 +386,6 @@ if __name__ == "__main__":
     training_set = GaussPyTrainingSet()
     rms = 0.10634302494716603
     training_set.n_channels = spectrum.size
-    # training_set.maxStddev = training_set.max_fwhm / CONVERSION_STD_TO_FWHM if training_set.max_fwhm is not None else None
-    # training_set.minStddev = training_set.min_fwhm / CONVERSION_STD_TO_FWHM if training_set.min_fwhm is not None else None
     maxima = training_set._get_maxima(spectrum, rms)
     fit_values = training_set.gaussian_fitting(spectrum, rms)
     print(fit_values)
