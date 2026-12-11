@@ -1460,6 +1460,16 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         weights_choices = [0 if choice == 0 else sum(weights[n_centroids == choice]) for choice in choices]
         return choices[np.argmax(weights_choices)]
 
+    def _count_neighbor_centroids_per_interval(self, indices_neighbors, means_interval: dict) -> dict:
+        """Count how many centroid positions of each neighboring spectrum lie within each mean interval."""
+        means_of_neighbors = [self.decomposition["means_fit"][idx] for idx in indices_neighbors]
+        return {
+            key: [
+                sum(mean_min < mean < mean_max for mean in means) if bool(means) else 0 for means in means_of_neighbors
+            ]
+            for key, (mean_min, mean_max) in means_interval.items()
+        }
+
     def _combine_directions(self, spatial_coherence_checks_per_direction: dict) -> dict:
         """Combine directions and build master dictionary."""
         indices_neighbors = np.concatenate(
@@ -1482,16 +1492,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             ]
             for key, interval in enumerate(intervals, start=1)
         }
-        # TODO: The following lines also appear in _check_continuity_centroids; should this be refactored into its own
-        # method?
-        means_of_neighbors = [self.decomposition["means_fit"][idx] for idx in indices_neighbors]
         # estimate the expected number of centroids for interval
-        ncomps_per_interval = {
-            key: [
-                sum(mean_min < mean < mean_max for mean in means) if bool(means) else 0 for means in means_of_neighbors
-            ]
-            for key, (mean_min, mean_max) in means_interval.items()
-        }
+        ncomps_per_interval = self._count_neighbor_centroids_per_interval(indices_neighbors, means_interval)
         # calculate number of centroids per centroid interval of neighbors
         n_centroids = {
             key: self._get_n_centroid(np.array(ncomps), weights) for key, ncomps in ncomps_per_interval.items()
@@ -1588,14 +1590,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 for key, value in grouping.items()
             }
 
-            means_of_neighbors = [self.decomposition["means_fit"][idx] for idx in indices_neighbors]
-            ncomps_per_interval = {
-                key: [
-                    sum(mean_min < mean < mean_max for mean in means) if bool(means) else 0
-                    for means in means_of_neighbors
-                ]
-                for key, (mean_min, mean_max) in means_interval.items()
-            }
+            ncomps_per_interval = self._count_neighbor_centroids_per_interval(indices_neighbors, means_interval)
 
             # Calculate weight of required components per centroid interval.
             factor_required = {
