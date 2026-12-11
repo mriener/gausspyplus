@@ -275,8 +275,12 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
 
     def _define_mask_broad_limit(self) -> np.ndarray:
-        # TODO: Can _define_mask_broad_limit be combined with _broad_components?
-        """Return boolean mask identifying the location of broad fit components."""
+        """Return boolean mask identifying the location of broad fit components.
+
+        An absolute plausibility limit, distinct from the relative criteria of the other two broad checks
+        (_define_mask_broad compares components within the same spectrum, broad_components compares against
+        the neighboring spectra).
+        """
         return np.array(
             [
                 False if (fwhms is None or len(fwhms) == 0) else np.any(np.array(fwhms) > self.max_fwhm)
