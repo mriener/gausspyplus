@@ -152,7 +152,7 @@ def test_moment_masking_with_noise_map(tmp_path):
     moment_mask.verbose = False
     moment_mask.moment_masking()
 
-    np.testing.assert_allclose(moment_mask.noiseSmoothedCube, NOISE_RMS)
+    np.testing.assert_allclose(moment_mask.noise_smoothed_cube, NOISE_RMS)
     peak_channel = int(EMISSION_MEAN)
     assert moment_mask.data[peak_channel, LINE_LOCATION[0], LINE_LOCATION[1]] > 0.8 * EMISSION_AMP
     assert moment_mask.masking_cube[peak_channel, LINE_LOCATION[0], LINE_LOCATION[1]] == 1

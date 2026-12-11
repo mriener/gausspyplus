@@ -43,7 +43,7 @@ def get_points_for_colormap(vmin, vmax, central_val=0.0):
     return start, stop
 
 
-def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
+def shifted_colormap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
     """Function to offset the "center" of a colormap.
 
     Useful for data with a negative min and positive max and you want the middle of the colormap's dynamic range to
@@ -93,8 +93,8 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
 
 
 # TODO: Use this also elsewhere and not only in this module?
-def _pickle_load_file(pathToFile):
-    with open(pathToFile, "rb") as pickle_file:
+def _pickle_load_file(path_to_file):
+    with open(path_to_file, "rb") as pickle_file:
         if sys.version_info > (3, 0):
             return pickle.load(pickle_file, encoding="latin1")
         else:
@@ -177,8 +177,8 @@ def _get_title(spectrum, idx):
     return f"Idx={idx}{idx_string}{loc_string}{ncomps_string}{rchi2_string}"
 
 
-def _get_path_to_plots(pathToDataPickle, path_to_decomp_pickle):
-    return Path(pathToDataPickle).parent if path_to_decomp_pickle is None else Path(path_to_decomp_pickle).parent
+def _get_path_to_plots(path_to_data_pickle, path_to_decomp_pickle):
+    return Path(path_to_data_pickle).parent if path_to_decomp_pickle is None else Path(path_to_decomp_pickle).parent
 
 
 def _plot_individual_components(ax, spectral_channels, channels, spectrum, gaussians):
@@ -351,8 +351,8 @@ class Figure:
 
     def check_figure_size(self):
         if (self.max_rows_per_figure * self.rowsize * 100 > 2**16) or (self.n_cols * self.colsize * 100 > 2**16):
-            errorMessage = "Image size is too large. It must be less than 2^16 pixels in each direction. Restrict the number of columns or rows."
-            raise Exception(errorMessage)
+            error_message = "Image size is too large. It must be less than 2^16 pixels in each direction. Restrict the number of columns or rows."
+            raise Exception(error_message)
 
     def is_completed(self, idx_subplot):
         return ((idx_subplot + 1) % (self.max_rows_per_figure * self.n_cols) == 0) or (
@@ -361,7 +361,7 @@ class Figure:
 
 
 def plot_spectra(
-    pathToDataPickle: Union[str, Path],
+    path_to_data_pickle: Union[str, Path],
     path_to_plots: Optional[Union[str, Path]] = None,
     path_to_decomp_pickle: Optional[Union[str, Path]] = None,
     training_set: bool = False,
@@ -386,18 +386,18 @@ def plot_spectra(
     path_to_plots = (
         Path(path_to_plots)
         if path_to_plots is not None
-        else _get_path_to_plots(pathToDataPickle, path_to_decomp_pickle)
+        else _get_path_to_plots(path_to_data_pickle, path_to_decomp_pickle)
     )
     path_to_plots.mkdir(parents=True, exist_ok=True)
 
     data = Data(
-        path_to_data_pickle=pathToDataPickle,
+        path_to_data_pickle=path_to_data_pickle,
         path_to_decomp_pickle=path_to_decomp_pickle,
         training_set=training_set,
         vel_unit=vel_unit,
     )
 
-    filename = Path(path_to_decomp_pickle).stem if path_to_decomp_pickle else Path(pathToDataPickle).stem
+    filename = Path(path_to_decomp_pickle).stem if path_to_decomp_pickle else Path(path_to_data_pickle).stem
 
     list_indices = _get_list_indices(
         data.data,

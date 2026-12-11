@@ -46,7 +46,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             False
             if not self.log_output
             else set_up_logger(
-                parentDirname=self.dirpath,
+                parent_dirname=self.dirpath,
                 filename=self.filename_in,
                 method="g+_decomposition",
             )

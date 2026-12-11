@@ -80,21 +80,21 @@ class MomentMask(object):
 
         self.data, self.header = remove_additional_axes(self.data, self.header)
 
-        yMax = self.data.shape[1]
-        xMax = self.data.shape[2]
-        self.locations = list(itertools.product(range(yMax), range(xMax)))
+        y_max = self.data.shape[1]
+        x_max = self.data.shape[2]
+        self.locations = list(itertools.product(range(y_max), range(x_max)))
 
         self.n_channels = self.data.shape[0]
         self.max_consecutive_channels = determine_maximum_consecutive_channels(self.n_channels, self.p_limit)
 
         self.nan_mask = np.isnan(self.data)
-        self.nan_mask_2D = np.zeros((yMax, xMax))
+        self.nan_mask_2D = np.zeros((y_max, x_max))
         for ypos, xpos in self.locations:
             self.nan_mask_2D[ypos, xpos] = self.nan_mask[:, ypos, xpos].all()
         self.nan_mask_2D = self.nan_mask_2D.astype("bool")
 
         if self.path_to_noise_map is not None:
-            self.noiseMap = open_fits_file(self.path_to_noise_map, get_header=False)
+            self.noise_map = open_fits_file(self.path_to_noise_map, get_header=False)
 
         if self.current_resolution_spatial is None:
             self.current_resolution_spatial = abs(self.wcs.wcs.cdelt[0]) * self.wcs.wcs.cunit[0]
@@ -142,7 +142,7 @@ class MomentMask(object):
             verbose=self.verbose,
         )
 
-        self.dataSmoothed, self.headerSmoothed = spatial_smoothing(
+        self.data_smoothed, self.header_smoothed = spatial_smoothing(
             self.data.copy(),
             self.header,
             target_resolution=self.target_resolution_spatial,
@@ -154,17 +154,17 @@ class MomentMask(object):
             verbose=self.verbose,
         )
 
-        self.dataSmoothed, self.headerSmoothed = spectral_smoothing(
-            self.dataSmoothed,
-            self.headerSmoothed,
+        self.data_smoothed, self.header_smoothed = spectral_smoothing(
+            self.data_smoothed,
+            self.header_smoothed,
             target_resolution=self.target_resolution_spectral,
             current_resolution=self.current_resolution_spectral,
         )
 
-        self.dataSmoothedWithNans = self.dataSmoothed.copy()
+        self.data_smoothed_with_nans = self.data_smoothed.copy()
         for ypos, xpos in self.locations:
             nan_mask = self.nan_mask[:, ypos, xpos]
-            self.dataSmoothedWithNans[:, ypos, xpos][nan_mask] = np.nan
+            self.data_smoothed_with_nans[:, ypos, xpos][nan_mask] = np.nan
 
         # 3) Determine the rms noise in T_S(v,x,y)
         # TODO: Take care that your smoothing algorithm does not zero (rather than blank) edge pixels since this would artificially lower the rms. Likewise be aware of under-sampled regions that were filled by linear interpolation, since these will have higher rms in the smoothed cube.
@@ -176,7 +176,7 @@ class MomentMask(object):
                 f"Using rms values from {Path(self.path_to_noise_map).name} for the thresholding step for the smoothed cube...",
                 verbose=self.verbose,
             )
-            self.noiseSmoothedCube = self.noiseMap
+            self.noise_smoothed_cube = self.noise_map
 
         # 4) Generate a masking cube M(v,x,y) initially filled with zeros with the same dimensions as T and TS. The moment masked cube TM(v,x,y) will be calculated as M*T.
 
@@ -189,10 +189,10 @@ class MomentMask(object):
 
         for ypos, xpos in self.locations:
             pbar.update()
-            spectrum_smoothed = self.dataSmoothed[:, ypos, xpos]
+            spectrum_smoothed = self.data_smoothed[:, ypos, xpos]
             nan_mask = self.nan_mask[:, ypos, xpos]
             spectrum_smoothed[nan_mask] = 0
-            rms_smoothed = self.noiseSmoothedCube[ypos, xpos]
+            rms_smoothed = self.noise_smoothed_cube[ypos, xpos]
 
             # do not unmask anything if rms could not be calculated
             if np.isnan(rms_smoothed):
@@ -229,7 +229,7 @@ class MomentMask(object):
             verbose=self.verbose,
         )
         average_rms = calculate_average_rms_noise(
-            self.dataSmoothedWithNans,
+            self.data_smoothed_with_nans,
             self.number_rms_spectra,
             max_consecutive_channels=self.max_consecutive_channels,
             pad_channels=self.pad_channels,
@@ -239,7 +239,7 @@ class MomentMask(object):
 
         say("Determining noise of smoothed cube ...", verbose=self.verbose)
 
-        self.noiseSmoothedCube = np.empty((self.data.shape[1], self.data.shape[2]))
+        self.noise_smoothed_cube = np.empty((self.data.shape[1], self.data.shape[2]))
 
         import gausspyplus.parallel_processing.parallel_processing
 
@@ -247,7 +247,7 @@ class MomentMask(object):
             [
                 self.locations,
                 [
-                    self.dataSmoothedWithNans,
+                    self.data_smoothed_with_nans,
                     self.max_consecutive_channels,
                     self.pad_channels,
                     average_rms,
@@ -265,7 +265,7 @@ class MomentMask(object):
                 continue
             else:
                 ypos, xpos = self.locations[i]
-                self.noiseSmoothedCube[ypos, xpos] = rms
+                self.noise_smoothed_cube[ypos, xpos] = rms
 
     def mask_pixels_in_velocity(self, mask):
         mask = mask.astype("float")

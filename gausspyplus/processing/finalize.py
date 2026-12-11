@@ -360,8 +360,8 @@ class Finalize(BaseChecks):
     def save_final_results(self):
         """Save the results of the spatially coherent refitting iterations."""
         filename = f"{self.fin_filename}.pickle"
-        pathToFile = Path(self.decomp_dirname) / filename
-        pickle.dump(self.decomposition, open(pathToFile, "wb"), protocol=2)
+        path_to_file = Path(self.decomp_dirname) / filename
+        pickle.dump(self.decomposition, open(path_to_file, "wb"), protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save")
 
     def produce_map(
@@ -576,9 +576,9 @@ class Finalize(BaseChecks):
         z = self.header["NAXIS3"]
 
         array = np.zeros([z, y, x], dtype=np.float32)
-        nSpectra = len(self.decomposition["N_components"])
+        n_spectra = len(self.decomposition["N_components"])
 
-        for idx in range(nSpectra):
+        for idx in range(n_spectra):
             ncomps = self.decomposition["N_components"][idx]
             if ncomps is None:
                 continue
@@ -629,9 +629,9 @@ class Finalize(BaseChecks):
         header = update_header(header=self.header.copy(), comments=comments, write_meta=True)
 
         if save:
-            pathToFile = Path(self.decomp_dirname, "FITS", filename)
-            save_fits(data=array, header=header, path_to_file=pathToFile, verbose=False)
-            say(f"'{filename}' in '{pathToFile.parent}'", task="save")
+            path_to_file = Path(self.decomp_dirname, "FITS", filename)
+            save_fits(data=array, header=header, path_to_file=path_to_file, verbose=False)
+            say(f"'{filename}' in '{path_to_file.parent}'", task="save")
 
         hdu = fits.PrimaryHDU(data=array, header=header)
 

@@ -29,7 +29,7 @@ class GaussPyTraining(SettingsDefault, SettingsTraining, BaseChecks):
         if not self.log_output:
             return False
         return set_up_logger(
-            parentDirname=(self.gpy_dirpath or Path(self.path_to_training_set).parents[1]),
+            parent_dirname=(self.gpy_dirpath or Path(self.path_to_training_set).parents[1]),
             filename=Path(self.path_to_training_set).stem,
             method="g+_training",
         )

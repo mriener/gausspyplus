@@ -31,7 +31,7 @@ from gausspyplus.plotting.plotting import (
     get_points_for_colormap,
     plot_fit_stages,
     plot_spectra,
-    shiftedColorMap,
+    shifted_colormap,
 )
 from tests.helpers import LINE_FWHM, LINE_MEAN, LINE_N_CHANNELS, dump_pickle
 
@@ -116,7 +116,7 @@ def test_shifted_color_map():
     midpoint color moved to the given midpoint position; registering the same
     name again replaces the existing entry."""
     base = matplotlib.colormaps["RdBu"]
-    shifted = shiftedColorMap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
+    shifted = shifted_colormap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
 
     assert isinstance(shifted, matplotlib.colors.LinearSegmentedColormap)
     assert shifted.name == "shifted_test_cmap"
@@ -128,7 +128,7 @@ def test_shifted_color_map():
     # match holds only within the resampling tolerance
     np.testing.assert_allclose(shifted(0.75), base(0.5), atol=0.02)
     # re-registering the same name replaces the existing entry
-    shiftedColorMap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
+    shifted_colormap(base, start=0.0, midpoint=0.75, stop=1.0, name="shifted_test_cmap")
 
 
 def test_pickle_load_file(tmp_path):

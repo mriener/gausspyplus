@@ -923,10 +923,10 @@ def spatial_smoothing(
         if reproject:
             data_reprojected = _reproject_data((data, wcs_pp), output_projection, shape_out, flux_factor)
     else:
-        nSpectra = data.shape[0]
+        n_spectra = data.shape[0]
         if reproject:
             data_reprojected = np.zeros((data.shape[0], shape_out[0], shape_out[1]))
-        for i in tqdm(range(nSpectra)):
+        for i in tqdm(range(n_spectra)):
             channel = data[i, :, :]
             channel_smoothed = convolve(channel, kernel, normalize_kernel=True)
             data[i, :, :] = channel_smoothed
@@ -1018,9 +1018,9 @@ def spectral_smoothing(
     # data = new_cube.hdu.data
     # header = new_cube.hdu.header
 
-    yMax = data.shape[1]
-    xMax = data.shape[2]
-    locations = list(itertools.product(range(yMax), range(xMax)))
+    y_max = data.shape[1]
+    x_max = data.shape[2]
+    locations = list(itertools.product(range(y_max), range(x_max)))
     for ypos, xpos in tqdm(locations):
         spectrum = data[:, ypos, xpos]
         spectrum_smoothed = convolve(spectrum, kernel)
@@ -1116,9 +1116,9 @@ def add_noise(
     header = hdu.header
 
     channels = data.shape[0]
-    yValues = np.arange(data.shape[1])
-    xValues = np.arange(data.shape[2])
-    locations = list(itertools.product(yValues, xValues))
+    y_values = np.arange(data.shape[1])
+    x_values = np.arange(data.shape[2])
+    locations = list(itertools.product(y_values, x_values))
     for y, x in locations:
         data[:, y, x] += np.random.randn(channels) * average_rms
 
@@ -1284,18 +1284,18 @@ def _clip_noise_below_threshold(
         3D array of the input data with all values below 'snr' set to zero.
 
     """
-    yMax = data.shape[1]
-    xMax = data.shape[2]
+    y_max = data.shape[1]
+    x_max = data.shape[2]
     n_channels = data.shape[0]
-    locations = list(itertools.product(range(yMax), range(xMax)))
+    locations = list(itertools.product(range(y_max), range(x_max)))
 
     if path_to_noise_map is not None:
         print(f"\nusing supplied noise map to apply noise threshold with snr={snr}...")
-        noiseMap = open_fits_file(path_to_noise_map, get_header=False, remove_stokes=False, check_wcs=False)
-        noiseMap = noiseMap[slice_params]
+        noise_map = open_fits_file(path_to_noise_map, get_header=False, remove_stokes=False, check_wcs=False)
+        noise_map = noise_map[slice_params]
     else:
         print(f"\napplying noise threshold to data with snr={snr}...")
-        noiseMap = np.zeros((yMax, xMax))
+        noise_map = np.zeros((y_max, x_max))
         max_consecutive_channels = determine_maximum_consecutive_channels(n_channels, p_limit)
 
         import gausspyplus.parallel_processing.parallel_processing
@@ -1321,11 +1321,11 @@ def _clip_noise_below_threshold(
                 continue
             else:
                 ypos, xpos = locations[i]
-                noiseMap[ypos, xpos] = rms
+                noise_map[ypos, xpos] = rms
 
     for idx, (y, x) in enumerate(locations):
         spectrum = data[:, y, x]
-        noise = noiseMap[y, x]
+        noise = noise_map[y, x]
         spectrum = spectrum - snr * noise
 
         if not np.isnan(spectrum).any():

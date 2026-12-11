@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal, Optional, Union
 
 
-def set_up_logger(parentDirname: Union[str, Path], filename: str, method: str = "g+_decomposition") -> logging.Logger:
+def set_up_logger(parent_dirname: Union[str, Path], filename: str, method: str = "g+_decomposition") -> logging.Logger:
     # setting up logger
     now = datetime.now()
     date_string = "{}{}{}-{}{}{}".format(
@@ -17,7 +17,7 @@ def set_up_logger(parentDirname: Union[str, Path], filename: str, method: str = 
         str(now.second).zfill(2),
     )
 
-    dirname = Path(parentDirname) / "gpy_log"
+    dirname = Path(parent_dirname) / "gpy_log"
     dirname.mkdir(parents=True, exist_ok=True)
     filename = Path(filename).stem
 
