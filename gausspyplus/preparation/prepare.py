@@ -330,7 +330,6 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         path_to_file = self.dirpath_pickle.parent / "gpy_maps" / filename
 
         save_fits(self.errors.astype(dtype), header, path_to_file, verbose=False)
-        # TODO: put the color coding as an additional keyword in report?
         report(
             f"\n'{filename}' in '{path_to_file.parent}'",
             task="save",

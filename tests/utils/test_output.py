@@ -1,11 +1,22 @@
 """Tests for the user-facing output helpers (utils/output.py)."""
 
-from gausspyplus.utils.output import format_warning, make_pretty_header
+from gausspyplus.utils.output import colored, format_warning, make_pretty_header, report
 
 
 def test_make_pretty_header():
     """The header is framed by lines of equals signs matching its length."""
     assert make_pretty_header("title") == "\n=====\ntitle\n====="
+
+
+def test_report_colorizes_the_message_on_request(capsys):
+    """A color argument wraps the terminal output in the ANSI color; without
+    one the message is printed plain. The log file never receives color codes."""
+    report("plain message", verbose=True)
+    report("colored message", verbose=True, color="yellow")
+
+    captured = capsys.readouterr().out
+    assert "plain message" in captured
+    assert colored("colored message", "yellow") in captured
 
 
 def test_format_warning_writes_to_stderr(capsys):

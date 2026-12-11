@@ -50,8 +50,14 @@ def report(
     verbose: bool = True,
     logger: logging.Logger | None = None,
     end: str | None = None,
+    color: Literal["green", "yellow"] | None = None,
 ) -> None:
-    """Diagnostic messages."""
+    """Diagnostic messages.
+
+    The message is printed to the terminal, optionally prefixed and colored
+    according to the task and color arguments; if a logger is given, the
+    plain message is also written to the log file.
+    """
     note_prefix = {"save": "SAVED FILE: ", None: ""}
     stdout_format = {
         "save": lambda msg: f"{colored(note_prefix['save'], 'green')}{msg}",
@@ -61,7 +67,10 @@ def report(
     if logger:
         logger.info(f"{note_prefix[task]} {message}")
     if verbose:
-        print(stdout_format[task](message), end=end)
+        message = stdout_format[task](message)
+        if color is not None:
+            message = colored(message, color)
+        print(message, end=end)
 
 
 def format_warning(message, category, filename, lineno, file=None, line=None):
