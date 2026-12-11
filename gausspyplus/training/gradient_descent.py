@@ -191,6 +191,9 @@ def train(
                                  achieve convergence
     """
 
+    if phase not in {"one", "two"}:
+        raise ValueError(f"'phase' must be 'one' or 'two' (got {phase!r})")
+
     # Default settings for hyperparameters
     if not learning_rate:
         learning_rate = 10.0
