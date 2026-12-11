@@ -5,7 +5,7 @@ import numpy as np
 from gausspyplus.preparation.determine_intervals import (
     _add_buffer_to_intervals,
     check_if_intervals_contain_signal,
-    get_noise_spike_ranges,
+    determine_noise_spike_intervals,
     get_signal_ranges,
     get_slice_indices_for_interval,
     indices_of_fit_components_in_interval,
@@ -87,25 +87,25 @@ def test_check_if_intervals_contain_signal_grs(grs_test_field):
     assert ranges == [[142, 207], [212, 252]]
 
 
-def test_get_noise_spike_ranges():
+def test_determine_noise_spike_intervals():
     """Channels below the negative noise-spike threshold are flagged as noise spike ranges."""
     spectrum = np.zeros(100)
     spectrum[30] = -1.0
-    assert get_noise_spike_ranges(spectrum, rms=0.1) == [[30, 31]]
+    assert determine_noise_spike_intervals(spectrum, rms=0.1) == [[30, 31]]
     # the spike does not exceed the required signal-to-noise ratio
-    assert get_noise_spike_ranges(spectrum, rms=0.1, snr_noise_spike=15.0) == []
+    assert determine_noise_spike_intervals(spectrum, rms=0.1, snr_noise_spike=15.0) == []
 
 
-def test_get_noise_spike_ranges_grs(grs_test_field):
+def test_determine_noise_spike_intervals_grs(grs_test_field):
     """Noise spike ranges of the GRS field: none for the established test spectrum, several for the corner spectrum."""
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift):
     # the 16 ranges below were recorded from the current implementation on the reference stack
     # the established test spectrum contains no significant negative noise spikes
     spectrum = grs_test_field[:, 31, 40]
-    assert get_noise_spike_ranges(spectrum, rms=0.1) == []
+    assert determine_noise_spike_intervals(spectrum, rms=0.1) == []
     # the spectrum at (y=0, x=0) contains several significant negative noise spikes
     spectrum = grs_test_field[:, 0, 0]
-    ranges = get_noise_spike_ranges(spectrum, rms=0.1)
+    ranges = determine_noise_spike_intervals(spectrum, rms=0.1)
     # properties independent of the recorded values: the ranges are sorted and
     # non-overlapping, and each contains at least one channel below the
     # noise-spike threshold of -snr_noise_spike * rms

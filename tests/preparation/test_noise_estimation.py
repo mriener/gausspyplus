@@ -47,10 +47,10 @@ def test_intervals_where_mask_is_true(grs_test_field):
 def test_determine_peaks():
     """Peak amplitudes and their channel ranges are returned for positive and negative peaks."""
     spectrum = np.array([0.0, 2.0, 5.0, 2.0, 0.0, -1.0, -4.0, 0.0])
-    amp_vals, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=1.0)
+    amp_vals, ranges = determine_peaks(spectrum, peak_type="positive", amp_threshold=1.0)
     np.testing.assert_allclose(amp_vals, [5.0])
     np.testing.assert_array_equal(ranges, [[1, 4]])
-    amp_vals, ranges = determine_peaks(spectrum, peak="negative", amp_threshold=1.0)
+    amp_vals, ranges = determine_peaks(spectrum, peak_type="negative", amp_threshold=1.0)
     np.testing.assert_allclose(amp_vals, [-4.0])
     np.testing.assert_array_equal(ranges, [[5, 7]])
 
@@ -59,11 +59,11 @@ def test_determine_peaks_threshold_filtering():
     """Only peaks exceeding the threshold are returned; without a threshold all peaks pass."""
     spectrum = np.array([0.0, 2.0, 5.0, 2.0, 0.0, -1.0, -4.0, 0.0])
     # no peak feature exceeds the threshold
-    amp_vals, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=6.0)
+    amp_vals, ranges = determine_peaks(spectrum, peak_type="positive", amp_threshold=6.0)
     assert len(amp_vals) == 0
     assert len(ranges) == 0
     # without a threshold all positive peak intervals are returned
-    amp_vals, ranges = determine_peaks(spectrum, peak="positive")
+    amp_vals, ranges = determine_peaks(spectrum, peak_type="positive")
     np.testing.assert_allclose(amp_vals, [5.0])
     np.testing.assert_array_equal(ranges, [[1, 4]])
 
@@ -73,7 +73,7 @@ def test_determine_peaks_grs(grs_test_field):
     # characterization test (deterministic function; any change here indicates a bug, not dependency drift):
     # the peak amplitudes and ranges below were recorded from the current implementation on the reference stack
     spectrum = grs_test_field[:, 31, 40]
-    amp_vals, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=0.3)
+    amp_vals, ranges = determine_peaks(spectrum, peak_type="positive", amp_threshold=0.3)
     # properties independent of the recorded values: each amplitude is the
     # maximum of the spectrum within its range and exceeds the threshold, and
     # the ranges are sorted and non-overlapping
@@ -84,7 +84,7 @@ def test_determine_peaks_grs(grs_test_field):
     np.testing.assert_allclose(amp_vals, [0.8587118, 0.7724102], rtol=1e-6)
     np.testing.assert_array_equal(ranges, [[147, 202], [217, 247]])
     # the spectrum contains no negative peak that exceeds 3 * rms
-    amp_vals, ranges = determine_peaks(spectrum, peak="negative", amp_threshold=0.3)
+    amp_vals, ranges = determine_peaks(spectrum, peak_type="negative", amp_threshold=0.3)
     assert len(amp_vals) == 0
     assert len(ranges) == 0
 

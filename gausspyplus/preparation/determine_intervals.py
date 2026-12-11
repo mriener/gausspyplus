@@ -117,7 +117,7 @@ def get_signal_ranges(
     n_channels = spectrum.size
 
     # TODO: max_amp_vals is calculated but not used -> can determine_peaks be simplified if max_amp_vals is not needed?
-    _, ranges = determine_peaks(spectrum, peak="positive", amp_threshold=snr * rms)
+    _, ranges = determine_peaks(spectrum, peak_type="positive", amp_threshold=snr * rms)
 
     ranges = check_if_intervals_contain_signal(spectrum, rms, ranges, snr=snr, significance=significance)
 
@@ -139,7 +139,9 @@ def get_signal_ranges(
     return ranges
 
 
-def get_noise_spike_ranges(spectrum: np.ndarray, rms: float, snr_noise_spike: float = 5.0) -> list[list | None]:
+def determine_noise_spike_intervals(
+    spectrum: np.ndarray, rms: float, snr_noise_spike: float = 5.0
+) -> list[list | None]:
     """Determine intervals in the spectrum potentially containing noise spikes.
 
     Parameters
@@ -155,8 +157,7 @@ def get_noise_spike_ranges(spectrum: np.ndarray, rms: float, snr_noise_spike: fl
         spike features. These intervals are neglected from goodness-of-fit calculations.
 
     """
-    # TODO: change name of function to determine_noise_spike_intervals
-    _, ranges = determine_peaks(spectrum, peak="negative", amp_threshold=snr_noise_spike * rms)
+    _, ranges = determine_peaks(spectrum, peak_type="negative", amp_threshold=snr_noise_spike * rms)
     return ranges.tolist()
 
 

@@ -16,7 +16,7 @@ from gausspyplus.definitions.definitions import (
 from gausspyplus.definitions.checks import BaseChecks
 from gausspyplus.preparation.determine_intervals import (
     get_signal_ranges,
-    get_noise_spike_ranges,
+    determine_noise_spike_intervals,
 )
 from gausspyplus.preparation.noise_estimation import (
     determine_maximum_consecutive_channels,
@@ -85,7 +85,6 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
 
     @functools.cached_property
     def dirpath(self):
-        # TODO: homogenize attributes self.dirpath_gpy (used here) and self.gpy_dirpath (used in training_set)
         self.set_attribute_if_none("dirpath_gpy", Path(self.path_to_file).parent)
         return self.dirpath_gpy
 
@@ -283,7 +282,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         if np.isnan(rms):
             return None
         mask_out_ranges = [] if self.mask_out_ranges is None else self.mask_out_ranges
-        return mask_out_ranges + get_noise_spike_ranges(spectrum, rms, snr_noise_spike=self.snr_noise_spike)
+        return mask_out_ranges + determine_noise_spike_intervals(spectrum, rms, snr_noise_spike=self.snr_noise_spike)
 
     def _get_signal_ranges(self, spectrum: np.ndarray, rms: float, noise_spike_ranges: list) -> list | None:
         if np.isnan(rms) or not self.signal_mask:

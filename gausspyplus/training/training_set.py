@@ -14,7 +14,7 @@ from gausspyplus.definitions.config_file import get_values_from_config_file
 from gausspyplus.definitions.checks import BaseChecks
 from gausspyplus.preparation.determine_intervals import (
     get_signal_ranges,
-    get_noise_spike_ranges,
+    determine_noise_spike_intervals,
 )
 from gausspyplus.decomposition.fit_quality_checks import (
     determine_significance,
@@ -219,7 +219,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
         nans = np.isnan(spectrum)
         spectrum[nans] = np.random.randn(len(spectrum[nans])) * rms_noise
 
-        noise_spike_ranges = get_noise_spike_ranges(spectrum, rms_noise, snr_noise_spike=self.snr_noise_spike)
+        noise_spike_ranges = determine_noise_spike_intervals(spectrum, rms_noise, snr_noise_spike=self.snr_noise_spike)
         if self.mask_out_ranges is not None:
             noise_spike_ranges += self.mask_out_ranges
 

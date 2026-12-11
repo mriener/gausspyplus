@@ -346,7 +346,7 @@ def _replace_gaussian_with_two_new_ones(
             rms=spectrum.rms_noise,
             snr=snr,
             significance=significance,
-            peak="positive",
+            peak_type="positive",
         )
 
         if amp_guesses.size == 0:
@@ -366,7 +366,7 @@ def _get_initial_guesses(
     rms: float,
     snr: float,
     significance: float,
-    peak: Literal["positive", "negative"] = "positive",
+    peak_type: Literal["positive", "negative"] = "positive",
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Get initial guesses of Gaussian fit parameters for residual peaks.
 
@@ -376,7 +376,7 @@ def _get_initial_guesses(
     rms : Root-mean-square noise of the spectrum.
     snr : Required minimum signal-to-noise ratio for data peak.
     significance : Required minimum value for significance criterion.
-    peak : Whether to search for positive (default) or negative peaks in the residual.
+    peak_type : Whether to search for positive (default) or negative peaks in the residual.
 
     Returns
     -------
@@ -385,7 +385,9 @@ def _get_initial_guesses(
     offset_guesses : Initial guesses for mean positions of Gaussian fit parameters for residual peaks.
 
     """
-    amp_vals_of_peaks, peak_intervals = determine_peaks(spectrum=residual, peak=peak, amp_threshold=snr * rms)
+    amp_vals_of_peaks, peak_intervals = determine_peaks(
+        spectrum=residual, peak_type=peak_type, amp_threshold=snr * rms
+    )
 
     if amp_vals_of_peaks.size == 0:
         return np.array([]), np.array([]), np.array([])
@@ -537,7 +539,7 @@ def check_for_negative_residual(
         rms=model.spectrum.rms_noise,
         snr=settings_improve_fit.snr_negative,
         significance=settings_improve_fit.significance,
-        peak="negative",
+        peak_type="negative",
     )
 
     # Check if negative residual feature was already present in the data
@@ -635,7 +637,7 @@ def _try_fit_with_new_components(model: Model, settings_improve_fit: SettingsImp
         rms=new_model.spectrum.rms_noise,
         snr=settings_improve_fit.snr,
         significance=settings_improve_fit.significance,
-        peak="positive",
+        peak_type="positive",
     )
 
     # Return original best fit list if there are no guesses for new components to fit in the residual
@@ -792,7 +794,7 @@ def check_for_peaks_in_residual(
         rms=model.spectrum.rms_noise,
         snr=settings_improve_fit.snr,
         significance=settings_improve_fit.significance,
-        peak="positive",
+        peak_type="positive",
     )
 
     if (amp_guesses.size == 0) or (list(offset_guesses) in fitted_residual_peaks):

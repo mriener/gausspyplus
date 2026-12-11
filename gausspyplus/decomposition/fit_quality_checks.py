@@ -178,7 +178,7 @@ def negative_residuals(spectrum, residual, rms, neg_res_snr=3.0, get_flags=False
     if get_flags:
         flags = np.zeros(len(fwhms)).astype("bool")
 
-    amp_vals, ranges = determine_peaks(residual, peak="negative", amp_threshold=neg_res_snr * rms)
+    amp_vals, ranges = determine_peaks(residual, peak_type="negative", amp_threshold=neg_res_snr * rms)
 
     for amp_val, (idx_low, idx_upp) in zip(amp_vals, ranges, strict=True):
         offsets = idx_low + np.flatnonzero(residual[idx_low:idx_upp] == amp_val)

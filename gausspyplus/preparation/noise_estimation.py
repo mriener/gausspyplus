@@ -70,8 +70,10 @@ def intervals_where_mask_is_true(mask: np.ndarray) -> np.ndarray:
 
 
 # @jit(nopython=True)
-def _determine_peak_intervals(spectrum: np.ndarray, peak: Literal["positive", "negative"] = "positive") -> np.ndarray:
-    return intervals_where_mask_is_true(mask=spectrum > 0 if peak == "positive" else spectrum < 0)
+def _determine_peak_intervals(
+    spectrum: np.ndarray, peak_type: Literal["positive", "negative"] = "positive"
+) -> np.ndarray:
+    return intervals_where_mask_is_true(mask=spectrum > 0 if peak_type == "positive" else spectrum < 0)
 
 
 def _get_number_of_consecutive_channels(peak_intervals: np.ndarray) -> np.ndarray:
@@ -81,7 +83,7 @@ def _get_number_of_consecutive_channels(peak_intervals: np.ndarray) -> np.ndarra
 
 def determine_peaks(
     spectrum: np.ndarray,
-    peak: Literal["positive", "negative"] = "positive",
+    peak_type: Literal["positive", "negative"] = "positive",
     amp_threshold: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Find peaks (positive or negative) in a spectrum and return the intensity peak value and the peak interval.
@@ -92,7 +94,7 @@ def determine_peaks(
     Parameters
     ----------
     spectrum : Intensity values of the spectrum.
-    peak : The type of peak to identify
+    peak_type : The type of peak to identify
     amp_threshold : Required minimum threshold that at least one data point in a peak feature has to exceed.
         If set to None, the threshold defaults to 0 and every peak is kept.
 
@@ -105,7 +107,7 @@ def determine_peaks(
 
     """
     amp_threshold = 0 if amp_threshold is None else amp_threshold
-    peak_intervals = _determine_peak_intervals(spectrum, peak=peak)
+    peak_intervals = _determine_peak_intervals(spectrum, peak_type=peak_type)
     maximum_value_in_peak_interval = np.array([np.abs(spectrum[lower:upper]).max() for lower, upper in peak_intervals])
     exceeds_threshold = maximum_value_in_peak_interval > abs(amp_threshold)
     maximum_intensity_in_group = maximum_value_in_peak_interval[exceeds_threshold]
@@ -113,7 +115,7 @@ def determine_peaks(
         [interval for interval, is_valid in zip(peak_intervals, exceeds_threshold, strict=True) if is_valid]
     )
     return (
-        maximum_intensity_in_group * (1 if peak == "positive" else -1),
+        maximum_intensity_in_group * (1 if peak_type == "positive" else -1),
         peak_intervals,
     )
 
@@ -237,8 +239,8 @@ def _determine_valid_noise_channels_and_calculate_rms_noise(
     min_fraction_average_rms: float = 0.1,
 ) -> float:
     """Identify all suitable noise channels in a spectrum and use them to calculate the root-mean-square noise value."""
-    positive_peaks = _determine_peak_intervals(spectrum, peak="positive")
-    negative_peaks = _determine_peak_intervals(spectrum, peak="negative")
+    positive_peaks = _determine_peak_intervals(spectrum, peak_type="positive")
+    negative_peaks = _determine_peak_intervals(spectrum, peak_type="negative")
     peak_intervals = np.concatenate((positive_peaks, negative_peaks))
     peak_intervals = peak_intervals[np.argsort(peak_intervals[:, 0])]
     noise_values = _identify_valid_noise_values(spectrum, peak_intervals, max_consecutive_channels, pad_channels)
