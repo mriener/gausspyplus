@@ -149,6 +149,31 @@ def check_residual_for_normality(data, errors, mask=None, noise_spike_mask=None)
 
 
 def negative_residuals(spectrum, residual, rms, neg_res_snr=3.0, get_flags=False, fwhms=None, means=None):
+    """Count the negative residual features that the fit introduced.
+
+    A negative residual feature is a contiguous negative peak interval of the
+    residual whose deepest channel is at least 'neg_res_snr' times the noise
+    level deep. A feature only counts if the fit introduced it: at its deepest
+    channel(s) the fitted model must have emission, so a negative residual in
+    a region without fitted emission (e.g. an absorption feature present in
+    the data itself) does not count.
+
+    Parameters
+    ----------
+    spectrum : Intensity values of the spectrum.
+    residual : Residual values of the fit.
+    rms : Noise level of the spectrum.
+    neg_res_snr : Required minimum signal-to-noise ratio of the residual feature.
+    get_flags : Default is 'False'. If set to 'True', the fit components
+        containing the deepest channel(s) of the counted features are flagged.
+    fwhms : FWHM values of the fit components. Required if 'get_flags' is 'True'.
+    means : Mean values of the fit components. Required if 'get_flags' is 'True'.
+
+    Returns
+    -------
+    Number of negative residual features or per-component flags of type int.
+
+    """
     N_negative_residuals = 0
 
     if get_flags:
@@ -156,19 +181,18 @@ def negative_residuals(spectrum, residual, rms, neg_res_snr=3.0, get_flags=False
 
     amp_vals, ranges = determine_peaks(residual, peak="negative", amp_threshold=neg_res_snr * rms)
 
-    if len(amp_vals) > 0:
-        amp_vals_position_mask = np.isin(residual, amp_vals)
-        offset_vals = np.where(amp_vals_position_mask == True)[0]
+    for amp_val, (idx_low, idx_upp) in zip(amp_vals, ranges):
+        offsets = idx_low + np.flatnonzero(residual[idx_low:idx_upp] == amp_val)
+        offsets = offsets[residual[offsets] < (spectrum[offsets] - neg_res_snr * rms)]
+        if offsets.size == 0:
+            continue
 
-        for offset in offset_vals:
-            if residual[offset] < (spectrum[offset] - neg_res_snr * rms):
-                N_negative_residuals += 1
+        N_negative_residuals += 1
 
-                if get_flags:
-                    lower = np.array(means) - np.array(fwhms) / 2
-                    upper = np.array(means) + np.array(fwhms) / 2
-
-                    flags += np.logical_and(lower < offset, upper > offset)
+        if get_flags:
+            lower = np.array(means) - np.array(fwhms) / 2
+            upper = np.array(means) + np.array(fwhms) / 2
+            flags += np.any((lower[:, None] < offsets) & (upper[:, None] > offsets), axis=1)
 
     return flags.astype("int") if get_flags else N_negative_residuals
 

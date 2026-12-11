@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from gausspyplus.decomposition.gaussian_functions import multi_component_gaussian_model
 from gausspyplus.definitions.model import Model
 from tests.helpers import (
     SPECTRUM_GAUSSIAN,
@@ -127,6 +128,20 @@ def test_model_number_of_negative_residual_peaks():
     assert model.number_of_negative_residual_peaks() == 0
     # ... but it is picked up for a smaller required signal-to-noise ratio
     assert model.number_of_negative_residual_peaks(neg_res_snr=2.0) == 1
+
+
+def test_model_number_of_negative_residual_peaks_flat_plateau():
+    """A flat multi-channel overshoot counts as a single negative residual
+    feature, not one per channel.
+    """
+    # the spectrum follows the fitted component exactly, except for a flat
+    # 5-channel plateau where the fit overshoots the data by 4.0
+    channels = np.arange(SPECTRUM_N_CHANNELS)
+    fitted = multi_component_gaussian_model(amps=[5.0], fwhms=[12.0], means=[50.0], x=channels)
+    intensity_values = fitted.copy()
+    intensity_values[48:53] -= 4.0
+    model = make_model(intensity_values=intensity_values, parameters=[5, 12, 50])
+    assert model.number_of_negative_residual_peaks() == 1
 
 
 def test_model_log_in_case_of_successful_refit():
