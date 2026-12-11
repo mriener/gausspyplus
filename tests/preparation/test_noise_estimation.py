@@ -120,6 +120,31 @@ def test_determine_noise_edge_cases():
     assert np.isnan(determine_noise(np.abs(np.random.RandomState(1).normal(0, 1, 100))))
 
 
+def test_determine_noise_interior_nans_do_not_bridge_runs():
+    """Runs of same-sign channels on either side of a NaN region are evaluated
+    separately: merging them into a single feature would exceed the chance
+    limit and mask honest noise channels as signal."""
+    n_channels = 60
+    channels = np.arange(n_channels)
+    spectrum = np.where(channels % 2 == 0, 0.1, -0.1).astype(float)
+    n_nan_channels = 4
+    n_run_channels, run_value = 16, 0.3
+    n_noise_floor_channels, noise_floor_value = n_channels - n_nan_channels - n_run_channels, 0.1
+    # two 8-channel positive runs of mildly elevated values, separated by a NaN region:
+    # individually far below the limit of 14 consecutive chance channels
+    spectrum[20:28] = run_value
+    spectrum[32:40] = run_value
+    spectrum[28:32] = np.nan
+
+    rms = determine_noise(spectrum, max_consecutive_channels=14)
+
+    # the two runs count as noise, so the rms is computed over all non-NaN channels
+    expected = np.sqrt(
+        (n_run_channels * run_value**2 + n_noise_floor_channels * noise_floor_value**2) / (n_channels - n_nan_channels)
+    )
+    np.testing.assert_allclose(rms, expected)
+
+
 def test_calculate_average_rms_noise(grs_test_field):
     """The average noise level of the GRS test field is computed from sampled spectra."""
     # characterization test (deterministic given the fixed random seed; any change here indicates a bug,

@@ -202,6 +202,10 @@ def _identify_valid_noise_values(
         ranges=peak_intervals[consecutive_channels >= max_consecutive_channels],
         pad_channels=pad_channels,
     )
+    # NaN channels never count as noise channels; being neither positive nor negative, they also
+    # interrupt the consecutive channels of a peak interval, so features on either side of a NaN
+    # region are evaluated as separate features
+    mask_for_broad_features |= np.isnan(spectrum)
     if np.count_nonzero(~mask_for_broad_features) == 0:
         return np.empty(0)
 
@@ -245,7 +249,10 @@ def _determine_valid_noise_channels_and_calculate_rms_noise(
     peak_intervals = peak_intervals[np.argsort(peak_intervals[:, 0])]
     noise_values = _identify_valid_noise_values(spectrum, peak_intervals, max_consecutive_channels, pad_channels)
 
-    if noise_values.size <= min_fraction_noise_channels * spectrum.size:
+    # NaN channels never count as noise channels, so the required minimum fraction refers to the
+    # remaining channels
+    n_usable_channels = np.count_nonzero(~np.isnan(spectrum))
+    if noise_values.size <= min_fraction_noise_channels * n_usable_channels:
         rms_noise = _correct_rms(average_rms=average_rms, idx=idx)
     else:
         rms_noise = np.sqrt(np.sum(noise_values**2) / noise_values.size)
@@ -284,21 +291,23 @@ def determine_noise(
     -------
     rms : Determined root-mean-square noise value for the spectrum.
 
+    NaN channels are excluded from the noise determination. A NaN channel is neither positive nor negative, so it
+    also interrupts the consecutive channels of a peak interval: features on either side of a NaN region are
+    evaluated as separate features.
+
     """
     if max_consecutive_channels is None:
         max_consecutive_channels = determine_maximum_consecutive_channels(n_channels=spectrum.size, p_limit=0.02)
 
-    # TODO: The following is only a problem if channels WITHIN the spectrum are NaNs, so that the calculation of
-    # consecutive intervals can be faulty
-    spectrum_without_nans = spectrum[~np.isnan(spectrum)]
-    if spectrum_without_nans.size == 0:
+    nan_channels = np.isnan(spectrum)
+    if spectrum.size == np.count_nonzero(nan_channels):
         return np.nan
-    elif (spectrum_without_nans >= 0).all():
+    elif (spectrum[~nan_channels] >= 0).all():
         warnings.warn("Masking spectra that contain only values >= 0", stacklevel=2)
         return np.nan
     else:
         return _determine_valid_noise_channels_and_calculate_rms_noise(
-            spectrum=spectrum_without_nans,
+            spectrum=spectrum,
             max_consecutive_channels=max_consecutive_channels,
             pad_channels=pad_channels,
             idx=idx,
