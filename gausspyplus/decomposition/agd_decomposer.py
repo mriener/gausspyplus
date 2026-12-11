@@ -22,7 +22,7 @@ from gausspyplus.decomposition.gaussian_functions import (
     multi_component_gaussian_model,
     sort_parameters,
 )
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 
 
 def _create_fitmask(size: int, component_offsets: np.ndarray, half_widths: np.ndarray) -> np.ndarray:
@@ -93,11 +93,11 @@ def _initial_guess(
     SNR_thresh = 5.0  Initial Spectrum S/N threshold
     SNR2_thresh =   S/N threshold for Second derivative
     """
-    say("\n\n  --> _initial_guess() \n", verbose=verbose)
-    say("Algorithm parameters: ", verbose=verbose)
-    say(f"alpha = {alpha}", verbose=verbose)
-    say(f"SNR_thesh = {SNR_thresh}", verbose=verbose)
-    say(f"SNR2_thesh = {SNR2_thresh}", verbose=verbose)
+    report("\n\n  --> _initial_guess() \n", verbose=verbose)
+    report("Algorithm parameters: ", verbose=verbose)
+    report(f"alpha = {alpha}", verbose=verbose)
+    report(f"SNR_thesh = {SNR_thresh}", verbose=verbose)
+    report(f"SNR2_thesh = {SNR2_thresh}", verbose=verbose)
 
     if np.any(np.isnan(data)):
         print("NaN-values in data, cannot continue.")
@@ -105,9 +105,9 @@ def _initial_guess(
 
     # Take regularized derivatives
     t0 = time.time()
-    say(f"Convolution sigma [pixels]: {alpha}", verbose=verbose)
+    report(f"Convolution sigma [pixels]: {alpha}", verbose=verbose)
     _, u2, u3, u4 = _determine_derivatives(data, dv=np.abs(vel[1] - vel[0]), gauss_sigma=alpha)
-    say(
+    report(
         f"...took {(time.time() - t0) / 4.0:4.2f} seconds per derivative.",
         verbose=verbose,
     )
@@ -121,9 +121,9 @@ def _initial_guess(
     if SNR2_thresh > 0:
         wsort = np.argsort(np.abs(u2))
         RMSD2 = np.std(u2[wsort[: int(0.5 * len(u2))]]) / 0.377  # RMS based in +-1 sigma fluctuations
-        say(f"Second derivative noise: {RMSD2}", verbose=verbose)
+        report(f"Second derivative noise: {RMSD2}", verbose=verbose)
         thresh2 = -RMSD2 * SNR2_thresh
-        say(f"Second derivative threshold: {thresh2}", verbose=verbose)
+        report(f"Second derivative threshold: {thresh2}", verbose=verbose)
     else:
         thresh2 = 0
 
@@ -141,7 +141,7 @@ def _initial_guess(
     fvel = interp1d(np.arange(len(vel)), vel)  # Converts from index -> x domain
     offsets = fvel(indices_of_offsets + 0.5)  # Velocity offsets
     n_components = len(offsets)
-    say(f"Components found for alpha={alpha}: {n_components}", verbose=verbose)
+    report(f"Components found for alpha={alpha}: {n_components}", verbose=verbose)
 
     if not n_components:
         amps, offsets, fwhms = [], [], []
@@ -196,7 +196,7 @@ def AGD(
         settings_improve_fit.max_amp = max_amp
     improve_fitting = settings_improve_fit.improve_fitting if settings_improve_fit is not None else False
 
-    say("\n  --> AGD() \n", verbose=verbose)
+    report("\n  --> AGD() \n", verbose=verbose)
 
     dv = np.abs(vel[1] - vel[0])
 
@@ -226,14 +226,14 @@ def AGD(
     # Find phase-two guesses #
     # ----------------------------#
     if phase == "two":
-        say("Beginning phase-two AGD... ", verbose=verbose)
+        report("Beginning phase-two AGD... ", verbose=verbose)
 
         # ----------------------------------------------------------#
         # Produce the residual signal                               #
         # -- Either the original data, or intermediate subtraction #
         # ----------------------------------------------------------#
         if agd_phase1["N_components"] == 0:
-            say(
+            report(
                 "Phase 2 with no narrow comps -> No intermediate subtraction... ",
                 verbose=verbose,
             )
@@ -259,7 +259,7 @@ def AGD(
 
             # Perform the intermediate fit using LMFIT
             t0 = time.time()
-            say("Running LMFIT on initial narrow components...", verbose=verbose)
+            report("Running LMFIT on initial narrow components...", verbose=verbose)
             lmfit_params = paramvec_to_lmfit(
                 paramvec=params_guess_phase1,
                 max_amp=max_amp,
@@ -269,7 +269,7 @@ def AGD(
             params_fit_phase1 = vals_vec_from_lmfit(result.params)
 
             del lmfit_params
-            say(f"LMFIT fit took {time.time() - t0} seconds.", verbose=verbose)
+            report(f"LMFIT fit took {time.time() - t0} seconds.", verbose=verbose)
 
             if result.success:
                 # Compute intermediate residuals
@@ -309,10 +309,10 @@ def AGD(
         params_guess_final = params_guess_phase1
         ncomps_guess_final = agd_phase1["N_components"]
 
-    say(f"N final parameter guesses: {ncomps_guess_final}", verbose=verbose)
+    report(f"N final parameter guesses: {ncomps_guess_final}", verbose=verbose)
 
     if perform_final_fit and ncomps_guess_final > 0:
-        say("\n\n  --> Final Fitting... \n", verbose=verbose)
+        report("\n\n  --> Final Fitting... \n", verbose=verbose)
 
         # Objective functions for final fit
         def objective_leastsq(paramslm):
@@ -330,7 +330,7 @@ def AGD(
         params_errs = errs_vec_from_lmfit(result2.params)
 
         del lmfit_params
-        say(f"Final fit took {time.time() - t0} seconds.", verbose=verbose)
+        report(f"Final fit took {time.time() - t0} seconds.", verbose=verbose)
     else:
         params_fit = []
         params_errs = []

@@ -24,7 +24,7 @@ from gausspyplus.decomposition.gaussian_functions import (
     multi_component_gaussian_model,
     CONVERSION_STD_TO_FWHM,
 )
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 from gausspyplus.preparation.noise_estimation import (
     determine_maximum_consecutive_channels,
     mask_channels,
@@ -156,7 +156,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
 
         with open(dirpath_out / filename, "wb") as file:
             pickle.dump(data, file, protocol=2)
-        say(f"'{filename}' in '{dirpath_out!s}'", task="save")
+        report(f"'{filename}' in '{dirpath_out!s}'", task="save")
 
     def decompose_spectra(self):
         self.raise_exception_if_attribute_is_none("path_to_file")

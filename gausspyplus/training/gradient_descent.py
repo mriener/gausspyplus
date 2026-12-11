@@ -8,7 +8,7 @@ from gausspyplus.decomposition import agd_decomposer
 from gausspyplus.decomposition.gaussian_functions import CONVERSION_STD_TO_FWHM
 import signal
 
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 
 
 def init_worker():
@@ -207,11 +207,11 @@ def train(
         momentum_value /= 3.0
 
     if alpha2_initial is None and phase == "two":
-        say("alpha2_initial is required for two-phase decomposition.", logger=logger)
+        report("alpha2_initial is required for two-phase decomposition.", logger=logger)
         return None
 
     if alpha2_initial is not None and phase == "one":
-        say("alpha2_intial must be unset for one-phase decomposition.", logger=logger)
+        report("alpha2_intial must be unset for one-phase decomposition.", logger=logger)
         return None
 
     # Unpack the training data
@@ -332,12 +332,12 @@ def train(
         if gd.alpha2_trace[i + 1] < 0.0:
             gd.alpha2_trace[i + 1] = 0.0
 
-        say("", logger=logger)
-        say(
+        report("", logger=logger)
+        report(
             f"{gd.alpha1_trace[i]}, {learning_rate}, {gd.D_alpha1_trace[i]}, {momentum1}",
             logger=logger,
         )
-        say(
+        report(
             f"iter {i}: F1={100 * np.exp(-gd.accuracy_trace[i]):4.1f}%, alpha=[{np.round(gd.alpha1_trace[i], 2)}, {np.round(gd.alpha2_trace[i], 2)}], momentum_value=[{np.round(momentum1, 2):4.2f}, {np.round(momentum2, 2):4.2f}]",
             logger=logger,
             end=" ",
@@ -345,7 +345,7 @@ def train(
 
         #    if False: (use this to avoid convergence testing)
         if i <= 2 * window_size:
-            say(
+            report(
                 f" (Convergence testing begins in {int(2 * window_size - i)} iterations)",
                 logger=logger,
             )
@@ -364,7 +364,7 @@ def train(
                 converge_logic = gd.fracdiff_alpha1 < thresh
 
             c = count_ones_in_row(converge_logic)
-            say(
+            report(
                 f"  ({gd.fracdiff_alpha1[i]:4.2F},{gd.fracdiff_alpha2[i]:4.2F} < {thresh:4.2F} for {int(c[i])} iters [{iterations_for_convergence} required])",
                 logger=logger,
             )
@@ -372,7 +372,7 @@ def train(
             if np.any(c > iterations_for_convergence):
                 i_converge = np.min(np.argwhere(c > iterations_for_convergence))
                 gd.iter_of_convergence = i_converge
-                say(
+                report(
                     f"Stable convergence achieved at iteration: {i_converge}",
                     logger=logger,
                 )

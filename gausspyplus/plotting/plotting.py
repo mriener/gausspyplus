@@ -27,7 +27,7 @@ from gausspyplus.processing.spectral_cube_functions import (
     correct_header,
 )
 from gausspyplus.definitions.definitions import Spectrum
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 
 
 def get_points_for_colormap(vmin, vmax, central_val=0.0):
@@ -489,7 +489,7 @@ def plot_spectra(
             # close progress bar before print statement to avoid duplicate progress bars
             if pbar.n >= figure.n_spectra:
                 pbar.close()
-            say(f"'{filename}' in '{path_to_plots}'", task="save")
+            report(f"'{filename}' in '{path_to_plots}'", task="save")
 
             remaining_rows = figure.n_rows_total - (figure.count_figures + 1) * max_rows_per_figure
             if remaining_rows <= 0:

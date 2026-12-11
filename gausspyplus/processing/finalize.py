@@ -19,7 +19,7 @@ from gausspyplus.decomposition.gaussian_functions import (
     area_of_gaussian,
     CONVERSION_STD_TO_FWHM,
 )
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 from gausspyplus.processing.spectral_cube_functions import (
     correct_header,
     change_header,
@@ -131,7 +131,7 @@ class Finalize(BaseChecks):
 
         for i, item in enumerate(results_list):
             if not isinstance(item, list):
-                say(f"Error for index {i}: {item}")
+                report(f"Error for index {i}: {item}")
                 continue
 
             index, means_interval, n_centroids = item
@@ -301,7 +301,7 @@ class Finalize(BaseChecks):
 
         for i, item in enumerate(results_list):
             if not isinstance(item, list):
-                say(f"Error for spectrum with index {i}: {item}")
+                report(f"Error for spectrum with index {i}: {item}")
                 continue
 
         # results_list = [item for item in results_list if len(item) > 0]
@@ -348,7 +348,7 @@ class Finalize(BaseChecks):
             filename = f"{self.fin_filename}.dat"
             path_to_table = Path(self.dirpath_table) / filename
             table_results.write(path_to_table, format="ascii", overwrite=True)
-            say(f"'{filename}' in '{self.decomp_dirname}'", task="save")
+            report(f"'{filename}' in '{self.decomp_dirname}'", task="save")
 
         return table_results
 
@@ -358,7 +358,7 @@ class Finalize(BaseChecks):
         path_to_file = Path(self.decomp_dirname) / filename
         with open(path_to_file, "wb") as pickle_file:
             pickle.dump(self.decomposition, pickle_file, protocol=2)
-        say(f"'{filename}' in '{self.decomp_dirname}'", task="save")
+        report(f"'{filename}' in '{self.decomp_dirname}'", task="save")
 
     def produce_map(
         self,
@@ -414,7 +414,7 @@ class Finalize(BaseChecks):
             path_to_file = Path(self.dirpath_gpy, "gpy_maps", filename)
 
             save_fits(data=array, header=header, path_to_file=path_to_file, verbose=False)
-            say(f"\n'{filename}' in '{path_to_file.parent}'", task="save")
+            report(f"\n'{filename}' in '{path_to_file.parent}'", task="save")
 
         return fits.PrimaryHDU(array, header)
 
@@ -570,7 +570,7 @@ class Finalize(BaseChecks):
         if not self.initialized_state:
             self.check_settings()
             self.initialize()
-        say(f"\ncreate {mode} cube...")
+        report(f"\ncreate {mode} cube...")
 
         x = self.header["NAXIS1"]
         y = self.header["NAXIS2"]
@@ -632,7 +632,7 @@ class Finalize(BaseChecks):
         if save:
             path_to_file = Path(self.decomp_dirname, "FITS", filename)
             save_fits(data=array, header=header, path_to_file=path_to_file, verbose=False)
-            say(f"'{filename}' in '{path_to_file.parent}'", task="save")
+            report(f"'{filename}' in '{path_to_file.parent}'", task="save")
 
         hdu = fits.PrimaryHDU(data=array, header=header)
 

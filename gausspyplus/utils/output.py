@@ -44,7 +44,7 @@ def make_pretty_header(string: str) -> str:
     return f"\n{line}\n{string}\n{line}"
 
 
-def say(
+def report(
     message: str,
     task: Literal["save"] | None = None,
     verbose: bool = True,

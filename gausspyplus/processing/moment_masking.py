@@ -31,7 +31,7 @@ from gausspyplus.processing.spectral_cube_functions import (
     correct_header,
 )
 from gausspyplus.spatial_fitting.grouping import get_neighbors
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 
 
 class MomentMask:
@@ -125,7 +125,7 @@ class MomentMask:
         self.n_v = round(0.5 * self.target_resolution_spectral.value / self.current_resolution_spectral.value)
 
     def moment_masking(self):
-        say("Preparing cube ...", verbose=self.verbose)
+        report("Preparing cube ...", verbose=self.verbose)
         self.check_settings()
         self.prepare_cube()
 
@@ -139,7 +139,7 @@ class MomentMask:
 
         # 2) Generate a smoothed version of the data cube T_S(v,x,y) by degrading the resolution spatially by a factor of ~2 and in velocity to the width of the narrowest spectral lines generally observed.
 
-        say(
+        report(
             f"Smoothing cube spatially to a resolution of {self.target_resolution_spatial} ...",
             verbose=self.verbose,
         )
@@ -151,7 +151,7 @@ class MomentMask:
             current_resolution=self.current_resolution_spatial,
         )
 
-        say(
+        report(
             f"Smoothing cube spectrally to a resolution of {self.target_resolution_spectral} ...",
             verbose=self.verbose,
         )
@@ -174,7 +174,7 @@ class MomentMask:
         if self.path_to_noise_map is None:
             self.calculate_rms_noise()
         else:
-            say(
+            report(
                 f"Using rms values from {Path(self.path_to_noise_map).name} for the thresholding step for the smoothed cube...",
                 verbose=self.verbose,
             )
@@ -182,7 +182,7 @@ class MomentMask:
 
         # 4) Generate a masking cube M(v,x,y) initially filled with zeros with the same dimensions as T and TS. The moment masked cube TM(v,x,y) will be calculated as M*T.
 
-        say("Moment masking ...", verbose=self.verbose)
+        report("Moment masking ...", verbose=self.verbose)
         self.masking_cube = np.zeros(self.data.shape)
 
         # 5) For each pixel T_S(vi, xj, yk) > Tc, unmask (set to 1) the corresponding pixel in M. Also unmask all pixels in M within the smoothing kernel of T_S(vi, xj, yk), since all of these pixels weigh into the value of T_S(vi, xj, yk). That is, unmask within n_v pixels in velocity and within n_s pixels spatially, where n_v = 0.5*fwhm_v / dv and n_s = 0.5*fwhm_s / ds
@@ -226,7 +226,7 @@ class MomentMask:
             self.data[:, ypos, xpos][~mask] = 0
 
     def calculate_rms_noise(self):
-        say(
+        report(
             f"Determining average rms noise from {self.number_rms_spectra} spectra ...",
             verbose=self.verbose,
         )
@@ -237,9 +237,9 @@ class MomentMask:
             pad_channels=self.pad_channels,
             random_seed=self.random_seed,
         )
-        say(f"Determined average rms value of {average_rms}", verbose=self.verbose)
+        report(f"Determined average rms value of {average_rms}", verbose=self.verbose)
 
-        say("Determining noise of smoothed cube ...", verbose=self.verbose)
+        report("Determining noise of smoothed cube ...", verbose=self.verbose)
 
         self.noise_smoothed_cube = np.empty((self.data.shape[1], self.data.shape[2]))
 

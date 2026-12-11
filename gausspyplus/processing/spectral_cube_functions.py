@@ -16,7 +16,7 @@ from astropy.wcs import WCS
 from datetime import datetime, UTC
 from tqdm import tqdm
 
-from gausspyplus.utils.output import format_warning, say
+from gausspyplus.utils.output import format_warning, report
 from gausspyplus.preparation.noise_estimation import determine_maximum_consecutive_channels
 
 warnings.showwarning = format_warning
@@ -665,7 +665,7 @@ def save_fits(
     Path(path_to_file).parent.mkdir(parents=True, exist_ok=True)
     fits.writeto(path_to_file, data, header=header, overwrite=True)
     if verbose:
-        say(
+        report(
             f"'{Path(path_to_file).name}' in '{Path(path_to_file).parent}'",
             task="save",
         )

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from astropy import units as u
 
-from gausspyplus.utils.output import say
+from gausspyplus.utils.output import report
 
 from gausspyplus.definitions import definitions
 
@@ -63,7 +63,7 @@ def make(
     with open(output_directory / filename, "w") as file:
         for line in config_file:
             file.write(line)
-        say(f"'{filename}' in '{output_directory}'", task="save")
+        report(f"'{filename}' in '{output_directory}'", task="save")
 
 
 def get_values_from_config_file(self, config_file, config_key="DEFAULT"):

@@ -27,7 +27,7 @@ from gausspyplus.preparation.noise_estimation import (
 from gausspyplus.utils.output import (
     colored,
     set_up_logger,
-    say,
+    report,
     make_pretty_header,
 )
 from gausspyplus.processing.spectral_cube_functions import (
@@ -69,7 +69,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         self.raise_exception_if_all_attributes_are_none_or_false(["path_to_file", "filename"])
 
         if self.testing:
-            say(
+            report(
                 f"\nTesting: using only pixel at location ({self.data_location[0]}, {self.data_location[1]})",
                 logger=self.logger,
             )
@@ -180,11 +180,11 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
 
     def prepare_cube(self) -> None:
         self.check_settings()
-        say(message=make_pretty_header("GaussPy preparation"), logger=self.logger)
+        report(message=make_pretty_header("GaussPy preparation"), logger=self.logger)
         self.prepare_gausspy_pickle()
 
     def calculate_average_rms_from_data(self) -> None:
-        say("\ncalculating average rms from data...", logger=self.logger)
+        report("\ncalculating average rms from data...", logger=self.logger)
         # TODO: change calculate_average_rms_noise so that it does not change data and no copy of data has to be created
         self.average_rms = calculate_average_rms_noise(
             data=self.data.copy(),
@@ -193,7 +193,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             random_seed=self.random_seed,
             max_consecutive_channels=self.max_consecutive_channels,
         )
-        say(
+        report(
             f">> calculated rms value of {self.average_rms:.3f} from data",
             logger=self.logger,
         )
@@ -217,7 +217,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         }
 
     def _save_as_pickled_file(self, results):
-        say("\npickle dump dictionary...", logger=self.logger)
+        report("\npickle dump dictionary...", logger=self.logger)
         suffix = (
             f"_test_Y{self.data_location[0]}X{self.data_location[1]}"
             if self.testing
@@ -229,7 +229,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         print(f"{colored('For GaussPyDecompose:', 'green')} 'path_to_pickle_file' = '{path_to_file}'")
 
     def prepare_gausspy_pickle(self) -> None:
-        say("\npreparing GaussPy cube...", logger=self.logger)
+        report("\npreparing GaussPy cube...", logger=self.logger)
 
         if not self.simulation and not self.testing and self.path_to_noise_map is None and self.average_rms is None:
             self.calculate_average_rms_from_data()
@@ -332,8 +332,8 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         path_to_file = self.dirpath_pickle.parent / "gpy_maps" / filename
 
         save_fits(self.errors.astype(dtype), header, path_to_file, verbose=False)
-        # TODO: put the color coding as an additional keyword in say?
-        say(
+        # TODO: put the color coding as an additional keyword in report?
+        report(
             f"\n'{filename}' in '{path_to_file.parent}'",
             task="save",
             logger=self.logger,

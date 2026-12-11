@@ -43,7 +43,7 @@ from gausspyplus.spatial_fitting.ndimage_functions import (
     number_of_component_jumps,
     broad_components,
 )
-from gausspyplus.utils.output import set_up_logger, say, make_pretty_header
+from gausspyplus.utils.output import set_up_logger, report, make_pretty_header
 from gausspyplus.definitions.definitions import SettingsDefault, SettingsSpatialFitting
 
 
@@ -204,13 +204,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             self.logger = set_up_logger(self.dirpath_gpy, self.filename, method="g+_spatial_refitting")
         else:
             self.logger = False
-        say(
+        report(
             message=make_pretty_header(f"Spatial refitting - Phase {1 + self.phase_two}"),
             logger=self.logger,
         )
-        say(self._info_text(refit=False), logger=self.logger)
+        report(self._info_text(refit=False), logger=self.logger)
         if not self.phase_two:
-            say(self._info_text(refit=True), logger=self.logger)
+            report(self._info_text(refit=True), logger=self.logger)
 
     def finalize(self):
         # TODO: What is the return type of this function?
@@ -409,7 +409,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 - {self.mask_rchi2_flagged.sum()} spectra w/ high rchi2 value
                 - {self.mask_residual.sum()} spectra w/ residual not passing normality test
                 - {self.mask_ncomps.sum()} spectra w/ differing number of components""")
-            say(text, logger=self.logger)
+            report(text, logger=self.logger)
 
     def _define_mask_refit(self) -> None:
         """Select spectra to refit in phase 1 of the spatially coherent refitting."""
@@ -431,7 +431,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _determine_spectra_for_refitting(self) -> None:
         """Determine spectra for refitting in phase 1 of the spatially coherent refitting."""
-        say("\ndetermine spectra that need refitting...", logger=self.logger)
+        report("\ndetermine spectra that need refitting...", logger=self.logger)
 
         # Flag spectra based on user-defined criteria
         self.determine_spectra_for_flagging()
@@ -479,7 +479,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
              - {n_refit_rchi2} spectra with high rchi2 value ({n_flagged_rchi2} flagged)
              - {n_refit_residual} spectra with residual not passing normality test ({n_flagged_residual} flagged)
              - {n_refit_ncomps} spectra with differing number of components ({n_flagged_ncomps} flagged)""")
-        say(text, logger=self.logger)
+        report(text, logger=self.logger)
 
         # Check if the stopping criterion is fulfilled
         if self.only_print_flags:
@@ -505,7 +505,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _refitting(self) -> None:
         """Refit spectra with multiprocessing routine."""
-        say(f"\nstart refit iteration #{self.refitting_iteration}...", logger=self.logger)
+        report(f"\nstart refit iteration #{self.refitting_iteration}...", logger=self.logger)
 
         # initialize the multiprocessing routine
 
@@ -547,7 +547,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         for i, item in enumerate(results_list):
             if not isinstance(item, list):
-                say(f"Error for spectrum with index {i}: {item}", logger=self.logger)
+                report(f"Error for spectrum with index {i}: {item}", logger=self.logger)
                 continue
 
             index, fit_results, indices_neighbors, was_refit_attempted = item
@@ -569,7 +569,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             Tried to refit {count_attempted} spectra
             Successfully refitted {count_refitted} spectra ({refit_percent:.2%})\n
             ***""")
-        say(text, logger=self.logger)
+        report(text, logger=self.logger)
 
         # check if one of the stopping criteria is fulfilled
 
@@ -1427,7 +1427,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         path_to_file = Path(self.decomp_dirname) / f"{self.fin_filename}.pickle"
         with open(path_to_file, "wb") as pickle_file:
             pickle.dump(self.decomposition, pickle_file, protocol=2)
-        say(
+        report(
             f"'{self.fin_filename}' in '{self.decomp_dirname}'",
             task="save",
             logger=self.logger,
@@ -1641,7 +1641,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _determine_all_neighbors(self) -> None:
         """Determine the indices of all valid neighbors."""
-        say("\ndetermine neighbors for all spectra...", logger=self.logger)
+        report("\ndetermine neighbors for all spectra...", logger=self.logger)
 
         mask_all = np.array([0 if x is None else 1 for x in self.decomposition["N_components"]]).astype("bool")
         self.indices_all = np.array(self.decomposition["index_fit"])[mask_all]
@@ -1665,7 +1665,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _check_indices_refit(self) -> None:
         """Check which spectra show incoherence in their fitted centroid positions and require refitting."""
-        say("\ncheck which spectra require refitting...", logger=self.logger)
+        report("\ncheck which spectra require refitting...", logger=self.logger)
         if self.refitting_iteration == 1:
             self._determine_all_neighbors()
 
@@ -1687,7 +1687,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         """
         self.refitting_iteration += 1
-        say(f"\nthreshold for required components: {self.min_p:.3f}", logger=self.logger)
+        report(f"\nthreshold for required components: {self.min_p:.3f}", logger=self.logger)
         self.determine_spectra_for_flagging()
         self._check_indices_refit()
         self._refitting()

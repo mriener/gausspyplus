@@ -4,7 +4,7 @@ from pathlib import Path
 
 from gausspyplus.definitions.config_file import get_values_from_config_file
 from gausspyplus.definitions.checks import BaseChecks
-from gausspyplus.utils.output import set_up_logger, say, make_pretty_header
+from gausspyplus.utils.output import set_up_logger, report, make_pretty_header
 from gausspyplus.definitions.definitions import (
     SettingsDefault,
     SettingsDecomposition,
@@ -54,7 +54,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
 
     @functools.cached_property
     def pickled_data(self):
-        say(
+        report(
             f"\npickle load '{Path(self.path_to_pickle_file).name}'...",
             logger=self.logger,
         )
@@ -90,7 +90,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         if self.single_prepared_spectrum:
             self.testing = True
             self.use_ncpus = 1
-            say(message=make_pretty_header("GaussPy decomposition"), logger=self.logger)
+            report(message=make_pretty_header("GaussPy decomposition"), logger=self.logger)
             return self.start_decomposition()
         else:
             self.raise_exception_if_attribute_is_none("path_to_pickle_file")
@@ -98,7 +98,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
                 self.testing = self.pickled_data["testing"]
                 if self.testing:
                     self.use_ncpus = 1
-            say(message=make_pretty_header("GaussPy decomposition"), logger=self.logger)
+            report(message=make_pretty_header("GaussPy decomposition"), logger=self.logger)
             self.start_decomposition()
             batchdecomp_temp = Path.cwd() / "batchdecomp_temp.pickle"
             if batchdecomp_temp.exists():
@@ -119,7 +119,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             f"\nSNR1: {self.snr_thresh}"
             f"\nSNR2: {self.snr2_thresh}"
         )
-        say(string_gausspy, logger=self.logger)
+        report(string_gausspy, logger=self.logger)
 
         if self.fitting.improve_fitting:
             string_gausspy_plus = "\n" + "\n".join(
@@ -131,7 +131,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             )
         else:
             string_gausspy_plus = f"\nimprove_fitting: {self.fitting.improve_fitting}"
-        say(string_gausspy_plus, logger=self.logger)
+        report(string_gausspy_plus, logger=self.logger)
 
     def start_decomposition(self):
         self.raise_exception_if_attribute_is_none("alpha1")
@@ -139,7 +139,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             self.raise_exception_if_attribute_is_none("alpha2")
 
         self.decomposition_settings()
-        say("\ndecomposing data...", logger=self.logger)
+        report("\ndecomposing data...", logger=self.logger)
 
         from gausspyplus.decomposition import gp as gp
 
@@ -171,7 +171,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             self.save_initial_guesses()
 
     def save_initial_guesses(self):
-        say("\npickle dump GaussPy initial guesses...", logger=self.logger)
+        report("\npickle dump GaussPy initial guesses...", logger=self.logger)
 
         filename = f'{self.filename_in}{"" if self.suffix is None else self.suffix}_fit_ini.pickle'
         pathname = self.decomp_dirname / filename
@@ -188,10 +188,10 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
 
         with open(pathname, "wb") as pickle_file:
             pickle.dump(initial_guesses, pickle_file, protocol=2)
-        say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
+        report(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
 
     def save_final_results(self):
-        say("\npickle dump GaussPy final results...", logger=self.logger)
+        report("\npickle dump GaussPy final results...", logger=self.logger)
 
         gausspy_settings = {
             "two_phase": self.two_phase_decomposition,
@@ -232,4 +232,4 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         pathname = self.decomp_dirname / filename
         with open(pathname, "wb") as pickle_file:
             pickle.dump(final_guesses, pickle_file, protocol=2)
-        say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
+        report(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
