@@ -301,8 +301,9 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         spectrum = self._get_spectrum(index)
         rms = self._get_rms_noise(index, spectrum)
 
-        # TODO: does this make sense here?
-        # if spectrum contains nans they will be replaced by noise values randomly sampled from the calculated rms;
+        # the NaN channels must be replaced before the signal intervals are determined, as the
+        # interval determination requires a spectrum without gaps; the replacement values are noise
+        # values randomly sampled from the calculated rms
         # the generator is seeded per spectrum, so the replacement is deterministic regardless of execution
         # order or parallelism and each spectrum receives its own noise values
         if not np.isnan(rms):

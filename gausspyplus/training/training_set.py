@@ -51,7 +51,8 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
         # TODO: also define lower limit for rchi2 to prevent overfitting?
         self.save_all = False
 
-        # TODO: Can the amp_threshold attribute be replaced or covered by another attribute?
+        # absolute amplitude threshold for the signal detection; unlike the snr-based thresholds it
+        # does not scale with the rms noise value of the spectrum
         self.amp_threshold = None
 
         if config_file:

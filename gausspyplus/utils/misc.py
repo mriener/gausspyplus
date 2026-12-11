@@ -17,7 +17,8 @@ def remove_elements_at_indices(
     :return: Updated list from with all elements at the supplied indices removed.
     """
 
-    # TODO: Return this as an array and check all the code that uses this if it can deal with an array
+    # the result stays a plain list: the callers feed the values back into the fit solution
+    # dictionaries, which hold plain lists
     return np.concatenate(
         [np.delete(subarray, indices) for subarray in np.split(np.array(array), n_subarrays)]
     ).tolist()

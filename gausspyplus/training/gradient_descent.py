@@ -80,7 +80,7 @@ def single_training_example(kwargs):
         plot=kwargs["plot"],
         verbose=kwargs["verbose"],
         SNR_thresh=kwargs["SNR_thresh"],
-        perform_final_fit=False,  # TODO: Does it make sense to set perform_final_fit to False here?
+        perform_final_fit=False,  # only the initial guesses are scored, so the final fit is not performed
         phase=kwargs["phase"],
         SNR2_thresh=kwargs["SNR2_thresh"],
     )

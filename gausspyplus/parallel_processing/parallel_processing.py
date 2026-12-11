@@ -75,7 +75,7 @@ def decompose_one(i):
     else:
         signal_ranges, noise_spike_ranges = None, None
 
-    # TODO: what if idx keyword is missing or None?
+    # the output dictionaries of the prepare and training-set stages always define the index of each spectrum
     return GaussianDecomposer.decompose(
         self=decomposer,
         xdata=prepared_spectra["x_values"],

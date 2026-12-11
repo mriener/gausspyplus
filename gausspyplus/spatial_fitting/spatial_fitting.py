@@ -607,13 +607,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         :return: Selection of valid neighboring spectra.
         """
 
-        # TODO: Compute this once in the beginning, so it does not get recomputed all the time?
+        # recomputed on every call on purpose: the number of fitted components changes with accepted
+        # refits and the flagged spectra change between iterations, so a cached selection would go stale
         # Here we select all indices of spectra that are not NaN and have fit components
         valid_indices = np.array(self.decomposition["index_fit"])[np.flatnonzero(self.decomposition["N_components"])]
         if not include_flagged:
             # Whether to exclude all flagged neighboring spectra as well that were not selected for refitting
             indices_flagged = (
-                # TODO: Compute this somewhere else so it does not get recomputed all the time?
                 np.array(self.decomposition["index_fit"])[self.count_flags.astype(bool)]
                 if self.exclude_flagged
                 else self.indices_refit

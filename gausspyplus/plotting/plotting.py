@@ -280,9 +280,7 @@ class Figure:
 
     @functools.cached_property
     def fontsize(self):
-        fontsize_scaling = int(self.rowsize - 4)
-        # TODO: check if that makes sense, fontsize seems to be scaled the same way for both options
-        return 10 + fontsize_scaling if fontsize_scaling > 0 else 10 - fontsize_scaling
+        return 10 + abs(int(self.rowsize - 4))
 
     @functools.cached_property
     def n_rows_total(self):
