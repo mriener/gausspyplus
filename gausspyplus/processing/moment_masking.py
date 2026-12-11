@@ -288,8 +288,10 @@ class MomentMask:
         slice_params=None,
         suffix="",
         path_to_output_file=None,
-        comments=[],
+        comments: list | None = None,
     ):
+        if comments is None:
+            comments = []
         if path_to_output_file is None:
             path_to_output_file = self.get_path_to_output_file(suffix=f"{suffix}_mom_{order}_map")
         hdu = fits.PrimaryHDU(data=self.data.copy(), header=self.header.copy())
@@ -318,8 +320,10 @@ class MomentMask:
         suffix="",
         slice_params=None,
         path_to_output_file=None,
-        comments=[],
+        comments: list | None = None,
     ):
+        if comments is None:
+            comments = []
         if path_to_output_file is None:
             path_to_output_file = self.get_path_to_output_file(suffix=f"{suffix}_pv_map")
         hdu = fits.PrimaryHDU(data=self.data.copy(), header=self.header.copy())

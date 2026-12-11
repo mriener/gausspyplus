@@ -365,7 +365,7 @@ class Finalize(BaseChecks):
     def produce_map(
         self,
         keyword: Literal["error", "best_fit_rchi2", "N_components"] = "error",
-        comments: list = [],
+        comments: list | None = None,
         suffix: str = "",
         save: bool = True,
         dtype: str = "float32",
@@ -385,6 +385,8 @@ class Finalize(BaseChecks):
         FITS HDU object of the map.
 
         """
+        if comments is None:
+            comments = []
         # TODO: routine in case pickled_data is missing the header key
         shape = (self.header["NAXIS2"], self.header["NAXIS1"])
         array = np.ones((shape[0], shape[1])) * np.nan
@@ -423,7 +425,7 @@ class Finalize(BaseChecks):
 
     def produce_noise_map(
         self,
-        comments: list = ["Rms noise values."],
+        comments: list | None = None,
         suffix: str = "_noise_map",
         save: bool = True,
         dtype: str = "float32",
@@ -452,6 +454,8 @@ class Finalize(BaseChecks):
         if not self.initialized_state:
             self.check_settings()
             self.initialize()
+        if comments is None:
+            comments = ["Rms noise values."]
         hdu = self.produce_map(keyword="error", comments=comments, suffix=suffix, save=save, dtype=dtype)
         return return_hdu_options(hdu=hdu, get_hdu=get_hdu, get_data=get_data, get_header=get_header)
 
@@ -463,7 +467,7 @@ class Finalize(BaseChecks):
         get_hdu: bool = False,
         get_data: bool = False,
         get_header: bool = False,
-        comments: list = ["Reduced chi-square values."],
+        comments: list | None = None,
     ) -> tuple | None:
         """Produce a map of the reduced chi-square values.
 
@@ -486,6 +490,8 @@ class Finalize(BaseChecks):
         if not self.initialized_state:
             self.check_settings()
             self.initialize()
+        if comments is None:
+            comments = ["Reduced chi-square values."]
         hdu = self.produce_map(
             keyword="best_fit_rchi2",
             comments=comments,
@@ -503,7 +509,7 @@ class Finalize(BaseChecks):
         get_hdu: bool = False,
         get_data: bool = False,
         get_header: bool = False,
-        comments: list = ["Number of fitted Gaussian components."],
+        comments: list | None = None,
     ) -> tuple | None:
         """Produce a map of the number of fitted Gaussian components.
 
@@ -526,6 +532,8 @@ class Finalize(BaseChecks):
         if not self.initialized_state:
             self.check_settings()
             self.initialize()
+        if comments is None:
+            comments = ["Number of fitted Gaussian components."]
         hdu = self.produce_map(
             keyword="N_components",
             comments=comments,
