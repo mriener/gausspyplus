@@ -126,6 +126,19 @@ def test_moment_map_orders():
     np.testing.assert_allclose(moment2.data[0, 0], expected_deviation, rtol=1e-2)
 
 
+def test_moment_map_restores_nans_of_masked_pixels():
+    """With restore_nans, pixels marked in the given boolean mask read NaN in
+    the produced moment map, all other pixels keep their moment values."""
+    hdu = fits.PrimaryHDU(data=make_line_cube(), header=make_ppv_header())
+    nan_mask = np.zeros((3, 2), dtype=bool)
+    nan_mask[1, 0] = True
+
+    moment0 = moment_map(hdu=hdu, order=0, restore_nans=True, nan_mask=nan_mask)
+
+    assert np.isnan(moment0.data[1, 0])
+    assert not np.isnan(moment0.data[0, 0])
+
+
 def test_moment_map_integrated_intensity_in_requested_unit():
     """The moment-0 value is the summed spectrum times the velocity bin in the
     requested velocity unit."""

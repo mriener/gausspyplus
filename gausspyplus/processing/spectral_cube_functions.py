@@ -1590,12 +1590,9 @@ def moment_map(
     if comments is not None:
         hdu.header = update_header(hdu.header, comments=comments)
 
-    # TODO: check if this is correct
     if restore_nans:
-        locations = list(itertools.product(range(hdu.data.shape[0]), range(hdu.data.shape[1])))
-        for ypos, xpos in locations:
-            if nan_mask[ypos, xpos]:
-                hdu.data[ypos, xpos] = np.nan
+        # pixels whose spectrum was fully masked read NaN in the moment map
+        hdu.data[np.asarray(nan_mask, dtype=bool)] = np.nan
 
     if save:
         suffix = f"mom{order}_map"
