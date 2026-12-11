@@ -176,7 +176,7 @@ def test_get_rms_noise(tmp_path):
 def test_decompose_returns_fit_results(tmp_path):
     """A clean single-component spectrum is decomposed into its known parameters."""
     training_set = make_training_set(tmp_path)
-    result = training_set.decompose(index=0, i=0)
+    result = training_set.decompose(index=0)
     assert isinstance(result, FitResults)
     np.testing.assert_allclose(result.amplitude_values, [LINE_AMP], rtol=RTOL_FIT)
     np.testing.assert_allclose(result.mean_values, [LINE_MEAN], rtol=RTOL_FIT)
@@ -192,18 +192,18 @@ def test_decompose_skips_spectrum_without_noise(tmp_path):
     """A spectrum whose rms cannot be determined is skipped."""
     training_set = make_training_set(tmp_path)
     training_set.noise_map = np.array([[np.nan, NOISE_RMS], [NOISE_RMS, NOISE_RMS]])
-    assert training_set.decompose(index=0, i=0) is None
+    assert training_set.decompose(index=0) is None
 
 
 def test_decompose_rejects_poor_fits(tmp_path):
     """Fits above the rchi2 limit or below the amplitude threshold are rejected."""
     training_set = make_training_set(tmp_path, rchi2_limit=1e-3)
-    assert training_set.decompose(index=0, i=0) is None
+    assert training_set.decompose(index=0) is None
     training_set = make_training_set(tmp_path, amp_threshold=10.0)
-    assert training_set.decompose(index=0, i=0) is None
+    assert training_set.decompose(index=0) is None
     # use_all accepts every fit regardless of the quality criteria
     training_set.use_all = True
-    assert isinstance(training_set.decompose(index=0, i=0), FitResults)
+    assert isinstance(training_set.decompose(index=0), FitResults)
 
 
 def _fit_parameter_cases():

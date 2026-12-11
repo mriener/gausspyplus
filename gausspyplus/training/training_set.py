@@ -207,8 +207,12 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
             average_rms=None,
         )
 
-    def decompose(self, index, i):
-        # TODO: is the variable i needed here?
+    def decompose(self, index):
+        """Decompose the spectrum at the given index into a training-set entry.
+
+        Returns None if no noise can be determined for the spectrum or the
+        fit fails the quality criteria.
+        """
         spectrum = self._get_spectrum(index)
         rms_noise = self._get_rms_noise(index, spectrum)
         # If no noise can be determined from the spectrum, we cannot fit the spectrum and skip the remaining steps

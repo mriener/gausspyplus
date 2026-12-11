@@ -100,7 +100,7 @@ def calculate_rms_noise(i):
 
 
 def decompose_training_set_spectrum(i):
-    return GaussPyTrainingSet.decompose(self=worker_params[0], index=worker_data[i], i=i)
+    return GaussPyTrainingSet.decompose(self=worker_params[0], index=worker_data[i])
 
 
 def make_table(i):
