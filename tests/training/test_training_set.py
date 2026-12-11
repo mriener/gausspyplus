@@ -1,6 +1,7 @@
 """Unit tests for methods of the GaussPyTrainingSet class."""
 
 import pickle
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -279,7 +280,9 @@ def test_save_as_pickled_file_naming(tmp_path):
 def test_decompose_spectra_serial(tmp_path, monkeypatch):
     """End-to-end training-set generation on the synthetic cube: every spectrum
     is decomposed and the aggregated training set is pickled."""
-    monkeypatch.setattr("gausspyplus.parallel_processing.parallel_processing.multiprocessing.Pool", SerialPool)
+    monkeypatch.setattr(
+        "gausspyplus.parallel_processing.parallel_processing._mp_context", SimpleNamespace(Pool=SerialPool)
+    )
     training_set = make_training_set(tmp_path)
     training_set.use_all = True
     training_set.decompose_spectra()

@@ -187,7 +187,9 @@ def run_parallel_training_set(total, use_ncpus=None):
     if use_ncpus is None:
         use_ncpus = int(0.75 * ncpus)
     print(f"using {use_ncpus} out of {ncpus} cpus")
-    pool = multiprocessing.Pool(processes=use_ncpus, initializer=init_training_set_worker)
+    # the fork context is required: the workers inherit the module state
+    # (worker_indices, worker_data, worker_params) from the parent process
+    pool = _mp_context.Pool(processes=use_ncpus, initializer=init_training_set_worker)
 
     try:
         results_list = []
