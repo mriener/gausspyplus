@@ -1128,7 +1128,7 @@ def add_noise(
         data[:, y, x] += np.random.randn(channels) * average_rms
 
     header["COMMENT"] = "Added rms noise of {} ({})".format(
-        average_rms, datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S")
+        average_rms, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
     )
 
     if save:
@@ -1237,7 +1237,7 @@ def make_subcube(
     header["NAXIS1"] = data.shape[2]
     header["NAXIS2"] = data.shape[1]
     header["NAXIS3"] = data.shape[0]
-    header["COMMENT"] = "Cropped FITS file ({})".format(datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"))
+    header["COMMENT"] = "Cropped FITS file ({})".format(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"))
 
     if save:
         if path_to_output_file is None:
@@ -1415,7 +1415,7 @@ def change_header(
 
     prihdr["AUTHOR"] = getpass.getuser()
     prihdr["ORIGIN"] = socket.gethostname()
-    prihdr["DATE"] = (datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S"), "(GMT)")
+    prihdr["DATE"] = (datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"), "(GMT)")
 
     if comments is not None:
         for comment in comments:
