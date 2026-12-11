@@ -7,7 +7,7 @@ is skipped. The serial path is exercised by the other tests of this file.
 
 import pytest
 
-from gausspyplus.parallel_processing.parallel_processing import func, parallel_process
+from gausspyplus.parallel_processing.parallel_processing import run_parallel, parallel_process
 
 
 def _square(x):
@@ -32,10 +32,10 @@ def test_parallel_process_front_num_subset():
     assert parallel_process([1, 2, 3, 4], _square, n_jobs=1, front_num=2) == [1, 4, 9, 16]
 
 
-def test_func_unknown_function_name_raises():
+def test_run_parallel_unknown_function_name_raises():
     """An unknown function name raises ValueError."""
     with pytest.raises(ValueError, match="Unknown function name"):
-        func(use_ncpus=1, function="does_not_exist")
+        run_parallel(use_ncpus=1, function="does_not_exist")
 
 
 def test_parallel_process_pool_and_error_collection():

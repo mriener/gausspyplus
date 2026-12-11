@@ -1306,7 +1306,7 @@ def _clip_noise_below_threshold(
 
         import gausspyplus.parallel_processing.parallel_processing
 
-        gausspyplus.parallel_processing.parallel_processing.init(
+        gausspyplus.parallel_processing.parallel_processing.init_workers(
             [
                 locations,
                 [
@@ -1319,7 +1319,9 @@ def _clip_noise_below_threshold(
             ]
         )
 
-        results_list = gausspyplus.parallel_processing.parallel_processing.func(use_ncpus=use_ncpus, function="noise")
+        results_list = gausspyplus.parallel_processing.parallel_processing.run_parallel(
+            use_ncpus=use_ncpus, function="noise"
+        )
 
         for i, rms in tqdm(enumerate(results_list)):
             if not isinstance(rms, float):

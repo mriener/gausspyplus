@@ -110,7 +110,7 @@ class GaussianDecomposer:
             with open("batchdecomp_temp.pickle", "wb") as pickle_file:
                 pickle.dump([self, science_data_path, ilist], pickle_file, protocol=2)
             parallel_processing.init_gausspy()
-            result_list = parallel_processing.func(use_ncpus=self.p["use_ncpus"], function="gausspy_decompose")
+            result_list = parallel_processing.run_parallel(use_ncpus=self.p["use_ncpus"], function="gausspy_decompose")
         else:
             # if only a single spectrum is decomposed
             parallel_processing.init_gausspy([self, dct, ilist])

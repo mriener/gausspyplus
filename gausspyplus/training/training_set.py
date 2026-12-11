@@ -174,9 +174,11 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
 
         import gausspyplus.parallel_processing.parallel_processing
 
-        gausspyplus.parallel_processing.parallel_processing.init([indices, [self]])
+        gausspyplus.parallel_processing.parallel_processing.init_workers([indices, [self]])
 
-        results = gausspyplus.parallel_processing.parallel_processing.func_ts(self.n_spectra, use_ncpus=self.use_ncpus)
+        results = gausspyplus.parallel_processing.parallel_processing.run_parallel_training_set(
+            self.n_spectra, use_ncpus=self.use_ncpus
+        )
         print("SUCCESS\n")
 
         training_set = self._prepare_training_set([result for result in results if result is not None])

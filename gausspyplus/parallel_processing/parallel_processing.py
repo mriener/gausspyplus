@@ -17,8 +17,8 @@ from gausspyplus.processing.finalize import Finalize
 
 # ------------MULTIPROCESSING------------
 
-# The worker functions in this module read module-level state (mp_params,
-# mp_data, ...) that is set in the parent process, so the process pool
+# The worker functions in this module read module-level state (worker_params,
+# worker_data, ...) that is set in the parent process, so the process pool
 # requires the 'fork' start method to inherit that state. Fall back to the
 # platform default where 'fork' is unavailable (e.g. Windows).
 try:
@@ -27,7 +27,7 @@ except ValueError:
     _mp_context = multiprocessing.get_context()
 
 
-def init_worker_ts():
+def init_training_set_worker():
     """Worker initializer to ignore Keyboard interrupt."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     if hasattr(signal, "SIGPIPE"):
@@ -35,34 +35,34 @@ def init_worker_ts():
 
 
 def init_gausspy(*args):
-    global agd_object, science_data_path, ilist, agd_data
+    global agd_object, science_data_path, spectrum_indices, agd_data
     if args:
-        agd_object, agd_data, ilist = args[0]
+        agd_object, agd_data, spectrum_indices = args[0]
     else:
         with open("batchdecomp_temp.pickle", "rb") as pickle_file:
-            agd_object, science_data_path, ilist = pickle.load(pickle_file, encoding="latin1")
+            agd_object, science_data_path, spectrum_indices = pickle.load(pickle_file, encoding="latin1")
         with open(science_data_path, "rb") as pickle_file:
             agd_data = pickle.load(pickle_file, encoding="latin1")
-    if ilist is None:
-        ilist = np.arange(len(agd_data["data_list"]))
+    if spectrum_indices is None:
+        spectrum_indices = np.arange(len(agd_data["data_list"]))
 
 
-def init(mp_info):
-    global mp_ilist, mp_data, mp_params
-    mp_data, mp_params = mp_info
-    mp_ilist = np.arange(mp_data if isinstance(mp_data, int) else len(mp_data))
+def init_workers(worker_setup):
+    global worker_indices, worker_data, worker_params
+    worker_data, worker_params = worker_setup
+    worker_indices = np.arange(worker_data if isinstance(worker_data, int) else len(worker_data))
 
 
 def calculate_noise(i):
-    xpos = mp_data[i][1]
-    ypos = mp_data[i][0]
-    spectrum = mp_params[0][:, ypos, xpos]
+    xpos = worker_data[i][1]
+    ypos = worker_data[i][0]
+    spectrum = worker_params[0][:, ypos, xpos]
     return determine_noise(
         spectrum=spectrum,
-        max_consecutive_channels=mp_params[1],
-        pad_channels=mp_params[2],
+        max_consecutive_channels=worker_params[1],
+        pad_channels=worker_params[2],
         idx=i,
-        average_rms=mp_params[3],
+        average_rms=worker_params[3],
     )
 
 
@@ -88,23 +88,23 @@ def decompose_one(i):
 
 
 def refit_spectrum_1(i):
-    return SpatialFitting.refit_spectrum_phase_1(self=mp_params[0], index=mp_data[i], i=i)
+    return SpatialFitting.refit_spectrum_phase_1(self=worker_params[0], index=worker_data[i], i=i)
 
 
 def refit_spectrum_2(i):
-    return SpatialFitting.refit_spectrum_phase_2(self=mp_params[0], index=mp_data[i], i=i)
+    return SpatialFitting.refit_spectrum_phase_2(self=worker_params[0], index=worker_data[i], i=i)
 
 
 def calculate_noise_gpy(i):
-    return GaussPyPrepare.calculate_rms_noise(self=mp_params[0], index=i)
+    return GaussPyPrepare.calculate_rms_noise(self=worker_params[0], index=i)
 
 
-def decompose_spectrum_ts(i):
-    return GaussPyTrainingSet.decompose(self=mp_params[0], index=mp_data[i], i=i)
+def decompose_training_set_spectrum(i):
+    return GaussPyTrainingSet.decompose(self=worker_params[0], index=worker_data[i], i=i)
 
 
 def make_table(i):
-    return Finalize.get_table_rows(self=mp_params[0], idx=mp_data[i], j=i)
+    return Finalize.get_table_rows(self=worker_params[0], idx=worker_data[i], j=i)
 
 
 def parallel_process(array, function, n_jobs=16, use_kwargs=False, front_num=3):
@@ -144,17 +144,17 @@ def parallel_process(array, function, n_jobs=16, use_kwargs=False, front_num=3):
         # Print out the progress as tasks complete
         for _ in tqdm(as_completed(futures), **kwargs):
             pass
-    out = []
+    results = []
     # Get the results from the futures.
     for future in tqdm(futures):
         try:
-            out.append(future.result())
+            results.append(future.result())
         except Exception as e:
-            out.append(e)
-    return front + out
+            results.append(e)
+    return front + results
 
 
-def func(use_ncpus=None, function="noise"):
+def run_parallel(use_ncpus=None, function="noise"):
     # Multiprocessing code
     ncpus = multiprocessing.cpu_count()
     if use_ncpus is None:
@@ -162,17 +162,17 @@ def func(use_ncpus=None, function="noise"):
     print(f"Using {use_ncpus} of {ncpus} cpus")
     try:
         if function == "noise":
-            results_list = parallel_process(array=mp_ilist, function=calculate_noise, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=calculate_noise, n_jobs=use_ncpus)
         elif function == "gausspy_decompose":
-            results_list = parallel_process(array=ilist, function=decompose_one, n_jobs=use_ncpus)
+            results_list = parallel_process(array=spectrum_indices, function=decompose_one, n_jobs=use_ncpus)
         elif function == "gpy_noise":
-            results_list = parallel_process(array=mp_ilist, function=calculate_noise_gpy, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=calculate_noise_gpy, n_jobs=use_ncpus)
         elif function == "refit_phase_1":
-            results_list = parallel_process(array=mp_ilist, function=refit_spectrum_1, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=refit_spectrum_1, n_jobs=use_ncpus)
         elif function == "refit_phase_2":
-            results_list = parallel_process(array=mp_ilist, function=refit_spectrum_2, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=refit_spectrum_2, n_jobs=use_ncpus)
         elif function == "make_table":
-            results_list = parallel_process(array=mp_ilist, function=make_table, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=make_table, n_jobs=use_ncpus)
         else:
             raise ValueError(f"Unknown function name: {function!r}")
     except KeyboardInterrupt:
@@ -181,48 +181,19 @@ def func(use_ncpus=None, function="noise"):
     return results_list
 
 
-# TODO: alternative way for multiprocessing used for gausspy decomposition -> can be deleted
-# def func(use_ncpus=None):
-#     # Multiprocessing code
-#     ncpus = multiprocessing.cpu_count()
-#     if use_ncpus is None:
-#         use_ncpus = int(0.75 * ncpus)
-#     # p = multiprocessing.Pool(ncpus, init_worker)
-#     print(('using {} out of {} cpus'.format(use_ncpus, ncpus)))
-#     p = multiprocessing.Pool(use_ncpus, init_worker)
-#     kwargs = {
-#         'total': len(ilist),
-#         'unit': 'it',
-#         'unit_scale': True,
-#         'leave': True
-#     }
-#     try:
-#         # results_list = p.map(decompose_one, tqdm(ilist))
-#         # results_list = tqdm(p.map(decompose_one, ilist), total=len(ilist))
-#         results_list = tqdm(p.imap(decompose_one, ilist), **kwargs)
-#
-#     except KeyboardInterrupt:
-#         print("KeyboardInterrupt... quitting.")
-#         p.terminate()
-#         quit()
-#     p.close()
-#     del p
-#     return results_list
-
-
-def func_ts(total, use_ncpus=None):
+def run_parallel_training_set(total, use_ncpus=None):
     # Multiprocessing code
     ncpus = multiprocessing.cpu_count()
     if use_ncpus is None:
         use_ncpus = int(0.75 * ncpus)
     print(f"using {use_ncpus} out of {ncpus} cpus")
-    p = multiprocessing.Pool(processes=use_ncpus, initializer=init_worker_ts)
+    pool = multiprocessing.Pool(processes=use_ncpus, initializer=init_training_set_worker)
 
     try:
         results_list = []
         counter = 0
         pbar = tqdm(total=total)
-        for result in p.imap_unordered(func=decompose_spectrum_ts, iterable=mp_ilist):
+        for result in pool.imap_unordered(func=decompose_training_set_spectrum, iterable=worker_indices):
             if result is not None:
                 counter += 1
                 pbar.update(1)
@@ -233,10 +204,10 @@ def func_ts(total, use_ncpus=None):
 
     except KeyboardInterrupt:
         print("KeyboardInterrupt... quitting.")
-        p.terminate()
+        pool.terminate()
         quit()
-    p.close()
-    del p
+    pool.close()
+    del pool
     return results_list
 
 
