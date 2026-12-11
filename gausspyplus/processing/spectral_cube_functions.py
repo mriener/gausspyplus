@@ -484,7 +484,6 @@ def get_spectral_axis(
     return _get_axis(header=header, channels=channels, wcs=wcs, to_unit=to_unit, axis=3)
 
 
-# TODO: The following function is not in use anywhere in the project
 def get_slice_parameters(
     path_to_file: Path | str | None = None,
     header: fits.Header | None = None,
@@ -1150,7 +1149,6 @@ def add_noise(
     )
 
 
-# TODO: The following function is not in use anywhere in the project
 def transform_coordinates_to_pixel(coordinates, header):
     """Transform PPV coordinates to pixel positions within the PPV cube.
 
@@ -1815,7 +1813,6 @@ def _get_field_header(field: str | Path | np.ndarray) -> fits.Header:
     return header
 
 
-# TODO: The following function is not in use anywhere in the project
 def combine_fields(
     list_of_fields: list,
     ncols: int = 3,

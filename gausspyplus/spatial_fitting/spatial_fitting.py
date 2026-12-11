@@ -212,9 +212,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if not self.phase_two:
             report(self._info_text(refit=True), logger=self.logger)
 
-    def finalize(self):
-        # TODO: What is the return type of this function?
-        # TODO: Is this function called by the Finalize class?
+    def finalize(self) -> list | None:
+        """Refit the finalized decomposition once and return the raw per-spectrum results.
+
+        Called by the processing stage after the decomposition was spatially
+        refitted; the returned results list contains the per-spectrum refit
+        outcomes (or exception messages for failed spectra).
+        """
         self.logger = False
         self.phase_two = True
         self._finalize = True
@@ -503,8 +507,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         if self.refitting_iteration > 0:
             return all(n_refit_list[i] >= min(n[i] for n in self.list_n_refit) for i in range(len(n_refit_list)))
 
-    def _refitting(self) -> None:
-        """Refit spectra with multiprocessing routine."""
+    def _refitting(self) -> list | None:
+        """Refit spectra with multiprocessing routine.
+
+        Returns the raw per-spectrum results when running on a finalized
+        decomposition, None otherwise (the normal per-iteration mode mutates
+        the decomposition in place instead).
+        """
         report(f"\nstart refit iteration #{self.refitting_iteration}...", logger=self.logger)
 
         # initialize the multiprocessing routine

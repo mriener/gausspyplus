@@ -266,7 +266,6 @@ class SettingsDefault:
             "simple": False,
         },
     )
-    # TODO: Change default argument from mutable to immutable
     mask_out_ranges: list | None = field(
         default=None,
         metadata={

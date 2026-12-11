@@ -94,6 +94,7 @@ def determine_peaks(
     spectrum : Intensity values of the spectrum.
     peak : The type of peak to identify
     amp_threshold : Required minimum threshold that at least one data point in a peak feature has to exceed.
+        If set to None, the threshold defaults to 0 and every peak is kept.
 
     Returns
     -------
@@ -103,9 +104,6 @@ def determine_peaks(
         spectrum with `spectrum[idx_lower_N:idx_upper_N]`.
 
     """
-    # TODO: check if amp_threshold can ever be None??
-    # TODO: rename amp_threshold
-    # TODO: rename peak to peak_type
     amp_threshold = 0 if amp_threshold is None else amp_threshold
     peak_intervals = _determine_peak_intervals(spectrum, peak=peak)
     maximum_value_in_peak_interval = np.array([np.abs(spectrum[lower:upper]).max() for lower, upper in peak_intervals])

@@ -121,7 +121,6 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         return fits.PrimaryHDU(data=data, header=header)
 
     @functools.cached_property
-    # TODO: what is the problem here that PyCharm complains about? (Property 'data' cannot be read)?
     def data(self):
         return (
             np.expand_dims(

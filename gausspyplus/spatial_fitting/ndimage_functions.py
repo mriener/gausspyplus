@@ -3,7 +3,6 @@ import numpy as np
 
 def weighted_median(data):
     # TODO: add type hints
-    # TODO: what happens at the borders?
     """Adapted from: https://gist.github.com/tinybike/d9ff1dad515b66cc0d87"""
     w_1 = 1
     w_2 = 1 / np.sqrt(2)
