@@ -16,19 +16,17 @@ def init_worker():
 
 
 def count_ones_in_row(data):
-    """Counts number of continuous trailing '1's Used in the convergence criteria"""
-    output = np.zeros(len(data))
-    for i in range(len(output)):
-        if data[i] == 0:
-            output[i] = 0
-        else:
-            total = 1
-            counter = 1
-            while i - counter >= 0 and data[i - counter] == 1:
-                total += 1
-                counter += 1
-            output[i] = total
-    return output
+    """Count the number of continuous trailing '1's in a binary array.
+
+    Returns, for each position, the length of the run of consecutive
+    ones ending at that position. Used in the convergence criteria.
+    """
+    values = np.asarray(data)
+    is_one = values == 1
+    # most recent index of a non-one element at or before each position
+    idx = np.arange(len(values))
+    reset = np.maximum.accumulate(np.where(is_one, -1, idx))
+    return np.where(is_one, idx - reset, 0).astype("float64")
 
 
 def compare_parameters(guess_params, true_params):
