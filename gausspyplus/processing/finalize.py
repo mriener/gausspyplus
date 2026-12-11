@@ -12,7 +12,11 @@ from astropy.wcs import WCS
 
 from gausspyplus.definitions.config_file import get_values_from_config_file
 from gausspyplus.definitions.checks import BaseChecks
-from gausspyplus.decomposition.fit_quality_checks import negative_residuals, get_indices_of_blended_components
+from gausspyplus.decomposition.fit_quality_checks import (
+    negative_residuals,
+    get_indices_of_blended_components,
+    SEPARATION_FACTOR_DEFAULT,
+)
 from gausspyplus.decomposition.gaussian_functions import (
     single_component_gaussian_model,
     multi_component_gaussian_model,
@@ -67,6 +71,7 @@ class Finalize(BaseChecks):
         self.vel_unit = u.km / u.s
         self.suffix = None
         self.use_ncpus = None
+        self.separation_factor = SEPARATION_FACTOR_DEFAULT
 
         self.initialized_state = False
 
@@ -146,8 +151,7 @@ class Finalize(BaseChecks):
 
     def get_flag_blended(self, amps, fwhms, means):
         params_fit = amps + fwhms + means
-        # TODO: separation_factor is missing here
-        indices = get_indices_of_blended_components(params_fit)
+        indices = get_indices_of_blended_components(params_fit, separation_factor=self.separation_factor)
         flags = np.zeros(len(amps))
         flags[indices] = 1
         return flags.astype("int")
