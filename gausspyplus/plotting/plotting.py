@@ -118,7 +118,7 @@ def _get_grid_layout(data, subcube=False, pixel_range=None):
 
 
 def _data_contains_only_nans(data, index):
-    if "nan_mask" not in data.keys():
+    if "nan_mask" not in data:
         return False
     y_pos, x_pos = data["location"][index]
     return data["nan_mask"][:, y_pos, x_pos].all()
@@ -210,7 +210,7 @@ class Data:
 
     @functools.cached_property
     def header(self):
-        return correct_header(self.data["header"]) if "header" in self.data.keys() else None
+        return correct_header(self.data["header"]) if "header" in self.data else None
 
     @functools.cached_property
     def spectral_channels(self):
@@ -236,13 +236,13 @@ class Data:
 
     def get_spectrum(self, idx):
         spectrum = Spectrum(
-            index=self.data["index"][idx] if "index" in self.data.keys() else None,
+            index=self.data["index"][idx] if "index" in self.data else None,
             intensity_values=self.data["data_list"][idx],
-            position_yx=(self.data["location"][idx] if "location" in self.data.keys() else (None, None)),
+            position_yx=(self.data["location"][idx] if "location" in self.data else (None, None)),
             rms_noise=self.data["error"][idx][0],
-            signal_intervals=(self.data["signal_ranges"][idx] if "signal_ranges" in self.data.keys() else None),
+            signal_intervals=(self.data["signal_ranges"][idx] if "signal_ranges" in self.data else None),
             noise_spike_intervals=(
-                self.data["noise_spike_intervals"][idx] if "noise_spike_intervals" in self.data.keys() else None
+                self.data["noise_spike_intervals"][idx] if "noise_spike_intervals" in self.data else None
             ),
         )
         # TODO: homogenize this, so the same keys are used for training_set and decomposition
@@ -300,7 +300,7 @@ class Figure:
     def x_label(self):
         return (
             "Channels"
-            if self.header is None or "CTYPE3" not in self.header.keys()
+            if self.header is None or "CTYPE3" not in self.header
             else f"{self.header['CTYPE3']} [{self.vel_unit}]"
         )
 
@@ -308,8 +308,8 @@ class Figure:
     def y_label(self):
         if self.header is None:
             return "Intensity"
-        btype = self.header["BTYPE"] if "BTYPE" in self.header.keys() else "Intensity"
-        bunit = f" [{self.header['BUNIT']}]" if "BUNIT" in self.header.keys() else ""
+        btype = self.header.get("BTYPE", "Intensity")
+        bunit = f" [{self.header['BUNIT']}]" if "BUNIT" in self.header else ""
         return btype + bunit
 
     def prepare_figure(self):

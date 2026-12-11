@@ -117,7 +117,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         self.data = pickled_data["data_list"]
         self.errors = pickled_data["error"]
         # TODO: What to do if there is no header? self.shape and self.location are then not defined
-        if "header" in pickled_data.keys():
+        if "header" in pickled_data:
             header = pickled_data["header"]
             self.shape = (header["NAXIS2"], header["NAXIS1"])
             self.length = header["NAXIS2"] * header["NAXIS1"]
@@ -1364,7 +1364,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         # set limits for fit parameters
         params, params_min, params_max = [], [], []
         for key in ["amp", "fwhm", "mean"]:
-            for nr in fit_components.keys():
+            for nr in fit_components:
                 params.append(fit_components[nr][f"{key}_ini"])
                 params_min.append(fit_components[nr][f"{key}_bounds"][0])
                 params_max.append(fit_components[nr][f"{key}_bounds"][1])
@@ -1456,18 +1456,15 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
     def _combine_directions(self, spatial_coherence_checks_per_direction: dict) -> dict:
         """Combine directions and build master dictionary."""
         indices_neighbors = np.concatenate(
-            [
-                spatial_coherence_checks_per_direction[direction]["indices_neighbors"]
-                for direction in self.weights.keys()
-            ]
+            [spatial_coherence_checks_per_direction[direction]["indices_neighbors"] for direction in self.weights]
         )
         weights = np.concatenate(
-            [spatial_coherence_checks_per_direction[direction]["weights"] for direction in self.weights.keys()]
+            [spatial_coherence_checks_per_direction[direction]["weights"] for direction in self.weights]
         )
         intervals = merge_overlapping_intervals(
             [
                 interval
-                for direction in self.weights.keys()
+                for direction in self.weights
                 for interval in spatial_coherence_checks_per_direction[direction]["means_interval"]
             ]
         )
@@ -1550,7 +1547,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         spatial_coherence_checks_per_direction = {}
 
-        for direction in self.weights.keys():
+        for direction in self.weights:
             (
                 indices_neighbors,
                 weights_neighbors,
@@ -1650,7 +1647,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         for i, loc in tqdm(zip(self.indices_all, self.locations_all)):
             indices_neighbors_total = np.array([])
-            for direction in self.weights.keys():
+            for direction in self.weights:
                 indices_neighbors = get_neighbors(
                     location=loc,
                     exclude_location=True,

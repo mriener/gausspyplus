@@ -94,7 +94,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             return self.start_decomposition()
         else:
             self.raise_exception_if_attribute_is_none("path_to_pickle_file")
-            if "testing" in self.pickled_data.keys():
+            if "testing" in self.pickled_data:
                 self.testing = self.pickled_data["testing"]
                 if self.testing:
                     self.use_ncpus = 1

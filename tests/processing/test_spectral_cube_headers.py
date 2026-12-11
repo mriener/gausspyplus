@@ -61,9 +61,9 @@ def test_transform_header_from_crota_to_pc_zero_rotation():
     header["CROTA2"] = 0.0
     with pytest.warns(UserWarning, match="value 0"):
         header = _transform_header_from_crota_to_pc(header)
-    assert "CROTA1" not in header.keys()
-    assert "CROTA2" not in header.keys()
-    assert "PC1_1" not in header.keys()
+    assert "CROTA1" not in header
+    assert "CROTA2" not in header
+    assert "PC1_1" not in header
 
 
 def test_transform_header_from_crota_to_pc_nonzero_rotation():
@@ -74,7 +74,7 @@ def test_transform_header_from_crota_to_pc_nonzero_rotation():
     world_reference = WCS(header).wcs_pix2world(pixels, 0)
     with pytest.warns(UserWarning, match="Replacing"):
         header = _transform_header_from_crota_to_pc(header)
-    assert "CROTA2" not in header.keys()
+    assert "CROTA2" not in header
     np.testing.assert_allclose(header["PC1_1"], np.cos(np.radians(CROTA_DEG)), rtol=RTOL_EXACT)
     np.testing.assert_allclose(header["PC2_2"], np.cos(np.radians(CROTA_DEG)), rtol=RTOL_EXACT)
     np.testing.assert_allclose(WCS(header).wcs_pix2world(pixels, 0), world_reference, rtol=RTOL_CLOSE)
@@ -88,7 +88,7 @@ def test_transform_header_from_crota_to_pc_nonstandard_crota1():
     world_reference = WCS(header).wcs_pix2world(pixels, 0)
     with pytest.warns(UserWarning, match="Replacing"):
         header = _transform_header_from_crota_to_pc(header)
-    assert "CROTA1" not in header.keys()
+    assert "CROTA1" not in header
     np.testing.assert_allclose(header["PC1_1"], 1.0, rtol=RTOL_EXACT)
     np.testing.assert_allclose(WCS(header).wcs_pix2world(pixels, 0), world_reference, rtol=RTOL_CLOSE)
 
@@ -140,7 +140,7 @@ def test_correct_header_keep_only_wcs_keywords():
     header = make_ppv_header()
     header["OBSERVER"] = "someone"
     header = correct_header(header, keep_only_wcs_keywords=True)
-    assert "OBSERVER" not in header.keys()
+    assert "OBSERVER" not in header
     assert header["NAXIS"] == 3
     assert header["NAXIS3"] == 10
 
@@ -159,12 +159,12 @@ def test_update_header():
         remove_old_comments=True,
         write_meta=True,
     )
-    assert "OBSERVER" not in header.keys()
+    assert "OBSERVER" not in header
     assert header["BUNIT"] == "mK"
     assert header["TELESCOP"] == "custom"
-    assert "AUTHOR" in header.keys()
-    assert "ORIGIN" in header.keys()
-    assert "DATE" in header.keys()
+    assert "AUTHOR" in header
+    assert "ORIGIN" in header
+    assert "DATE" in header
     comments = [header["COMMENT"][i] for i in range(len(header["COMMENT"]))]
     assert "old comment" not in comments
     assert "a comment" in comments
@@ -190,7 +190,7 @@ def test_remove_additional_axes():
     data_out, header_out = remove_additional_axes(data_4d, header)
     assert data_out.shape == (10, 5, 5)
     assert header_out["NAXIS"] == 3
-    assert "NAXIS4" not in header_out.keys()
+    assert "NAXIS4" not in header_out
 
     # already-conforming data and header are returned unchanged
     header = make_ppv_header()
@@ -233,7 +233,7 @@ def test_correct_header_converts_crota_to_pc():
     header = make_ppv_header()
     header["CROTA2"] = CROTA_DEG
     corrected = correct_header(header)
-    assert "CROTA2" not in corrected.keys()
+    assert "CROTA2" not in corrected
     np.testing.assert_allclose(corrected["PC1_1"], np.cos(np.radians(CROTA_DEG)), rtol=RTOL_EXACT)
 
 
@@ -292,7 +292,7 @@ def test_remove_additional_axes_keep_only_wcs_keywords():
 
     assert data_out.shape == (10, 5, 5)
     assert header_out["NAXIS"] == 3
-    assert "BUNIT" not in header_out.keys()
+    assert "BUNIT" not in header_out
 
 
 def test_get_axis_spatial_axes_and_extra_dimensions():

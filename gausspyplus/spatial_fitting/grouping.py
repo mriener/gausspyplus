@@ -204,7 +204,7 @@ def determine_average_values(
         grouping.
 
     """
-    for key in fit_components.copy().keys():
+    for key in fit_components.copy():
         amps = np.array(fit_components[key]["amps"])
         # TODO: also exclude all groups with two points?
         if len(amps) == 1:

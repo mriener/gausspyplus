@@ -95,14 +95,14 @@ class Finalize(BaseChecks):
 
         self.length = len(self.pickled_data["index"])
 
-        if "header" in self.pickled_data.keys():
+        if "header" in self.pickled_data:
             self.header = correct_header(self.pickled_data["header"])
             self.wcs = WCS(self.header)
             self.velocity_increment = (self.wcs.wcs.cdelt[2] * self.wcs.wcs.cunit[2]).to(self.vel_unit).value
             self.to_unit = (self.wcs.wcs.cunit[2]).to(self.vel_unit)
-        if "location" in self.pickled_data.keys():
+        if "location" in self.pickled_data:
             self.location = self.pickled_data["location"]
-        if "nan_mask" in self.pickled_data.keys():
+        if "nan_mask" in self.pickled_data:
             self.nan_mask = self.pickled_data["nan_mask"]
 
         self.channels = self.pickled_data["x_values"]
@@ -160,7 +160,7 @@ class Finalize(BaseChecks):
 
     def get_flag_centroid(self, means, means_interval, n_centroids):
         flag = 0
-        for key in means_interval.keys():
+        for key in means_interval:
             n_wanted = n_centroids[key]
             lower = means_interval[key][0]
             upper = means_interval[key][1]
@@ -389,9 +389,9 @@ class Finalize(BaseChecks):
         shape = (self.header["NAXIS2"], self.header["NAXIS1"])
         array = np.ones((shape[0], shape[1])) * np.nan
 
-        if keyword in self.pickled_data.keys():
+        if keyword in self.pickled_data:
             data = self.pickled_data[keyword]
-        elif keyword in self.decomposition.keys():
+        elif keyword in self.decomposition:
             data = self.decomposition[keyword]
 
         for (y, x), value in zip(self.pickled_data["location"], data):

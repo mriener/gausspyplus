@@ -229,7 +229,7 @@ def update_header(
 
     if remove_keywords is not None:
         for keyword in remove_keywords:
-            if keyword in header.keys():
+            if keyword in header:
                 header.remove(keyword)
 
     if update_keywords is not None:
@@ -281,7 +281,7 @@ def _change_wcs_header_reproject(header: fits.Header, header_new: fits.Header, p
             update_keywords=header_diff.diff_keyword_values,
             write_meta=False,
         )
-        if "NAXIS3" in header.keys():
+        if "NAXIS3" in header:
             header.remove("NAXIS3")
         header["NAXIS"] = 2
 
@@ -353,7 +353,7 @@ def remove_additional_axes(
 
     while header["NAXIS"] > max_dim:
         key = f"NAXIS{header['NAXIS']}"
-        if key in header.keys():
+        if key in header:
             header.remove(key)
 
         header["NAXIS"] = header["NAXIS"] - 1
@@ -905,7 +905,7 @@ def spatial_smoothing(
         pixel_scale, header_projection, reproject=reproject, preserve_flux=preserve_flux
     )
 
-    if "BMAJ" in header.keys() and "BMIN" in header.keys():
+    if "BMAJ" in header and "BMIN" in header:
         if header["BMAJ"] != header["BMIN"]:
             warnings.warn(
                 f"BMAJ != BMIN for input FITS array. Smoothing to circular beam with HPBW of {target_resolution}"
@@ -1396,16 +1396,16 @@ def change_header(
         keys += ["CTYPE"]
 
     for key in keys:
-        if key + keep_axes[0] in header.keys():
+        if key + keep_axes[0] in header:
             prihdr[key + "1"] = header[key + keep_axes[0]]
             prihdr.comments[key + "1"] = header.comments[key + keep_axes[0]]
-        if key + keep_axes[1] in header.keys():
+        if key + keep_axes[1] in header:
             prihdr[key + "2"] = header[key + keep_axes[1]]
             prihdr.comments[key + "2"] = header.comments[key + keep_axes[1]]
 
     for key_new, axis in zip(["CDELT1", "CDELT2"], keep_axes):
         key = f"CD{axis}_{axis}"
-        if key in header.keys():
+        if key in header:
             prihdr[key_new] = header[key]
 
     prihdr["AUTHOR"] = getpass.getuser()
