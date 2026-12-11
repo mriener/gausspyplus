@@ -65,10 +65,10 @@ def test_weighted_median_single_valid_neighbor():
 
 
 def test_weighted_median_masked_central_spectrum():
-    """A masked central spectrum yields 0."""
+    """A masked central spectrum yields NaN."""
     # central spectrum masked out
     data = np.array([1, 2, 3, 4, np.nan, 6, 7, 8, 9])
-    assert weighted_median(data) == 0
+    assert np.isnan(weighted_median(data))
 
 
 def test_weighted_median_no_valid_neighbors():
@@ -96,9 +96,9 @@ def test_number_of_component_jumps():
 
 
 def test_number_of_component_jumps_masked_central_spectrum():
-    """A masked central spectrum has no component jumps."""
+    """A masked central spectrum yields NaN."""
     values = np.array([3, 3, 3, 3, np.nan, 1, 3, 5, 10])
-    assert number_of_component_jumps(values, max_jump_comps=1) == 0
+    assert np.isnan(number_of_component_jumps(values, max_jump_comps=1))
     # central spectrum valid but all neighbors masked out
     values = np.array([np.nan, np.nan, np.nan, np.nan, 3, np.nan, np.nan, np.nan, np.nan])
     assert number_of_component_jumps(values, max_jump_comps=1) == 0

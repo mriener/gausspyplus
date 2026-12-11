@@ -139,8 +139,8 @@ class Finalize(BaseChecks):
             list_n_centroids[index] = n_centroids
 
         self.decomposition["broad"] = sp.mask_broad_flagged
-        self.decomposition["ncomps_wmedian"] = sp.ncomps_wmedian.astype("int")
-        self.decomposition["ncomps_jumps"] = sp.ncomps_jumps.astype("int")
+        self.decomposition["ncomps_wmedian"] = sp.ncomps_wmedian
+        self.decomposition["ncomps_jumps"] = sp.ncomps_jumps
         self.decomposition["means_interval"] = list_means_interval
         self.decomposition["n_centroids"] = list_n_centroids
 
