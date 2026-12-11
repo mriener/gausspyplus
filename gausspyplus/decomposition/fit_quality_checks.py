@@ -1,7 +1,6 @@
 """Functions that check the quality of the fit."""
 
 import itertools
-from typing import List
 
 import numpy as np
 import warnings
@@ -212,7 +211,7 @@ def _check_for_blended_components(
     ]
 
 
-def get_indices_of_blended_components(params_fit: List, separation_factor: float = 0.8493218002991817):
+def get_indices_of_blended_components(params_fit: list, separation_factor: float = 0.8493218002991817):
     """Return indices of blended Gaussian fit components sorted by ascending order in amplitude value.
 
     A Gaussian fit component i is blended with another component if the separation of their mean positions is less
@@ -234,7 +233,7 @@ def get_indices_of_blended_components(params_fit: List, separation_factor: float
     return indices_of_blended_components[np.argsort(amps[indices_of_blended_components])]
 
 
-def get_number_of_blended_components(params_fit: List, separation_factor: float = 0.8493218002991817):
+def get_number_of_blended_components(params_fit: list, separation_factor: float = 0.8493218002991817):
     """Return the number of blended Gaussian fit component pairs.
 
     A Gaussian fit component i is blended with another component if the separation of their mean positions is less

@@ -1,10 +1,8 @@
 import functools
 import itertools
-import os
 import pickle
 import random
 from pathlib import Path
-from typing import Optional, List
 
 import numpy as np
 
@@ -157,7 +155,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
 
         with open(dirpath_out / filename, "wb") as file:
             pickle.dump(data, file, protocol=2)
-        print(f"\n\033[92mSAVED FILE:\033[0m '{filename}' in '{str(dirpath_out)}'")
+        print(f"\n\033[92mSAVED FILE:\033[0m '{filename}' in '{dirpath_out!s}'")
 
     def decompose_spectra(self):
         self.raise_exception_if_attribute_is_none("path_to_file")
@@ -364,7 +362,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
             )
         return fit_values
 
-    def determine_gaussian_fit_models(self, gaussians, spectrum: np.ndarray) -> List[Optional[List]]:
+    def determine_gaussian_fit_models(self, gaussians, spectrum: np.ndarray) -> list[list | None]:
         """Return list of fit parameters [[amp_1, mean_1, stddev_1], ... [amp_N, mean_N, stddev_N]]."""
         if len(gaussians) == 0:
             return []

@@ -1,7 +1,6 @@
 """Tests for the determine_intervals.py module."""
 
 import numpy as np
-import pytest
 
 from gausspyplus.preparation.determine_intervals import (
     _add_buffer_to_intervals,

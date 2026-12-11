@@ -1,5 +1,4 @@
 import pickle
-from typing import Optional, Dict, List
 
 import numpy as np
 
@@ -8,7 +7,7 @@ from gausspyplus.decomposition.gaussian_functions import split_params
 from gausspyplus.decomposition import agd_decomposer
 
 
-class GaussianDecomposer(object):
+class GaussianDecomposer:
     def __init__(self, filename=None):
         if filename:
             temp = pickle.load(open(filename, "rb"), encoding="latin1")
@@ -33,8 +32,8 @@ class GaussianDecomposer(object):
 
     def train(
         self,
-        alpha1_initial: Optional[float] = None,
-        alpha2_initial: Optional[float] = None,
+        alpha1_initial: float | None = None,
+        alpha2_initial: float | None = None,
         plot: bool = False,
         verbose: bool = False,
         learning_rate: float = 0.9,
@@ -69,10 +68,10 @@ class GaussianDecomposer(object):
         xdata: np.ndarray,
         ydata: np.ndarray,
         edata: np.ndarray,
-        idx: Optional[int] = None,
-        signal_ranges: Optional[List] = None,
-        noise_spike_ranges: Optional[List] = None,
-    ) -> Dict:
+        idx: int | None = None,
+        signal_ranges: list | None = None,
+        noise_spike_ranges: list | None = None,
+    ) -> dict:
         """Decompose a single spectrum using current parameters."""
         results = agd_decomposer.AGD(
             xdata,

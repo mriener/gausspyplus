@@ -1,7 +1,6 @@
 """Functions used for grouping."""
 
 import collections
-from typing import Tuple, Optional, Union
 
 import numpy as np
 import networkx
@@ -11,15 +10,15 @@ from gausspyplus.decomposition.gaussian_functions import upper_limit_for_amplitu
 
 
 def get_neighbors(
-    location: Tuple,
+    location: tuple,
     exclude_location: bool = True,
-    shape: Optional[Tuple] = None,
+    shape: tuple | None = None,
     n_neighbors: int = 1,
-    direction: Optional[str] = None,
+    direction: str | None = None,
     return_indices: bool = True,
     return_coordinates: bool = False,
     return_mask: bool = False,
-) -> Union[np.ndarray, Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, np.ndarray]]:
+) -> np.ndarray | tuple[np.ndarray, np.ndarray] | tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Determine pixel coordinates of neighboring pixels.
 
     Adapted from https://stackoverflow.com/a/34908879.
@@ -115,8 +114,8 @@ def group_fit_solutions(
     means_tot: np.ndarray,
     fwhms_tot: np.ndarray,
     split_fwhm: bool = True,
-    mean_separation: Union[int, float] = 2.0,
-    fwhm_separation: Union[int, float] = 4.0,
+    mean_separation: int | float = 2.0,
+    fwhm_separation: int | float = 4.0,
 ) -> collections.OrderedDict:
     """Grouping according to mean position values only or mean position values and FWHM values.
 
@@ -151,8 +150,8 @@ def group_fit_solutions(
 
         lst_of_grouped_indices = []
         for i in range(len(means)):
-            grouped_indices_means = np.where((np.abs(means - means[i]) < mean_separation))[0]
-            grouped_indices_fwhms = np.where((np.abs(fwhms - fwhms[i]) < fwhm_separation))[0]
+            grouped_indices_means = np.where(np.abs(means - means[i]) < mean_separation)[0]
+            grouped_indices_fwhms = np.where(np.abs(fwhms - fwhms[i]) < fwhm_separation)[0]
             ind = np.intersect1d(grouped_indices_means, grouped_indices_fwhms)
             lst_of_grouped_indices.append(list(ind))
 

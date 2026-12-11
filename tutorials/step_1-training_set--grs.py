@@ -27,7 +27,7 @@ def main():
     #  (Optional) This will enforce a maximum upper limit for the FWHM value of fitted Gaussian components, in this case 50 channels. We recommended to use this upper limit for the FWHM only for the creation of the training set.
     training.max_fwhm = 50.0
     #  (Optional) Here we specify the filename for the resulting pickled dictionary file. If 'filename_out' is not supplied it will be automatically generated.
-    training.filename_out = "grs-test_field-training_set_{}_spectra.pickle".format(training.n_spectra)
+    training.filename_out = f"grs-test_field-training_set_{training.n_spectra}_spectra.pickle"
 
     training.decompose_spectra()  # Create the training set.
 

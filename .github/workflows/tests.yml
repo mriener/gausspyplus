@@ -24,7 +24,7 @@ jobs:
         run: uv run pytest -q
 
   formatting:
-    name: black --check
+    name: black --check and ruff
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,6 +36,8 @@ jobs:
         run: uv sync --locked
       - name: Check formatting
         run: uv run black --check .
+      - name: Lint
+        run: uv run ruff check .
 
   compliance:
     name: dependency compliance (Python ${{ matrix.python-version }})

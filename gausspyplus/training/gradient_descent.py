@@ -59,7 +59,7 @@ def compare_parameters(guess_params, true_params):
             ):  # |
 
                 # Check make sure this guess/answer pair in unique
-                if not 1 in np.append(truth_matrix[i, :], truth_matrix[:, j]):
+                if 1 not in np.append(truth_matrix[i, :], truth_matrix[:, j]):
                     truth_matrix[i, j] = 1
 
     # Compute this training example's recall and precision
@@ -143,7 +143,7 @@ def objective_function(
     return -np.log(accuracy)
 
 
-class GradientDescent(object):
+class GradientDescent:
     """Bookkeeping object."""
 
     def __init__(self, iterations):
@@ -340,14 +340,7 @@ def train(
             logger=logger,
         )
         say(
-            "iter {0}: F1={1:4.1f}%, alpha=[{2}, {3}], momentum_value=[{4:4.2f}, {5:4.2f}]".format(
-                i,
-                100 * np.exp(-gd.accuracy_trace[i]),
-                np.round(gd.alpha1_trace[i], 2),
-                np.round(gd.alpha2_trace[i], 2),
-                np.round(momentum1, 2),
-                np.round(momentum2, 2),
-            ),
+            f"iter {i}: F1={100 * np.exp(-gd.accuracy_trace[i]):4.1f}%, alpha=[{np.round(gd.alpha1_trace[i], 2)}, {np.round(gd.alpha2_trace[i], 2)}], momentum_value=[{np.round(momentum1, 2):4.2f}, {np.round(momentum2, 2):4.2f}]",
             logger=logger,
             end=" ",
         )

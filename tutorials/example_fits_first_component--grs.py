@@ -64,10 +64,10 @@ for array, param, name in zip(
     ["Amplitude", "Centroid velocity", "FWHM"],
     ["amp", "vel", "fwhm"],
 ):
-    filename = Path("decomposition_grs") / "gpy_maps" / "grs-test_field_g+_fit_fin_sf-p2-map_{}_fc.fits".format(name)
+    filename = Path("decomposition_grs") / "gpy_maps" / f"grs-test_field_g+_fit_fin_sf-p2-map_{name}_fc.fits"
     comments = [
         "GaussPy+ decomposition results.",
-        "{} of first fit component.".format(param),
+        f"{param} of first fit component.",
     ]
     header = update_header(header_pp, comments=comments, remove_old_comments=True)
     fits.writeto(filename, array.astype("float32"), header, overwrite=True)

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import List, Literal
+from typing import Literal
 
 import numpy as np
 
@@ -21,32 +21,32 @@ from gausspyplus.decomposition.gaussian_functions import (
 @dataclass
 class Model:
     spectrum: Spectrum
-    _parameters: List = None
+    _parameters: list = None
     _n_components: int = 0  # ncomps_fit
-    _amps: List = None
-    _fwhms: List = None
-    _means: List = None
-    _amps_uncertainties: List = None
-    _fwhms_uncertainties: List = None
-    _means_uncertainties: List = None
-    _parameter_uncertainties: List = None  # "params_errs"
+    _amps: list = None
+    _fwhms: list = None
+    _means: list = None
+    _amps_uncertainties: list = None
+    _fwhms_uncertainties: list = None
+    _means_uncertainties: list = None
+    _parameter_uncertainties: list = None  # "params_errs"
     _modelled_intensity_values: np.ndarray = None  # best_fit_final
     _residual: np.ndarray = None  # residual
     _rchi2: float = None  # rchi2
     _aicc: float = None  # aicc
     new_best_fit: bool = False  # new_fit
-    parameters_min_values: List = None  # params_min
-    parameters_max_values: List = None  # params_max
+    parameters_min_values: list = None  # params_min
+    parameters_max_values: list = None  # params_max
     _pvalue: float = None  # pvalue
-    _quality_control: List = None  # quality_control
-    _log_of_successful_refits: List = None
+    _quality_control: list = None  # quality_control
+    _log_of_successful_refits: list = None
 
     @property
-    def parameters(self) -> List:
+    def parameters(self) -> list:
         return self._parameters
 
     @parameters.setter
-    def parameters(self, values: List) -> None:
+    def parameters(self, values: list) -> None:
         self._parameters = values
         if len(self._parameters) % 3 != 0:
             raise Exception("One or more fit parameters are missing")
@@ -77,11 +77,11 @@ class Model:
         )
 
     @property
-    def parameter_uncertainties(self) -> List:
+    def parameter_uncertainties(self) -> list:
         return [] if self._parameter_uncertainties is None else self._parameter_uncertainties
 
     @parameter_uncertainties.setter
-    def parameter_uncertainties(self, values: List) -> None:
+    def parameter_uncertainties(self, values: list) -> None:
         if len(values) % 3 != 0:
             raise Exception("One or more fit uncertainty parameters are missing")
         self._parameter_uncertainties = values
@@ -97,27 +97,27 @@ class Model:
         return self._n_components
 
     @property
-    def amps(self) -> List:
+    def amps(self) -> list:
         return self._amps
 
     @property
-    def fwhms(self) -> List:
+    def fwhms(self) -> list:
         return self._fwhms
 
     @property
-    def means(self) -> List:
+    def means(self) -> list:
         return self._means
 
     @property
-    def amps_uncertainties(self) -> List:
+    def amps_uncertainties(self) -> list:
         return self._amps_uncertainties
 
     @property
-    def fwhms_uncertainties(self) -> List:
+    def fwhms_uncertainties(self) -> list:
         return self._fwhms_uncertainties
 
     @property
-    def means_uncertainties(self) -> List:
+    def means_uncertainties(self) -> list:
         return self._means_uncertainties
 
     @property
@@ -141,12 +141,12 @@ class Model:
         return self._pvalue
 
     @property
-    def quality_control(self) -> List:
+    def quality_control(self) -> list:
         self._quality_control = [] if self._quality_control is None else self._quality_control
         return self._quality_control
 
     @quality_control.setter
-    def quality_control(self, value: List):
+    def quality_control(self, value: list):
         self._quality_control = value
 
     def log_in_case_of_successful_refit(
@@ -166,11 +166,11 @@ class Model:
             self._log_of_successful_refits = log_of_successful_refits
 
     @property
-    def log_of_successful_refits(self) -> List:
+    def log_of_successful_refits(self) -> list:
         return [] if self._log_of_successful_refits is None else self._log_of_successful_refits
 
     @log_of_successful_refits.setter
-    def log_of_successful_refits(self, log: List) -> None:
+    def log_of_successful_refits(self, log: list) -> None:
         self._log_of_successful_refits = log
 
     def indices_of_blended_components(self, separation_factor: float = 0.8493218002991817):

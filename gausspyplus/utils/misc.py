@@ -1,13 +1,11 @@
-from typing import Union, List
-
 import numpy as np
 
 
 def remove_elements_at_indices(
-    array: Union[List, np.ndarray],
-    indices: Union[int, List, np.ndarray],
+    array: list | np.ndarray,
+    indices: int | list | np.ndarray,
     n_subarrays: int = 1,
-) -> List:
+) -> list:
     """Remove elements at specified indices from an array.
 
     If n_subarrays > 1, the input array is split into n_sublist arrays first and the indices are removed for each

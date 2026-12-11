@@ -2,20 +2,13 @@ import logging
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Literal, Optional, Union
+from typing import Literal
 
 
-def set_up_logger(parent_dirname: Union[str, Path], filename: str, method: str = "g+_decomposition") -> logging.Logger:
+def set_up_logger(parent_dirname: str | Path, filename: str, method: str = "g+_decomposition") -> logging.Logger:
     # setting up logger
     now = datetime.now()
-    date_string = "{}{}{}-{}{}{}".format(
-        now.year,
-        str(now.month).zfill(2),
-        str(now.day).zfill(2),
-        str(now.hour).zfill(2),
-        str(now.minute).zfill(2),
-        str(now.second).zfill(2),
-    )
+    date_string = f"{now.year}{str(now.month).zfill(2)}{str(now.day).zfill(2)}-{str(now.hour).zfill(2)}{str(now.minute).zfill(2)}{str(now.second).zfill(2)}"
 
     dirname = Path(parent_dirname) / "gpy_log"
     dirname.mkdir(parents=True, exist_ok=True)
@@ -41,10 +34,10 @@ def make_pretty_header(string: str) -> str:
 
 def say(
     message: str,
-    task: Optional[Literal["save"]] = None,
+    task: Literal["save"] | None = None,
     verbose: bool = True,
     logger: bool = False,
-    end: Optional[str] = None,
+    end: str | None = None,
 ) -> None:
     """Diagnostic messages."""
     note_prefix = {"save": "SAVED FILE: ", None: ""}
@@ -60,4 +53,4 @@ def say(
 
 
 def format_warning(message, category, filename, lineno, file=None, line=None):
-    sys.stderr.write("\n\033[93mWARNING:\033[0m {}: {}\n".format(category.__name__, message))
+    sys.stderr.write(f"\n\033[93mWARNING:\033[0m {category.__name__}: {message}\n")

@@ -4,7 +4,7 @@ import itertools
 import socket
 import warnings
 from pathlib import Path
-from typing import Union, Tuple, Optional, List, Literal, Dict
+from typing import Literal
 
 import astropy
 import numpy as np
@@ -13,7 +13,7 @@ from astropy import units as u
 from astropy.convolution import Gaussian1DKernel, Gaussian2DKernel, convolve
 from astropy.io import fits
 from astropy.wcs import WCS
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from tqdm import tqdm
 
 from gausspyplus.utils.output import format_warning, say
@@ -126,7 +126,7 @@ def _correct_header_velocity(header: fits.Header) -> fits.Header:
 
 def correct_header(
     header: fits.Header,
-    check_keywords: Optional[Dict] = None,
+    check_keywords: dict | None = None,
     keep_only_wcs_keywords: bool = False,
 ) -> fits.Header:
     """Correct FITS header by checking keywords or removing unnecessary keywords.
@@ -158,7 +158,7 @@ def correct_header(
     for keyword, value in check_keywords.items():
         if keyword not in list(header.keys()):
             warnings.warn(
-                "{a} keyword not found in header. Assuming {a}={b}".format(a=keyword, b=value),
+                f"{keyword} keyword not found in header. Assuming {keyword}={value}",
                 stacklevel=2,
             )
             header[keyword] = value
@@ -167,7 +167,7 @@ def correct_header(
                 u.Unit(header[keyword])
             except ValueError:
                 warnings.warn(
-                    "{a} keyword value is an invalid unit. Assuming {a}={b}".format(a=keyword, b=value),
+                    f"{keyword} keyword value is an invalid unit. Assuming {keyword}={value}",
                     stacklevel=2,
                 )
                 header[keyword] = value
@@ -188,12 +188,12 @@ def correct_header(
 
 def update_header(
     header: fits.Header,
-    comments: Optional[List] = None,
-    remove_keywords: Optional[List] = None,
-    update_keywords: Optional[Dict] = None,
+    comments: list | None = None,
+    remove_keywords: list | None = None,
+    update_keywords: dict | None = None,
     remove_old_comments: bool = False,
     write_meta: bool = True,
-    add_keywords: Optional[Dict] = None,
+    add_keywords: dict | None = None,
 ) -> fits.Header:
     """Update FITS header.
 
@@ -244,7 +244,7 @@ def update_header(
         header["AUTHOR"] = getpass.getuser()
         header["ORIGIN"] = socket.gethostname()
         header["DATE"] = (
-            datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+            datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"),
             "(GMT)",
         )
 
@@ -295,7 +295,7 @@ def remove_additional_axes(
     header: fits.Header,
     max_dim: int = 3,
     keep_only_wcs_keywords: bool = False,
-) -> Tuple[np.ndarray, fits.Header]:
+) -> tuple[np.ndarray, fits.Header]:
     """Remove additional axes (Stokes, etc.) from spectral cube.
 
     The old name of the function was 'remove_stokes'.
@@ -361,7 +361,7 @@ def remove_additional_axes(
     return data, header
 
 
-def swap_axes(data: np.ndarray, header: fits.Header, new_order: Tuple) -> Tuple[np.ndarray, fits.Header]:
+def swap_axes(data: np.ndarray, header: fits.Header, new_order: tuple) -> tuple[np.ndarray, fits.Header]:
     """Swap the axes of a FITS cube.
 
     Parameters
@@ -405,10 +405,10 @@ def swap_axes(data: np.ndarray, header: fits.Header, new_order: Tuple) -> Tuple[
 
 
 def _get_axis(
-    header: Optional[fits.Header] = None,
-    channels: Optional[np.ndarray] = None,
-    wcs: Optional[WCS] = None,
-    to_unit: Optional[u.Quantity] = None,
+    header: fits.Header | None = None,
+    channels: np.ndarray | None = None,
+    wcs: WCS | None = None,
+    to_unit: u.Quantity | None = None,
     axis: int = 3,
 ) -> np.ndarray:
     """Return the axis of a Spectral cube in physical values.
@@ -457,10 +457,10 @@ def _get_axis(
 
 
 def get_spectral_axis(
-    header: Optional[fits.Header] = None,
-    channels: Optional[np.ndarray] = None,
-    wcs: Optional[WCS] = None,
-    to_unit: Optional[u.Quantity] = None,
+    header: fits.Header | None = None,
+    channels: np.ndarray | None = None,
+    wcs: WCS | None = None,
+    to_unit: u.Quantity | None = None,
 ) -> np.ndarray:
     """Return the spectral axis of a Spectral cube in physical values.
 
@@ -486,18 +486,18 @@ def get_spectral_axis(
 
 # TODO: The following function is not in use anywhere in the project
 def get_slice_parameters(
-    path_to_file: Optional[Union[Path, str]] = None,
-    header: Optional[fits.Header] = None,
-    wcs: Optional[WCS] = None,
+    path_to_file: Path | str | None = None,
+    header: fits.Header | None = None,
+    wcs: WCS | None = None,
     range_x_wcs=[None, None],
     range_y_wcs=[None, None],
     range_z_wcs=[None, None],
-    x_unit: Optional[u.Quantity] = None,
-    y_unit: Optional[u.Quantity] = None,
-    z_unit: Optional[u.Quantity] = None,
+    x_unit: u.Quantity | None = None,
+    y_unit: u.Quantity | None = None,
+    z_unit: u.Quantity | None = None,
     include_max_val: bool = True,
     _get_slices: bool = True,
-) -> Tuple:
+) -> tuple:
     """Get slice parameters in pixels for given coordinate ranges.
 
     Parameters
@@ -581,7 +581,7 @@ def get_slice_parameters(
     return (slice(zmin, zmax), slice(ymin, ymax), slice(xmin, xmax))
 
 
-def _get_slices(size: int, n: int) -> List:
+def _get_slices(size: int, n: int) -> list:
     """Calculate slices in individual direction."""
     limits, slices = ([] for _ in range(2))
 
@@ -589,19 +589,19 @@ def _get_slices(size: int, n: int) -> List:
         limits.append(i * size)
     limits.append(None)
 
-    for a, b in zip(limits[:-1], limits[1:]):
+    for a, b in itertools.pairwise(limits):
         slices.append(slice(a, b))
 
     return slices
 
 
 def get_list_slice_params(
-    path_to_file: Optional[Union[Path, str]] = None,
-    hdu: Optional[fits.HDUList] = None,
+    path_to_file: Path | str | None = None,
+    hdu: fits.HDUList | None = None,
     ncols: int = 1,
     nrows: int = 1,
     velocity_slice: slice = slice(None, None),
-) -> List[slice]:
+) -> list[slice]:
     """Calculate required slices to split a PPV cube into chosen number of subcubes.
 
     The total number of subcubes is ncols * nrows.
@@ -645,7 +645,7 @@ def get_list_slice_params(
 def save_fits(
     data: np.ndarray,
     header: astropy.io.fits.Header,
-    path_to_file: Union[str, Path],
+    path_to_file: str | Path,
     verbose: bool = True,
 ) -> None:
     """Save data array and header as FITS file.
@@ -676,7 +676,7 @@ def return_hdu_options(
     get_hdu: bool = False,
     get_data: bool = False,
     get_header: bool = False,
-) -> Optional[Union[fits.HDUList, np.ndarray, fits.Header, Tuple[np.ndarray, fits.Header]]]:
+) -> fits.HDUList | np.ndarray | fits.Header | tuple[np.ndarray, fits.Header] | None:
     """Short summary.
 
     Parameters
@@ -709,13 +709,13 @@ def return_hdu_options(
 
 
 def open_fits_file(
-    path_to_file: Union[str, Path],
+    path_to_file: str | Path,
     get_hdu: bool = False,
     get_data: bool = True,
     get_header: bool = True,
     remove_stokes: bool = True,
     check_wcs: bool = True,
-) -> Optional[Union[fits.HDUList, np.ndarray, fits.Header, Tuple[np.ndarray, fits.Header]]]:
+) -> fits.HDUList | np.ndarray | fits.Header | tuple[np.ndarray, fits.Header] | None:
     """Open a FITS file and return the HDU or data and/or header.
 
     Parameters
@@ -755,7 +755,7 @@ def open_fits_file(
     )
 
 
-def _reproject_data(input_data, output_projection: WCS, shape_out: Tuple, flux_factor: float):
+def _reproject_data(input_data, output_projection: WCS, shape_out: tuple, flux_factor: float):
     """Reproject data to a different projection.
 
     Parameters
@@ -834,16 +834,16 @@ def spatial_smoothing(
     data: np.ndarray,
     header: fits.Header,
     save: bool = False,
-    path_to_output_file: Optional[Union[Path, str]] = None,
-    suffix: Optional[str] = None,
-    current_resolution: Optional[u.Quantity] = None,
-    target_resolution: Optional[u.Quantity] = None,
+    path_to_output_file: Path | str | None = None,
+    suffix: str | None = None,
+    current_resolution: u.Quantity | None = None,
+    target_resolution: u.Quantity | None = None,
     unit: u.Quantity = u.deg,
     verbose: bool = True,
     reproject: bool = False,
-    header_projection: bool = None,
+    header_projection: bool | None = None,
     preserve_flux: bool = True,
-) -> Tuple[np.ndarray, fits.Header]:
+) -> tuple[np.ndarray, fits.Header]:
     """Smooth a FITS cube spatially and update its header.
 
     The data can only be smoothed to a circular beam.
@@ -953,10 +953,10 @@ def spectral_smoothing(
     data: np.ndarray,
     header: fits.Header,
     save: bool = False,
-    path_to_output_file: Optional[Union[Path, str]] = None,
-    suffix: Optional[str] = None,
-    current_resolution: Optional[u.Quantity] = None,
-    target_resolution: Optional[u.Quantity] = None,
+    path_to_output_file: Path | str | None = None,
+    suffix: str | None = None,
+    current_resolution: u.Quantity | None = None,
+    target_resolution: u.Quantity | None = None,
     unit: u.Quantity = u.m / u.s,
     verbose: bool = True,
 ):
@@ -1036,7 +1036,7 @@ def spectral_smoothing(
 
 
 def get_path_to_output_file(
-    path_to_file: Optional[Union[Path, str]],
+    path_to_file: Path | str | None,
     suffix: str = "_",
     filename: str = "foo.fits",
 ):
@@ -1067,11 +1067,11 @@ def get_path_to_output_file(
 
 def add_noise(
     average_rms,
-    path_to_file: Optional[Union[Path, str]] = None,
-    hdu: Optional[fits.HDUList] = None,
+    path_to_file: Path | str | None = None,
+    hdu: fits.HDUList | None = None,
     save: bool = False,
     overwrite: bool = True,
-    path_to_output_file: Optional[Union[Path, str]] = None,
+    path_to_output_file: Path | str | None = None,
     get_hdu: bool = False,
     get_data: bool = True,
     get_header: bool = True,
@@ -1123,7 +1123,7 @@ def add_noise(
         data[:, y, x] += np.random.randn(channels) * average_rms
 
     header["COMMENT"] = "Added rms noise of {} ({})".format(
-        average_rms, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        average_rms, datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S")
     )
 
     if save:
@@ -1176,13 +1176,13 @@ def transform_coordinates_to_pixel(coordinates, header):
 
 
 def make_subcube(
-    slice_params: List,
-    path_to_file: Optional[Union[Path, str]] = None,
-    hdu: Optional[fits.HDUList] = None,
+    slice_params: list,
+    path_to_file: Path | str | None = None,
+    hdu: fits.HDUList | None = None,
     dtype: str = "float32",
     save: bool = False,
     overwrite: bool = True,
-    path_to_output_file: Optional[Union[Path, str]] = None,
+    path_to_output_file: Path | str | None = None,
     get_hdu: bool = False,
     get_data: bool = True,
     get_header: bool = True,
@@ -1232,7 +1232,7 @@ def make_subcube(
     header["NAXIS1"] = data.shape[2]
     header["NAXIS2"] = data.shape[1]
     header["NAXIS3"] = data.shape[0]
-    header["COMMENT"] = "Cropped FITS file ({})".format(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"))
+    header["COMMENT"] = "Cropped FITS file ({})".format(datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"))
 
     if save:
         if path_to_output_file is None:
@@ -1251,12 +1251,12 @@ def make_subcube(
 def _clip_noise_below_threshold(
     data: np.ndarray,
     snr: int = 3,
-    path_to_noise_map: Optional[Union[str, Path]] = None,
+    path_to_noise_map: str | Path | None = None,
     # TODO: change slice_params
     slice_params=(slice(None), slice(None)),
     p_limit: float = 0.02,
     pad_channels: int = 5,
-    use_ncpus: Optional[int] = None,
+    use_ncpus: int | None = None,
 ) -> np.ndarray:
     """Set all data values below a specified signal-to-noise ratio to zero.
 
@@ -1354,8 +1354,8 @@ def change_header(
     header: fits.Header,
     format: Literal["pp", "pv"] = "pp",
     keep_axis: Literal["1", "2"] = "1",
-    comments: Optional[List] = None,
-    dct_keys: Optional[Dict] = None,
+    comments: list | None = None,
+    dct_keys: dict | None = None,
 ) -> fits.Header:
     """Change the FITS header of a file.
 
@@ -1404,13 +1404,13 @@ def change_header(
             prihdr.comments[key + "2"] = header.comments[key + keep_axes[1]]
 
     for key_new, axis in zip(["CDELT1", "CDELT2"], keep_axes):
-        key = "CD{a}_{a}".format(a=axis)
+        key = f"CD{axis}_{axis}"
         if key in header.keys():
             prihdr[key_new] = header[key]
 
     prihdr["AUTHOR"] = getpass.getuser()
     prihdr["ORIGIN"] = socket.gethostname()
-    prihdr["DATE"] = (datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"), "(GMT)")
+    prihdr["DATE"] = (datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%S"), "(GMT)")
 
     if comments is not None:
         for comment in comments:
@@ -1478,25 +1478,25 @@ def _get_moment_map(
 
 
 def moment_map(
-    hdu: Optional[fits.HDUList] = None,
-    path_to_file: Optional[Union[Path, str]] = None,
-    slice_params: Optional[List] = None,
-    path_to_output_file: Optional[Union[Path, str]] = None,
+    hdu: fits.HDUList | None = None,
+    path_to_file: Path | str | None = None,
+    slice_params: list | None = None,
+    path_to_output_file: Path | str | None = None,
     apply_noise_threshold: bool = False,
     snr: int = 3,
     order: int = 0,
     p_limit: float = 0.02,
     pad_channels: int = 5,
-    comments: Optional[List] = None,
+    comments: list | None = None,
     vel_unit: u.Quantity = u.km / u.s,
-    path_to_noise_map: Optional[Union[str, Path]] = None,
+    path_to_noise_map: str | Path | None = None,
     save: bool = False,
     get_hdu: bool = True,
-    use_ncpus: Optional[int] = None,
+    use_ncpus: int | None = None,
     restore_nans: bool = False,
-    nan_mask: Optional[np.ndarray] = None,
+    nan_mask: np.ndarray | None = None,
     dtype: str = "float32",
-) -> Optional[fits.HDUList]:
+) -> fits.HDUList | None:
     """Create a moment map of the input data.
 
     The type of moment map can be specified with the 'order' keyword:
@@ -1654,23 +1654,23 @@ def _get_pv_map(
 
 
 def pv_map(
-    path_to_file: Optional[Union[Path, str]] = None,
-    hdu: Optional[fits.HDUList] = None,
-    slice_params: Optional[List] = None,
-    path_to_output_file: Optional[Union[Path, str]] = None,
-    path_to_noise_map: Optional[Union[str, Path]] = None,
+    path_to_file: Path | str | None = None,
+    hdu: fits.HDUList | None = None,
+    slice_params: list | None = None,
+    path_to_output_file: Path | str | None = None,
+    path_to_noise_map: str | Path | None = None,
     apply_noise_threshold: bool = False,
     snr: int = 3,
     p_limit: float = 0.02,
     pad_channels: int = 5,
     sum_over_latitude: bool = True,
     vel_unit: u.Quantity = u.km / u.s,
-    comments: Optional[List] = None,
+    comments: list | None = None,
     save: bool = False,
     get_hdu: bool = True,
-    use_ncpus: Optional[int] = None,
+    use_ncpus: int | None = None,
     dtype: str = "float32",
-) -> Optional[fits.HDUList]:
+) -> fits.HDUList | None:
     """Create a position-velocity map of the input data.
 
     Parameters
@@ -1762,7 +1762,7 @@ def pv_map(
         return hdu
 
 
-def _get_field_data(field: Union[str, Path, np.ndarray]) -> np.ndarray:
+def _get_field_data(field: str | Path | np.ndarray) -> np.ndarray:
     """Get array data of the field.
 
     Parameters
@@ -1783,7 +1783,7 @@ def _get_field_data(field: Union[str, Path, np.ndarray]) -> np.ndarray:
     return data
 
 
-def _get_field_header(field: Union[str, Path, np.ndarray]) -> fits.Header:
+def _get_field_header(field: str | Path | np.ndarray) -> fits.Header:
     """Get FITS header of the field.
 
     Returns generic FITS header in case `field` is a numpy.ndarray.
@@ -1810,16 +1810,16 @@ def _get_field_header(field: Union[str, Path, np.ndarray]) -> fits.Header:
 
 # TODO: The following function is not in use anywhere in the project
 def combine_fields(
-    list_of_fields: List,
+    list_of_fields: list,
     ncols: int = 3,
     nrows: int = 2,
     save: bool = False,
-    header: Optional[fits.Header] = None,
-    path_to_output_file: Optional[Union[Path, str]] = None,
-    comments: Optional[List] = None,
+    header: fits.Header | None = None,
+    path_to_output_file: Path | str | None = None,
+    comments: list | None = None,
     verbose: bool = True,
     dtype: str = "float32",
-) -> Tuple[np.ndarray, fits.Header]:
+) -> tuple[np.ndarray, fits.Header]:
     """Combine FITS files to a mosaic by stacking them in the spatial coordinates.
 
     This will only yield a correct combined mosaic if the original mosaic was split in a similar way as obtained by the get_list_slice_params method

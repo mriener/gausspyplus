@@ -1,5 +1,3 @@
-from typing import Union
-
 import numpy as np
 
 
@@ -57,7 +55,7 @@ def broad_components(
     fwhm_factor: float,
     fwhm_separation: float,
     broad_neighbor_fraction: float,
-) -> Union[float, int]:
+) -> float | int:
     """Check for the presence of broad fit components.
 
     This check is performed by comparing the broadest fit components of a spectrum with its 8 immediate neighbors.

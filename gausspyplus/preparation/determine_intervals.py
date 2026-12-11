@@ -2,7 +2,6 @@
 
 import itertools
 from pathlib import Path
-from typing import List, Optional, Tuple
 
 import numpy as np
 
@@ -26,7 +25,7 @@ def get_slice_indices_for_interval(interval_center, interval_half_width):
     )
 
 
-def merge_overlapping_intervals(intervals: List[List]) -> List[List]:
+def merge_overlapping_intervals(intervals: list[list]) -> list[list]:
     """Merge overlapping intervals (Credit: https://stackoverflow.com/a/43600953)."""
     intervals.sort(key=lambda interval: interval[0])
     try:
@@ -43,9 +42,7 @@ def merge_overlapping_intervals(intervals: List[List]) -> List[List]:
     return merged_intervals
 
 
-def _add_buffer_to_intervals(
-    ranges: List[Optional[List]], n_channels: int, pad_channels: int = 5
-) -> List[Optional[List]]:
+def _add_buffer_to_intervals(ranges: list[list | None], n_channels: int, pad_channels: int = 5) -> list[list | None]:
     """Pad intervals on lower and upper sides and merge overlapping intervals."""
     # TODO: this needs to be tested and compared time-wise with the previous
     if not ranges:  # in case ranges is an empty list
@@ -57,10 +54,10 @@ def _add_buffer_to_intervals(
 def check_if_intervals_contain_signal(
     spectrum: np.ndarray,
     rms: float,
-    ranges: List[Optional[List]],
+    ranges: list[list | None],
     snr: float = 3.0,
     significance: float = 5.0,
-) -> List[Optional[List]]:
+) -> list[list | None]:
     """Check if selected intervals contain significant positive signal peaks.
 
     If the maximum intensity value of an interval (low, upp) is smaller than snr * rms, the interval gets removed
@@ -97,8 +94,8 @@ def get_signal_ranges(
     snr: float = 3.0,
     significance: float = 5.0,
     min_channels: int = 100,
-    remove_intervals: Optional[List[Optional[List]]] = None,
-) -> List[Optional[List]]:
+    remove_intervals: list[list | None] | None = None,
+) -> list[list | None]:
     """Determine ranges in the spectrum that could contain signal.
 
     Parameters
@@ -142,7 +139,7 @@ def get_signal_ranges(
     return ranges
 
 
-def get_noise_spike_ranges(spectrum: np.ndarray, rms: float, snr_noise_spike: float = 5.0) -> List[Optional[List]]:
+def get_noise_spike_ranges(spectrum: np.ndarray, rms: float, snr_noise_spike: float = 5.0) -> list[list | None]:
     """Determine intervals in the spectrum potentially containing noise spikes.
 
     Parameters
@@ -163,7 +160,7 @@ def get_noise_spike_ranges(spectrum: np.ndarray, rms: float, snr_noise_spike: fl
     return ranges.tolist()
 
 
-def indices_of_fit_components_in_interval(fwhms: List, means: List, interval: List) -> Tuple[List, List]:
+def indices_of_fit_components_in_interval(fwhms: list, means: list, interval: list) -> tuple[list, list]:
     """Find indices of components overlapping with the interval and update the interval range to accommodate full extent of the components.
 
     Component i is selected if means[i] +/- fwhms[i] overlaps with the

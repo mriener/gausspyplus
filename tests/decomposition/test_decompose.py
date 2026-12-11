@@ -12,7 +12,6 @@ matplotlib.use("Agg")
 import pickle
 
 import numpy as np
-import pytest
 
 from gausspyplus.decomposition.decompose import GaussPyDecompose
 from gausspyplus.decomposition.gaussian_functions import single_component_gaussian_model

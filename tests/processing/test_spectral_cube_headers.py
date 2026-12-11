@@ -365,5 +365,5 @@ def test_transform_coordinates_to_pixel():
         int(header["CRPIX3"]) - 1,
     ]
 
-    with pytest.raises(Exception, match="astropy.units"):
+    with pytest.raises(Exception, match=r"astropy\.units"):
         transform_coordinates_to_pixel([header["CRVAL1"], header["CRVAL2"], header["CRVAL3"]], header)

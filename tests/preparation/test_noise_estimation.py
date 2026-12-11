@@ -4,7 +4,6 @@ import itertools
 import random
 
 import numpy as np
-import pytest
 
 from gausspyplus.preparation.noise_estimation import (
     calculate_average_rms_noise,

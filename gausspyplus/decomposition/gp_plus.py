@@ -1,5 +1,5 @@
 from collections import namedtuple
-from typing import Optional, List, Union, Tuple, Literal, Dict
+from typing import Literal
 
 import numpy as np
 
@@ -28,11 +28,11 @@ from gausspyplus.preparation.noise_estimation import determine_peaks
 
 def _perform_least_squares_fit(
     spectrum: namedtuple,
-    params_fit: List,
+    params_fit: list,
     settings_improve_fit: SettingsImproveFit,
-    params_min: Optional[List] = None,
-    params_max: Optional[List] = None,
-) -> Tuple[List, List, int]:
+    params_min: list | None = None,
+    params_max: list | None = None,
+) -> tuple[list, list, int]:
     # Objective functions for final fit
     def objective_leastsq(paramslm):
         params = vals_vec_from_lmfit(paramslm)
@@ -79,11 +79,11 @@ def _perform_least_squares_fit(
 
 
 def _remove_components_above_max_ncomps(
-    params_fit: List,
+    params_fit: list,
     ncomps_max: int,
-    remove_indices: List[int],
-    quality_control: List[int],
-) -> Tuple[List[int], List[int]]:
+    remove_indices: list[int],
+    quality_control: list[int],
+) -> tuple[list[int], list[int]]:
     """Remove all fit components above specified limit.
 
     Parameters
@@ -123,13 +123,13 @@ def _remove_components_above_max_ncomps(
 
 def _check_params_fit(
     spectrum: namedtuple,
-    params_fit: List,
-    params_errs: List,
+    params_fit: list,
+    params_errs: list,
     settings: SettingsImproveFit,
-    quality_control: List[int],
-    params_min: Optional[List] = None,
-    params_max: Optional[List] = None,
-) -> Tuple[List, List, int, List, List, List, bool]:
+    quality_control: list[int],
+    params_min: list | None = None,
+    params_max: list | None = None,
+) -> tuple[list, list, int, list, list, list, bool]:
     """Perform quality checks for the fitted Gaussians components.
 
     All Gaussian components that are not satisfying the criteria are discarded from the fit.
@@ -252,8 +252,8 @@ def _check_params_fit(
 
 
 def _check_which_gaussian_contains_feature(
-    idx_low: int, idx_upp: int, fwhms_fit: List, offsets_fit: List
-) -> Optional[int]:
+    idx_low: int, idx_upp: int, fwhms_fit: list, offsets_fit: list
+) -> int | None:
     """Return index of Gaussian component contained within a range in the spectrum.
 
     The FWHM interval (mean - FWHM, mean + FWHM ) of the Gaussian component has to be fully contained in the range of
@@ -294,10 +294,10 @@ def _replace_gaussian_with_two_new_ones(
     spectrum: namedtuple,
     snr: float,
     significance: float,
-    params_fit: List,
+    params_fit: list,
     exclude_idx: int,
     offset: float,
-) -> List:
+) -> list:
     """Replace broad Gaussian fit component with initial guesses for two narrower components.
 
     Parameters
@@ -365,7 +365,7 @@ def _get_initial_guesses(
     snr: float,
     significance: float,
     peak: Literal["positive", "negative"] = "positive",
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Get initial guesses of Gaussian fit parameters for residual peaks.
 
     Parameters
@@ -411,10 +411,10 @@ def _get_initial_guesses(
 
 def get_best_fit_model(
     model: Model,  # model is a new instance of Model
-    params_fit: List,
+    params_fit: list,
     settings_improve_fit: SettingsImproveFit,
-    params_min: Optional[List] = None,
-    params_max: Optional[List] = None,
+    params_min: list | None = None,
+    params_max: list | None = None,
 ) -> Model:
     """Determine new best fit for spectrum.
 
@@ -496,7 +496,7 @@ def check_for_negative_residual(
     settings_improve_fit: SettingsImproveFit,
     get_count: bool = False,
     get_idx: bool = False,
-) -> Union[Optional[int], Model]:
+) -> int | Model | None:
     """Check for negative residual features and try to refit them.
 
     We define negative residual features as negative peaks in the residual that were introduced by the fit. These
@@ -761,10 +761,10 @@ def _check_for_blended_feature(model: Model, settings_improve_fit: SettingsImpro
 def check_for_peaks_in_residual(
     model: Model,
     settings_improve_fit: SettingsImproveFit,
-    fitted_residual_peaks: List,
-    params_min: Optional[List] = None,
-    params_max: Optional[List] = None,
-) -> Tuple[Model, List]:
+    fitted_residual_peaks: list,
+    params_min: list | None = None,
+    params_max: list | None = None,
+) -> tuple[Model, list]:
     """Try fit by adding new components, whose initial parameters were determined from residual peaks.
 
     Parameters
@@ -816,7 +816,7 @@ def check_for_peaks_in_residual(
     return chosen_model, fitted_residual_peaks
 
 
-def try_to_improve_fitting(model: Model, settings_improve_fit: SettingsImproveFit) -> Tuple[Dict, int, int, List]:
+def try_to_improve_fitting(model: Model, settings_improve_fit: SettingsImproveFit) -> tuple[dict, int, int, list]:
     """Short summary.
 
     Parameters

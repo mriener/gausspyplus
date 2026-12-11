@@ -1,9 +1,7 @@
-from typing import Tuple, List, Optional
-
 import numpy as np
 
 
-def get_flags(n_old: int, n_new: int) -> Tuple[int, int]:
+def get_flags(n_old: int, n_new: int) -> tuple[int, int]:
     """Check how the refit affected the number of blended or negative residual features.
 
     This check will only be performed if the 'self.flag_blended=True' or 'self.flag_neg_res_peak=True'.
@@ -38,7 +36,7 @@ def get_flags(n_old: int, n_new: int) -> Tuple[int, int]:
     return flag_old, flag_new
 
 
-def get_flags_rchi2(rchi2_old: float, rchi2_new: float, rchi2_limit: float) -> Tuple[int, int]:
+def get_flags_rchi2(rchi2_old: float, rchi2_new: float, rchi2_limit: float) -> tuple[int, int]:
     """Check how the reduced chi-square value of a spectrum changed after the refit.
 
     This check will only be performed if the 'self.flag_rchi2=True'.
@@ -70,7 +68,7 @@ def get_flags_rchi2(rchi2_old: float, rchi2_new: float, rchi2_limit: float) -> T
     return flag_old, flag_new
 
 
-def get_flags_pvalue(pvalue_old: float, pvalue_new: float, min_pvalue: float) -> Tuple[int, int]:
+def get_flags_pvalue(pvalue_old: float, pvalue_new: float, min_pvalue: float) -> tuple[int, int]:
     flag_old, flag_new = 0, 0
 
     if pvalue_old < min_pvalue:
@@ -86,12 +84,12 @@ def get_flags_pvalue(pvalue_old: float, pvalue_new: float, min_pvalue: float) ->
 
 
 def get_flags_broad(
-    fwhms_old: List,
-    fwhms_new: List,
+    fwhms_old: list,
+    fwhms_new: list,
     contains_fwhm_flagged_as_broad: bool,
     fwhm_factor: float = 2.0,
     fwhm_separation: float = 4.0,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     """Check how the refit affected the number of components flagged as broad.
 
     This check will only be performed if the 'self.flag_broad=True'.
@@ -135,7 +133,7 @@ def get_flags_ncomps(
     njumps_new: int,
     max_diff_comps,
     n_max_jump_comps,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     """Check how the number of component jumps changed after the refit.
 
     Parameters
@@ -163,11 +161,11 @@ def get_flags_ncomps(
 
 
 def get_flags_centroids(
-    means_old: List,
-    means_new: List,
-    interval: Optional[List] = None,
-    n_centroids: Optional[int] = None,
-) -> Tuple[int, int]:
+    means_old: list,
+    means_new: list,
+    interval: list | None = None,
+    n_centroids: int | None = None,
+) -> tuple[int, int]:
     """Check how the presence of centroid positions changed after the refit.
 
     This check is only performed in phase 2 of the spatially coherent refitting.

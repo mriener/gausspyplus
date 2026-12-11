@@ -1,6 +1,5 @@
 import functools
 from dataclasses import dataclass
-from typing import Optional, List
 
 import numpy as np
 
@@ -12,8 +11,8 @@ class Spectrum:
     intensity_values: np.ndarray
     channels: np.ndarray
     rms_noise: float
-    signal_intervals: Optional[List] = None
-    noise_spike_intervals: Optional[List] = None
+    signal_intervals: list | None = None
+    noise_spike_intervals: list | None = None
 
     @functools.cached_property
     def n_channels(self):
@@ -24,7 +23,7 @@ class Spectrum:
         return np.ones(self.n_channels) * self.rms_noise
 
     @functools.cached_property
-    def signal_mask(self) -> Optional[np.ndarray]:
+    def signal_mask(self) -> np.ndarray | None:
         return (
             None
             if not self.signal_intervals
@@ -37,7 +36,7 @@ class Spectrum:
         )
 
     @functools.cached_property
-    def noise_spike_mask(self) -> Optional[np.ndarray]:
+    def noise_spike_mask(self) -> np.ndarray | None:
         return (
             None
             if not self.noise_spike_intervals

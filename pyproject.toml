@@ -23,6 +23,7 @@ dev = [
     "pre-commit>=4.0",
     "pytest>=8.3",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
 ]
 
 [tool.pytest.ini_options]
@@ -41,6 +42,40 @@ sort = "cover"
 
 [tool.black]
 line-length = 119
+
+[tool.ruff]
+line-length = 119
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+# E501 is omitted so the linter does not fight the black formatter over
+# long lines. TRY and BLE rules are out of scope until the bare-Exception
+# raising and catching is redesigned.
+select = ["E4", "E7", "E9", "F", "UP", "B", "SIM", "C4", "PIE", "RUF"]
+ignore = [
+    "B006",   # mutable parameter defaults
+    "B007",   # unused loop control variables
+    "B028",   # warnings without an explicit stacklevel
+    "B905",   # zip without an explicit strict argument
+    "C408",   # dict() call instead of a dict literal
+    "E741",   # ambiguous single-letter variable names
+    "RUF005", # list concatenation instead of a literal
+    "RUF024", # mutable default value in dict.fromkeys
+    "RUF059", # unused unpacked variables
+    "SIM101", # duplicate isinstance calls
+    "SIM102", # collapsible if statements
+    "SIM108", # if-else blocks instead of ternaries
+    "SIM115", # open() without a context manager
+    "SIM118", # key membership on astropy Header uses .keys()
+    "SIM401", # if-else block instead of dict.get
+    "UP030",  # positional format indices
+]
+
+[tool.ruff.lint.per-file-ignores]
+# tutorial scripts must import the package after the sys.path bootstrap
+"tutorials/*" = ["E402"]
+# these modules bootstrap sys.path before their remaining imports
+"gausspyplus/preparation/*" = ["E402"]
 
 [build-system]
 requires = ["hatchling"]

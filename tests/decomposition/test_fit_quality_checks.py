@@ -1,7 +1,6 @@
 """Tests for the fit quality criteria (decomposition/fit_quality_checks.py)."""
 
 import numpy as np
-import pytest
 from scipy.stats import kstest, normaltest
 
 from gausspyplus.decomposition.fit_quality_checks import (

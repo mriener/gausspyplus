@@ -3,7 +3,7 @@
 # not depend on the runner's architecture, in throwaway environments
 # that never touch the project venv:
 #
-#   - black --check (once; formatting is interpreter-independent)
+#   - black --check and ruff check (once; both are interpreter-independent)
 #   - the full test suite (uv run pytest, including the slow cells)
 #   - the permissive-only dependency license check
 #   - the dependency vulnerability audit (needs network access to PyPI)
@@ -42,6 +42,7 @@ for python in "${pythons[@]}"; do
 
     if [ "$black_checked" = false ]; then
         uv run --no-sync --python "$python" black --check .
+        uv run --no-sync --python "$python" ruff check .
         black_checked=true
     fi
 

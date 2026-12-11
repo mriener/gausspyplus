@@ -2,7 +2,6 @@ import ast
 import configparser
 from dataclasses import fields
 from pathlib import Path
-from typing import Optional
 
 from astropy import units as u
 
@@ -24,7 +23,7 @@ def _add_settings_to_config_file(config_header, settings, all_keywords=False, de
 def make(
     all_keywords: bool = False,
     description: bool = True,
-    output_directory: Optional[Path] = None,
+    output_directory: Path | None = None,
     filename: str = "gausspy+.ini",
 ) -> None:
     """Create a GaussPy+ configuration file.

@@ -1,6 +1,6 @@
 import pickle
 from pathlib import Path
-from typing import List, Optional, Tuple, Literal, Union
+from typing import Literal
 
 import astropy
 import numpy as np
@@ -33,10 +33,10 @@ from gausspyplus.spatial_fitting.spatial_fitting import SpatialFitting
 class Finalize(BaseChecks):
     def __init__(
         self,
-        path_to_pickle_file: Optional[Union[str, Path]] = None,
-        path_to_decomp_file: Optional[Union[str, Path]] = None,
-        fin_filename: Optional[str] = None,
-        config_file: Optional[Union[str, Path]] = "",
+        path_to_pickle_file: str | Path | None = None,
+        path_to_decomp_file: str | Path | None = None,
+        fin_filename: str | None = None,
+        config_file: str | Path | None = "",
     ):
         """Class containing methods to finalize the GaussPy+ results.
 
@@ -118,7 +118,7 @@ class Finalize(BaseChecks):
                 try:
                     setattr(sp, key, value)
                 except ValueError:
-                    raise Exception(f"Could not parse parameter {key} from dct_params")
+                    raise Exception(f"Could not parse parameter {key} from dct_params") from None
 
         # TODO: remove log_output or implement logger?
         sp.log_output = False
@@ -176,9 +176,7 @@ class Finalize(BaseChecks):
 
         # do not continue if spectrum was masked out, was not fitted,
         # or was fitted by too many components
-        if ncomps is None:
-            return rows
-        elif ncomps == 0:
+        if ncomps is None or ncomps == 0:
             return rows
         elif self.ncomps_max is not None:
             if ncomps > self.ncomps_max:
@@ -367,7 +365,7 @@ class Finalize(BaseChecks):
     def produce_map(
         self,
         keyword: Literal["error", "best_fit_rchi2", "N_components"] = "error",
-        comments: List = [],
+        comments: list = [],
         suffix: str = "",
         save: bool = True,
         dtype: str = "float32",
@@ -425,14 +423,14 @@ class Finalize(BaseChecks):
 
     def produce_noise_map(
         self,
-        comments: List = ["Rms noise values."],
+        comments: list = ["Rms noise values."],
         suffix: str = "_noise_map",
         save: bool = True,
         dtype: str = "float32",
         get_hdu: bool = False,
         get_data: bool = False,
         get_header: bool = False,
-    ) -> Optional[Tuple]:
+    ) -> tuple | None:
         """Produce a map of the rms noise values.
 
         Parameters
@@ -465,8 +463,8 @@ class Finalize(BaseChecks):
         get_hdu: bool = False,
         get_data: bool = False,
         get_header: bool = False,
-        comments: List = ["Reduced chi-square values."],
-    ) -> Optional[Tuple]:
+        comments: list = ["Reduced chi-square values."],
+    ) -> tuple | None:
         """Produce a map of the reduced chi-square values.
 
         Parameters
@@ -505,8 +503,8 @@ class Finalize(BaseChecks):
         get_hdu: bool = False,
         get_data: bool = False,
         get_header: bool = False,
-        comments: List = ["Number of fitted Gaussian components."],
-    ) -> Optional[Tuple]:
+        comments: list = ["Number of fitted Gaussian components."],
+    ) -> tuple | None:
         """Produce a map of the number of fitted Gaussian components.
 
         Parameters
@@ -546,7 +544,7 @@ class Finalize(BaseChecks):
         get_data: bool = False,
         get_header: bool = False,
         dtype: str = "float32",
-    ) -> Optional[Tuple]:
+    ) -> tuple | None:
         """Create FITS cube of the decomposition results.
 
         Parameters
@@ -599,7 +597,7 @@ class Finalize(BaseChecks):
             elif mode == "integrated_intensity" and ncomps > 0:
                 for j in range(ncomps):
                     integrated_intensity = area_of_gaussian(amps[j], fwhms[j] * self.velocity_increment)
-                    channel = int(round(means[j]))
+                    channel = round(means[j])
                     if self.channels[0] <= channel <= self.channels[-1]:
                         array[channel, yi, xi] += integrated_intensity
             elif mode == "full_decomposition":
@@ -624,7 +622,7 @@ class Finalize(BaseChecks):
         comments = ["GaussPy+ decomposition results:"]
         comments.append(comment)
         if self.main_beam_efficiency is not None:
-            comments.append("Corrected for main beam efficiency of {}.".format(self.main_beam_efficiency))
+            comments.append(f"Corrected for main beam efficiency of {self.main_beam_efficiency}.")
 
         header = update_header(header=self.header.copy(), comments=comments, write_meta=True)
 

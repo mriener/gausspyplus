@@ -1,7 +1,5 @@
 """Gaussian functions."""
 
-from typing import List, Tuple, Optional, Union
-
 import numpy as np
 from lmfit import Parameters
 
@@ -42,9 +40,9 @@ def single_component_gaussian_model(amp: float, fwhm: float, mean: float, x: np.
 
 
 def multi_component_gaussian_model(
-    amps: Union[List, np.ndarray],
-    fwhms: Union[List, np.ndarray],
-    means: Union[List, np.ndarray],
+    amps: list | np.ndarray,
+    fwhms: list | np.ndarray,
+    means: list | np.ndarray,
     x: np.ndarray,
 ) -> np.ndarray:
     """Return results of the combination of N Gaussian functions.
@@ -67,12 +65,12 @@ def multi_component_gaussian_model(
     return modelled_spectrum
 
 
-def split_params(params: List, ncomps: int) -> Tuple[List, List, List]:
+def split_params(params: list, ncomps: int) -> tuple[list, list, list]:
     """Split params into amps, fwhms, offsets."""
     return params[:ncomps], params[ncomps : 2 * ncomps], params[2 * ncomps : 3 * ncomps]
 
 
-def number_of_gaussian_components(params: List) -> int:
+def number_of_gaussian_components(params: list) -> int:
     """Compute number of Gaussian components."""
     return len(params) // 3
 
@@ -99,11 +97,11 @@ def errs_vec_from_lmfit(lmfit_params):
 
 # TODO: Identical function in AGD_decomposer -> remove redundancy
 def paramvec_to_lmfit(
-    paramvec: List,
-    max_amp: Optional[float] = None,
-    max_fwhm: Optional[float] = None,
-    params_min: Optional[List] = None,
-    params_max: Optional[List] = None,
+    paramvec: list,
+    max_amp: float | None = None,
+    max_fwhm: float | None = None,
+    params_min: list | None = None,
+    params_max: list | None = None,
 ):
     """Transform a Python iterable of parameters into a LMFIT Parameters object.
 

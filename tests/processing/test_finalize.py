@@ -3,7 +3,6 @@
 import numpy as np
 import pytest
 from astropy import units as u
-from astropy.io import fits
 
 from gausspyplus.decomposition.gaussian_functions import (
     CONVERSION_STD_TO_FWHM,

@@ -3,7 +3,7 @@
 import itertools
 import random
 from pathlib import Path
-from typing import List, Tuple, Optional, Literal
+from typing import Literal
 import warnings
 
 import numpy as np
@@ -82,8 +82,8 @@ def _get_number_of_consecutive_channels(peak_intervals: np.ndarray) -> np.ndarra
 def determine_peaks(
     spectrum: np.ndarray,
     peak: Literal["positive", "negative"] = "positive",
-    amp_threshold: Optional[float] = None,
-) -> Tuple[np.ndarray, np.ndarray]:
+    amp_threshold: float | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
     """Find peaks (positive or negative) in a spectrum and return the intensity peak value and the peak interval.
 
     The returned array of the peak intervals is given as [[idx_lower_1, idx_upper_1], ..., [idx_lower_N, idx_upper_N]].
@@ -119,11 +119,11 @@ def determine_peaks(
 
 
 def pad_intervals(
-    intervals: List[List],
-    pad_channels: Optional[int],
+    intervals: list[list],
+    pad_channels: int | None,
     lower_limit: int = 0,
-    upper_limit: Optional[int] = None,
-) -> List[List]:
+    upper_limit: int | None = None,
+) -> list[list]:
     """Pad intervals with channels on the lower and upper end."""
     if pad_channels is None:
         return intervals
@@ -139,9 +139,9 @@ def pad_intervals(
 
 def mask_channels(
     n_channels: int,
-    ranges: List[Tuple],
-    pad_channels: Optional[int] = None,
-    remove_intervals: Optional[List[Tuple]] = None,
+    ranges: list[tuple],
+    pad_channels: int | None = None,
+    remove_intervals: list[tuple] | None = None,
 ) -> np.ndarray:
     """Determine the 1D boolean mask for a given list of spectral ranges.
 
@@ -170,7 +170,7 @@ def mask_channels(
     return mask
 
 
-def _correct_rms(average_rms: Optional[float] = None, idx: Optional[int] = None) -> float:
+def _correct_rms(average_rms: float | None = None, idx: int | None = None) -> float:
     """Replace spurious rms noise value with average rms noise value (if available) or set noise value to NaN.
 
     This is a safeguard for spectra with bad baselines and/or insufficient continuum subtraction that render the noise
@@ -187,8 +187,8 @@ def _correct_rms(average_rms: Optional[float] = None, idx: Optional[int] = None)
 def _identify_valid_noise_values(
     spectrum: np.ndarray,
     peak_intervals: np.ndarray,
-    max_consecutive_channels: Optional[int],
-    pad_channels: Optional[int],
+    max_consecutive_channels: int | None,
+    pad_channels: int | None,
 ) -> np.ndarray:
     """Exclude spectral features that are broad or have high values and return remaining valid noise channels"""
     # Step 1: remove broad features based on number of consecutive channels
@@ -227,10 +227,10 @@ def _identify_valid_noise_values(
 
 def _determine_valid_noise_channels_and_calculate_rms_noise(
     spectrum: np.ndarray,
-    max_consecutive_channels: Optional[int] = None,
+    max_consecutive_channels: int | None = None,
     pad_channels: int = 5,
-    average_rms: Optional[float] = None,
-    idx: Optional[int] = None,
+    average_rms: float | None = None,
+    idx: int | None = None,
     min_fraction_noise_channels: float = 0.1,
     min_fraction_average_rms: float = 0.1,
 ) -> float:
@@ -253,10 +253,10 @@ def _determine_valid_noise_channels_and_calculate_rms_noise(
 
 def determine_noise(
     spectrum,
-    max_consecutive_channels: Optional[int] = None,
+    max_consecutive_channels: int | None = None,
     pad_channels: int = 5,
-    idx: Optional[int] = None,
-    average_rms: Optional[int] = None,
+    idx: int | None = None,
+    average_rms: int | None = None,
     random_seed: int = 111,
     min_fraction_noise_channels: float = 0.1,
     min_fraction_average_rms: float = 0.1,
@@ -341,7 +341,6 @@ def calculate_average_rms_noise(
 if __name__ == "__main__":
     # TODO: check if spectrum contains neighboring values with the exact same value (problem for gausspy)
     # for testing
-    from timeit import timeit
     from astropy.io import fits
 
     ROOT = Path(__file__).resolve().parents[1]

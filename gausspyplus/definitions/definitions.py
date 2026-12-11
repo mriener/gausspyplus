@@ -1,9 +1,5 @@
 from collections import namedtuple
 from dataclasses import dataclass, field
-from typing import Optional, Tuple, List
-
-import astropy
-from astropy import units as u
 
 FitResults = namedtuple(
     "FitResults",
@@ -37,11 +33,11 @@ PreparedSpectrum = namedtuple(
 class SettingsImproveFit:
     improve_fitting: bool
     min_fwhm: float
-    max_fwhm: Optional[float]
+    max_fwhm: float | None
     snr: float
-    snr_fit: Optional[float]
+    snr_fit: float | None
     significance: float
-    snr_negative: Optional[float]
+    snr_negative: float | None
     rchi2_limit: float
     max_amp_factor: float
     # TODO: change the following three fields throughout
@@ -52,8 +48,8 @@ class SettingsImproveFit:
     separation_factor: float
     exclude_means_outside_channel_range: bool
     min_pvalue: float
-    max_ncomps: Optional[int]
-    max_amp: Optional[float] = None
+    max_ncomps: int | None
+    max_amp: float | None = None
 
 
 fields = [
@@ -101,11 +97,11 @@ class SettingsDefault:
         default=True,
         metadata={"description": "Overwrite files [True/False]", "simple": False},
     )
-    suffix: Optional[str] = field(
+    suffix: str | None = field(
         default=None,
         metadata={"description": "Suffix added to filename [str]", "simple": False},
     )
-    use_ncpus: Optional[int] = field(
+    use_ncpus: int | None = field(
         default=None,
         metadata={
             "description": "Number of CPUs used for parallel processing. "
@@ -143,7 +139,7 @@ class SettingsDefault:
             "simple": False,
         },
     )
-    max_fwhm: Optional[float] = field(
+    max_fwhm: float | None = field(
         default=None,
         metadata={
             "description": "Enforced maximum value for FWHM parameter specified in fractions of channels. "
@@ -182,7 +178,7 @@ class SettingsDefault:
             "simple": False,
         },
     )
-    max_ncomps: Optional[int] = field(
+    max_ncomps: int | None = field(
         default=None,
         metadata={
             "description": "Maximum number of allowed fit components per spectrum. Use with caution. [int]",
@@ -271,7 +267,7 @@ class SettingsDefault:
         },
     )
     # TODO: Change default argument from mutable to immutable
-    mask_out_ranges: Optional[List] = field(
+    mask_out_ranges: list | None = field(
         default=None,
         metadata={
             "description": "Mask out ranges in the spectrum; specified as a list of tuples [(low1, upp1), ..., "
@@ -283,7 +279,7 @@ class SettingsDefault:
         default=111,
         metadata={"description": "Seed for random processes [int]", "simple": True},
     )
-    main_beam_efficiency: Optional[float] = field(
+    main_beam_efficiency: float | None = field(
         default=None,
         metadata={
             "description": "Specify if intensity values should be corrected by the main beam efficiency given in "
@@ -331,10 +327,10 @@ class SettingsTraining:
         },
     )
     params_from_data: bool = field(default=True, metadata={"description": " [True/False]", "simple": False})
-    alpha1_initial: Optional[float] = field(default=None, metadata={"description": " [float]", "simple": False})
-    alpha2_initial: Optional[float] = field(default=None, metadata={"description": " [float]", "simple": False})
-    snr_thresh: Optional[float] = field(default=None, metadata={"description": " [float]", "simple": False})
-    snr2_thresh: Optional[float] = field(default=None, metadata={"description": " [float]", "simple": False})
+    alpha1_initial: float | None = field(default=None, metadata={"description": " [float]", "simple": False})
+    alpha2_initial: float | None = field(default=None, metadata={"description": " [float]", "simple": False})
+    snr_thresh: float | None = field(default=None, metadata={"description": " [float]", "simple": False})
+    snr2_thresh: float | None = field(default=None, metadata={"description": " [float]", "simple": False})
 
 
 @dataclass
@@ -353,7 +349,7 @@ class SettingsPreparation:
             "simple": False,
         },
     )
-    data_location: Optional[Tuple] = field(
+    data_location: tuple | None = field(
         default=None,
         metadata={
             "description": "Only used for 'testing = True'; specify location of spectrum used for test decomposition "
@@ -375,7 +371,7 @@ class SettingsPreparation:
             "simple": True,
         },
     )
-    average_rms: Optional[float] = field(
+    average_rms: float | None = field(
         default=None,
         metadata={
             "description": "Average data of the FITS cube; if no value is supplied it is estimated from the data "
@@ -394,18 +390,18 @@ class SettingsDecomposition:
             "simple": False,
         },
     )
-    alpha1: Optional[float] = field(
+    alpha1: float | None = field(
         default=None,
         metadata={"description": "First smoothing parameter [float]", "simple": True},
     )
-    alpha2: Optional[float] = field(
+    alpha2: float | None = field(
         default=None,
         metadata={
             "description": "Second smoothing parameter (only used if 'two_phase_decomposition = True') [float]",
             "simple": True,
         },
     )
-    snr_thresh: Optional[float] = field(
+    snr_thresh: float | None = field(
         default=None,
         metadata={
             "description": "Signal-to-noise threshold used in GaussPy decomposition for original spectrum. "
@@ -413,7 +409,7 @@ class SettingsDecomposition:
             "simple": False,
         },
     )
-    snr2_thresh: Optional[float] = field(
+    snr2_thresh: float | None = field(
         default=None,
         metadata={
             "description": "Signal-to-noise threshold used in GaussPy decomposition for second derivative of spectrum. "
@@ -436,7 +432,7 @@ class SettingsDecomposition:
             "simple": False,
         },
     )
-    snr_fit: Optional[float] = field(
+    snr_fit: float | None = field(
         default=None,
         metadata={
             "description": "Required minimum signal-to-noise value for fitted components. Defaults to 'snr/2' if not "
@@ -444,7 +440,7 @@ class SettingsDecomposition:
             "simple": False,
         },
     )
-    snr_negative: Optional[float] = field(
+    snr_negative: float | None = field(
         default=None,
         metadata={
             "description": "Required minimum signal-to-noise value for negative data peaks. "
@@ -471,7 +467,7 @@ class SettingsSpatialFitting:
             "simple": False,
         },
     )
-    rchi2_limit_refit: Optional[float] = field(
+    rchi2_limit_refit: float | None = field(
         default=None,
         metadata={
             "description": "Defaults to 'rchi2_limit' if not specified. [float]",
@@ -572,7 +568,7 @@ class SettingsSpatialFitting:
             "simple": True,
         },
     )
-    fwhm_factor_refit: Optional[float] = field(
+    fwhm_factor_refit: float | None = field(
         default=None,
         metadata={
             "description": "Defaults to 'fwhm_factor' if not specified. [float]",

@@ -3,10 +3,9 @@ import itertools
 import math
 import pickle
 import random
-import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Union, Literal, List, Dict
+from typing import Literal
 
 import astropy
 import numpy as np
@@ -95,10 +94,7 @@ def shifted_colormap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
 # TODO: Use this also elsewhere and not only in this module?
 def _pickle_load_file(path_to_file):
     with open(path_to_file, "rb") as pickle_file:
-        if sys.version_info > (3, 0):
-            return pickle.load(pickle_file, encoding="latin1")
-        else:
-            return pickle.load(pickle_file)
+        return pickle.load(pickle_file, encoding="latin1")
 
 
 def _get_positions_from(data_or_pixel_range: dict, axis: Literal["x", "y"] = "x") -> np.ndarray:
@@ -131,9 +127,9 @@ def _data_contains_only_nans(data, index):
 def _get_list_indices(
     data: dict,
     subcube=False,
-    pixel_range: Optional[dict] = None,
-    list_indices: Optional[list] = None,
-    n_spectra: Optional[int] = None,
+    pixel_range: dict | None = None,
+    list_indices: list | None = None,
+    n_spectra: int | None = None,
     random_seed: int = 111,
 ) -> list[int]:
     random.seed(random_seed)
@@ -191,8 +187,8 @@ def _plot_individual_components(ax, spectral_channels, channels, spectrum, gauss
 
 @dataclass
 class Data:
-    path_to_data_pickle: Union[str, Path]
-    path_to_decomp_pickle: Optional[Union[str, Path]] = None
+    path_to_data_pickle: str | Path
+    path_to_decomp_pickle: str | Path | None = None
     training_set: bool = False
     vel_unit: u = u.km / u.s
 
@@ -267,13 +263,13 @@ class Figure:
     max_rows_per_figure: int = 50
     rows_in_figure: int = 0
     dpi: int = 50
-    n_spectra: Optional[int] = None
+    n_spectra: int | None = None
     n_channels: int = 0
-    grid_layout: Optional[List[int]] = None
+    grid_layout: list[int] | None = None
     suffix: str = ""
     subcube: bool = False
-    pixel_range: Optional[dict] = None
-    list_indices: Optional[list] = None
+    pixel_range: dict | None = None
+    list_indices: list | None = None
     plot_individual_gaussians: bool = True
     plot_residual: bool = True
     plot_signal_ranges: bool = True
@@ -361,19 +357,19 @@ class Figure:
 
 
 def plot_spectra(
-    path_to_data_pickle: Union[str, Path],
-    path_to_plots: Optional[Union[str, Path]] = None,
-    path_to_decomp_pickle: Optional[Union[str, Path]] = None,
+    path_to_data_pickle: str | Path,
+    path_to_plots: str | Path | None = None,
+    path_to_decomp_pickle: str | Path | None = None,
     training_set: bool = False,
     n_cols: int = 5,
     rowsize: float = 7.75,
     max_rows_per_figure: int = 50,
     dpi: int = 50,
-    n_spectra: Optional[int] = None,
+    n_spectra: int | None = None,
     suffix: str = "",
     subcube: bool = False,
-    pixel_range: Optional[dict] = None,
-    list_indices: Optional[list] = None,
+    pixel_range: dict | None = None,
+    list_indices: list | None = None,
     gaussians: bool = True,
     residual: bool = True,
     signal_ranges: bool = True,
@@ -492,7 +488,7 @@ def plot_spectra(
             # close progress bar before print statement to avoid duplicate progress bars
             if pbar.n >= figure.n_spectra:
                 pbar.close()
-            print("\n\033[92mSAVED FILE:\033[0m '{}' in '{}'".format(filename, path_to_plots))
+            print(f"\n\033[92mSAVED FILE:\033[0m '{filename}' in '{path_to_plots}'")
 
             remaining_rows = figure.n_rows_total - (figure.count_figures + 1) * max_rows_per_figure
             if remaining_rows <= 0:
@@ -509,10 +505,10 @@ def plot_fit_stages(
     improve_fitting: bool,
     perform_final_fit: bool,
     ncomps_guess_phase2: int,
-    agd_phase1: Dict,
+    agd_phase1: dict,
     phase,
     agd_phase2,
-    params_fit_phase1: Optional[List] = None,
+    params_fit_phase1: list | None = None,
 ):
     #                       P L O T T I N G
     print(("params_fit:", model.parameters))

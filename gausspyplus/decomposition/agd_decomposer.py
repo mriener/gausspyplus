@@ -1,6 +1,6 @@
 import time
 
-from typing import Optional, Dict, Literal, Tuple, List, Union
+from typing import Literal
 
 import numpy as np
 from scipy.interpolate import interp1d
@@ -37,8 +37,8 @@ def _create_fitmask(size: int, offsets_i: np.ndarray, di: np.ndarray) -> np.ndar
 
 
 def _determine_derivatives(
-    data: np.ndarray, dv: Union[int, float], gauss_sigma: float
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    data: np.ndarray, dv: int | float, gauss_sigma: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
 
     Parameters
@@ -78,12 +78,12 @@ def _determine_derivatives(
 def _initial_guess(
     vel: np.ndarray,
     data: np.ndarray,
-    errors: Optional[float] = None,
-    alpha: Optional[float] = None,
+    errors: float | None = None,
+    alpha: float | None = None,
     verbose: bool = False,
     SNR_thresh: float = 5.0,
     SNR2_thresh: float = 5.0,
-) -> Optional[Dict]:
+) -> dict | None:
     """Find initial parameter guesses (AGD algorithm).
 
     data,             Input data
@@ -107,7 +107,7 @@ def _initial_guess(
     say(f"Convolution sigma [pixels]: {alpha}", verbose=verbose)
     u, u2, u3, u4 = _determine_derivatives(data, dv=np.abs(vel[1] - vel[0]), gauss_sigma=alpha)
     say(
-        "...took {0:4.2f} seconds per derivative.".format((time.time() - t0) / 4.0),
+        f"...took {(time.time() - t0) / 4.0:4.2f} seconds per derivative.",
         verbose=verbose,
     )
 
@@ -176,19 +176,19 @@ def AGD(
     vel: np.ndarray,
     data: np.ndarray,
     errors: np.ndarray,
-    idx: Optional[int] = None,
-    signal_ranges: Optional[List] = None,
-    noise_spike_ranges: Optional[List] = None,
-    settings_improve_fit: Optional[SettingsImproveFit] = None,
-    alpha1: Optional[float] = None,
-    alpha2: Optional[float] = None,
+    idx: int | None = None,
+    signal_ranges: list | None = None,
+    noise_spike_ranges: list | None = None,
+    settings_improve_fit: SettingsImproveFit | None = None,
+    alpha1: float | None = None,
+    alpha2: float | None = None,
     plot: bool = False,
     verbose: bool = False,
     SNR_thresh: float = 5.0,
     SNR2_thresh: float = 5.0,
     perform_final_fit: bool = True,
     phase: Literal["one", "two"] = "one",
-) -> Dict:
+) -> dict:
     """Autonomous Gaussian Decomposition."""
     max_amp = settings_improve_fit.max_amp_factor * np.max(data) if settings_improve_fit is not None else None
     if settings_improve_fit is not None:
@@ -374,21 +374,20 @@ def AGD(
     if perform_final_fit and (model.n_components > 0):
         odict = {
             **odict,
-            **{"best_fit_parameters": model.parameters, "best_fit_errors": model.parameter_uncertainties},
+            "best_fit_parameters": model.parameters,
+            "best_fit_errors": model.parameter_uncertainties,
         }
 
     if improve_fitting:
         odict = {
             **odict,
-            **{
-                "best_fit_rchi2": model.rchi2,
-                "best_fit_aicc": model.aicc,
-                "pvalue": model.pvalue,
-                "N_neg_res_peak": model.number_of_negative_residual_peaks(settings_improve_fit.snr_negative),
-                "N_blended": model.number_of_blended_components(settings_improve_fit.separation_factor),
-                "log_gplus": model.log_of_successful_refits,
-                "quality_control": model.quality_control,
-            },
+            "best_fit_rchi2": model.rchi2,
+            "best_fit_aicc": model.aicc,
+            "pvalue": model.pvalue,
+            "N_neg_res_peak": model.number_of_negative_residual_peaks(settings_improve_fit.snr_negative),
+            "N_blended": model.number_of_blended_components(settings_improve_fit.separation_factor),
+            "log_gplus": model.log_of_successful_refits,
+            "quality_control": model.quality_control,
         }
 
     return odict

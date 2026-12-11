@@ -2,7 +2,7 @@ import itertools
 import pickle
 import textwrap
 from pathlib import Path
-from typing import Dict, Optional, List, Tuple, Union, Callable
+from collections.abc import Callable
 
 import numpy as np
 import scipy.ndimage as ndimage
@@ -50,10 +50,10 @@ from gausspyplus.definitions.definitions import SettingsDefault, SettingsSpatial
 class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
     def __init__(
         self,
-        path_to_pickle_file: Optional[Union[str, Path]] = None,
-        path_to_decomp_file: Optional[Union[str, Path]] = None,
-        fin_filename: Optional[Union[str, Path]] = None,
-        config_file: Union[str, Path] = "",
+        path_to_pickle_file: str | Path | None = None,
+        path_to_decomp_file: str | Path | None = None,
+        fin_filename: str | Path | None = None,
+        config_file: str | Path = "",
     ):
         """Class implementing the two phases of spatially coherent refitting discussed in Riener+ 2019."""
         self.path_to_pickle_file = path_to_pickle_file
@@ -246,7 +246,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
     def _define_mask(
         self,
         key: str,
-        limit: Union[int, float],
+        limit: int | float,
         flag: bool,
         comparison_func: Callable = np.greater,
     ) -> np.ndarray:
@@ -325,9 +325,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
         return is_broad_compared_to_other_fit_components_in_spectrum | is_broad_compared_to_fit_components_of_neighbors
 
-    def _define_mask_neighbor_ncomps(
-        self, flag: bool
-    ) -> Tuple[np.ndarray, Optional[np.ndarray], Optional[np.ndarray]]:
+    def _define_mask_neighbor_ncomps(self, flag: bool) -> tuple[np.ndarray, np.ndarray | None, np.ndarray | None]:
         """Create a boolean mask indicating the location of component jumps.
 
         :param flag: User-defined 'self.flag_ncomps' parameter.
@@ -493,7 +491,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             self.refitting_iteration += 1
             self._refitting()
 
-    def _stopping_criterion(self, n_refit_list: List) -> bool:
+    def _stopping_criterion(self, n_refit_list: list) -> bool:
         """Check if spatial refitting iterations should be stopped."""
         # stop refitting if the user-defined maximum number of iterations are reached
         if self.refitting_iteration >= self.max_refitting_iteration:
@@ -629,7 +627,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         return indices_neighbors
 
-    def refit_spectrum_phase_1(self, index: int, i: int) -> List:
+    def refit_spectrum_phase_1(self, index: int, i: int) -> list:
         """Refit a spectrum based on neighboring unflagged fit solutions.
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.
@@ -734,7 +732,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         index: int,
         spectrum: Spectrum,
         indices_neighbors: np.ndarray,
-    ) -> Tuple[Optional[Dict], bool]:
+    ) -> tuple[dict | None, bool]:
         """Try to refit a spectrum by grouping all neighboring unflagged fit solutions.
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.
@@ -818,11 +816,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         index: int,
         spectrum: Spectrum,
         indices_neighbors: np.ndarray,
-        interval: Optional[List] = None,
-        n_centroids: Optional[int] = None,
+        interval: list | None = None,
+        n_centroids: int | None = None,
         flag: str = "none",
-        updated_fit_results: Optional[Dict] = None,
-    ) -> Tuple[Optional[Dict], bool]:
+        updated_fit_results: dict | None = None,
+    ) -> tuple[dict | None, bool]:
         """Try to refit a spectrum with the fit solution of an unflagged neighboring spectrum.
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.
@@ -907,11 +905,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         self,
         intensity_values: np.ndarray,
         rms: float,
-        amps: List,
-        fwhms: List,
-        means: List,
+        amps: list,
+        fwhms: list,
+        means: list,
         flag: str,
-    ) -> List:
+    ) -> list:
         """Get interval of spectral channels containing flagged feature selected for refitting.
 
         :param intensity_values: Intensity values of spectrum to refit.
@@ -971,9 +969,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         intensity_values: np.ndarray,
         rms: float,
         flag: str = "none",
-        interval: Optional[List] = None,
-        updated_fit_results: Optional[Dict] = None,
-    ) -> Dict:
+        interval: list | None = None,
+        updated_fit_results: dict | None = None,
+    ) -> dict:
         """Update initial guesses for fit components by replacing flagged feature with a neighboring fit solution.
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.
@@ -1102,13 +1100,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _add_initial_value_to_dict(
         self,
-        fit_components: Dict,
+        fit_components: dict,
         intensity_values: np.ndarray,
         amp: float,
         fwhm: float,
         mean: float,
         mean_bound: float,
-    ) -> Dict:
+    ) -> dict:
         """Update dictionary of fit components with new component.
 
         :param fit_components: Dictionary of fit components.
@@ -1140,11 +1138,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _choose_new_fit(
         self,
-        fit_results: Dict,
+        fit_results: dict,
         index: int,
-        updated_fit_results: Optional[Dict] = None,
-        interval: Optional[List] = None,
-        n_centroids: Optional[int] = None,
+        updated_fit_results: dict | None = None,
+        interval: list | None = None,
+        n_centroids: int | None = None,
     ) -> bool:
         """Decide whether to accept the new fit solution as the new best fit.
 
@@ -1282,10 +1280,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
 
     def _get_values_for_indices(self, indices: np.ndarray, key: str) -> np.ndarray:
-        # sum(tuple_of_lists, []) makes a flat list out of the tuple of lists
-        return np.array(sum((self.decomposition[key][idx] for idx in indices), []))
+        return np.array([value for idx in indices for value in self.decomposition[key][idx]])
 
-    def _get_initial_values(self, indices_neighbors: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def _get_initial_values(self, indices_neighbors: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Get sorted parameter values (amps, means, fwhms) of neighboring fit components for the grouping.
 
         :param indices_neighbors: Array containing the indices of all neighboring fit solutions that should be used
@@ -1302,7 +1299,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         sort_order = np.argsort(means)
         return amps[sort_order], means[sort_order], fwhms[sort_order]
 
-    def _get_initial_values_from_neighbor(self, i: int, intensity_values: np.ndarray) -> Dict:
+    def _get_initial_values_from_neighbor(self, i: int, intensity_values: np.ndarray) -> dict:
         """Get dictionary with information about all fit components from neighboring fit solution.
 
         :param i: Index of neighboring fit solution.
@@ -1348,9 +1345,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
     def _gaussian_fitting(
         self,
         spectrum: Spectrum,
-        fit_components: Dict,
+        fit_components: dict,
         params_only: bool = False,
-    ) -> Dict:
+    ) -> dict:
         """Perform a new Gaussian decomposition with updated initial guesses.
 
         :param spectrum: Spectrum to refit.
@@ -1416,14 +1413,12 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         return {
             **fit_results,
-            **{
-                "best_fit_rchi2": model.rchi2,
-                "best_fit_aicc": model.aicc,
-                "pvalue": model.pvalue,
-                "N_components": model.n_components,
-                "N_blended": N_blended,
-                "N_neg_res_peak": N_neg_res_peak,
-            },
+            "best_fit_rchi2": model.rchi2,
+            "best_fit_aicc": model.aicc,
+            "pvalue": model.pvalue,
+            "N_components": model.n_components,
+            "N_blended": N_blended,
+            "N_neg_res_peak": N_neg_res_peak,
         }
 
     def _save_final_results(self) -> None:
@@ -1457,7 +1452,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         weights_choices = [0 if choice == 0 else sum(weights[n_centroids == choice]) for choice in choices]
         return choices[np.argmax(weights_choices)]
 
-    def _combine_directions(self, spatial_coherence_checks_per_direction: Dict) -> Dict:
+    def _combine_directions(self, spatial_coherence_checks_per_direction: dict) -> dict:
         """Combine directions and build master dictionary."""
         indices_neighbors = np.concatenate(
             [
@@ -1544,7 +1539,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             ),
         )
 
-    def _check_continuity_centroids(self, idx: int, loc: Tuple) -> Dict:
+    def _check_continuity_centroids(self, idx: int, loc: tuple) -> dict:
         """Check for coherence of centroid positions of neighboring spectra.
 
         See Sect. 3.3.2. and Fig. 10 in Riener+ 2019 for more details.
@@ -1613,7 +1608,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         return self._combine_directions(spatial_coherence_checks_per_direction)
 
-    def _check_for_required_components(self, idx: int, spatial_coherence_checks: Dict) -> Dict:
+    def _check_for_required_components(self, idx: int, spatial_coherence_checks: dict) -> dict:
         """Check the presence of the required centroid positions within the determined interval."""
         means = self.decomposition["means_fit"][idx]
         keys_for_refit = [
@@ -1633,7 +1628,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             },
         }
 
-    def _select_neighbors_to_use_for_refit(self, indices: np.ndarray, means_interval: Dict, n_centroids: Dict) -> Dict:
+    def _select_neighbors_to_use_for_refit(self, indices: np.ndarray, means_interval: dict, n_centroids: dict) -> dict:
         """Select neighboring fit solutions with right number of centroid positions as refit solutions."""
         return {
             key: [
@@ -1697,7 +1692,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         self._check_indices_refit()
         self._refitting()
 
-    def refit_spectrum_phase_2(self, index: int, i: int) -> List:
+    def refit_spectrum_phase_2(self, index: int, i: int) -> list:
         """Parallelized function for refitting spectra whose fitted centroid position values show spatial incoherence.
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.

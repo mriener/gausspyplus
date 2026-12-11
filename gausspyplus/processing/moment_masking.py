@@ -34,7 +34,7 @@ from gausspyplus.spatial_fitting.grouping import get_neighbors
 from gausspyplus.utils.output import say
 
 
-class MomentMask(object):
+class MomentMask:
     """Moment masking procedure from Dame (2011)."""
 
     def __init__(self):

@@ -2,7 +2,6 @@ import functools
 import pickle
 import itertools
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 
@@ -226,7 +225,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         path_to_file = self.dirpath_pickle / f"{self.filename_in}"
         with open(f"{path_to_file}{suffix}.pickle", "wb") as file:
             pickle.dump(results, file, protocol=2)
-        print("\033[92mFor GaussPyDecompose:\033[0m 'path_to_pickle_file' = '{}'".format(path_to_file))
+        print(f"\033[92mFor GaussPyDecompose:\033[0m 'path_to_pickle_file' = '{path_to_file}'")
 
     def prepare_gausspy_pickle(self) -> None:
         say("\npreparing GaussPy cube...", logger=self.logger)
@@ -280,13 +279,13 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             average_rms=self.average_rms,
         )
 
-    def _get_noise_spike_ranges(self, spectrum: np.ndarray, rms: float) -> Optional[list]:
+    def _get_noise_spike_ranges(self, spectrum: np.ndarray, rms: float) -> list | None:
         if np.isnan(rms):
             return None
         mask_out_ranges = [] if self.mask_out_ranges is None else self.mask_out_ranges
         return mask_out_ranges + get_noise_spike_ranges(spectrum, rms, snr_noise_spike=self.snr_noise_spike)
 
-    def _get_signal_ranges(self, spectrum: np.ndarray, rms: float, noise_spike_ranges: list) -> Optional[list]:
+    def _get_signal_ranges(self, spectrum: np.ndarray, rms: float, noise_spike_ranges: list) -> list | None:
         if np.isnan(rms) or not self.signal_mask:
             return None
         return get_signal_ranges(
