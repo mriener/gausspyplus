@@ -6,6 +6,7 @@ import numpy as np
 import warnings
 from scipy.stats import normaltest, kstest
 
+from gausspyplus.decomposition.gaussian_functions import SEPARATION_FACTOR_DEFAULT
 from gausspyplus.preparation.noise_estimation import determine_peaks
 from gausspyplus.utils.output import format_warning
 
@@ -200,8 +201,7 @@ def _check_for_blended_components(
     amps: np.ndarray,
     fwhms: np.ndarray,
     means: np.ndarray,
-    # TODO: Where does this magic factor come from?
-    separation_factor: float = 0.8493218002991817,
+    separation_factor: float = SEPARATION_FACTOR_DEFAULT,
 ):
     """Return indices of blended Gaussian fit component pairs."""
     return [
@@ -211,13 +211,13 @@ def _check_for_blended_components(
     ]
 
 
-def get_indices_of_blended_components(params_fit: list, separation_factor: float = 0.8493218002991817):
+def get_indices_of_blended_components(params_fit: list, separation_factor: float = SEPARATION_FACTOR_DEFAULT):
     """Return indices of blended Gaussian fit components sorted by ascending order in amplitude value.
 
     A Gaussian fit component i is blended with another component if the separation of their mean positions is less
     than the FWHM value of the narrower component multiplied by the 'separation_factor'.
 
-    The default value for the separation_factor (0.8493218002991817) is based on the minimum required separation
+    The default separation factor (approx. 0.8493) is the minimum required separation
     distance to distinguish two identical Gaussian peaks (= 2*std).
 
     :param params_fit: Parameter vector in the form of [amp1, ..., ampN, fwhm1, ..., fwhmN, mean1, ..., meanN].
@@ -233,13 +233,13 @@ def get_indices_of_blended_components(params_fit: list, separation_factor: float
     return indices_of_blended_components[np.argsort(amps[indices_of_blended_components])]
 
 
-def get_number_of_blended_components(params_fit: list, separation_factor: float = 0.8493218002991817):
+def get_number_of_blended_components(params_fit: list, separation_factor: float = SEPARATION_FACTOR_DEFAULT):
     """Return the number of blended Gaussian fit component pairs.
 
     A Gaussian fit component i is blended with another component if the separation of their mean positions is less
     than the FWHM value of the narrower component multiplied by the 'separation_factor'.
 
-    The default value for the separation_factor (0.8493218002991817) is based on the minimum required separation
+    The default separation factor (approx. 0.8493) is the minimum required separation
     distance to distinguish two identical Gaussian peaks (= 2*std).
 
     :param params_fit: Parameter vector in the form of [amp1, ..., ampN, fwhm1, ..., fwhmN, mean1, ..., meanN].

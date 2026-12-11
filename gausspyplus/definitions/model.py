@@ -13,6 +13,7 @@ from gausspyplus.decomposition.fit_quality_checks import (
 )
 from gausspyplus.decomposition.gaussian_functions import (
     number_of_gaussian_components,
+    SEPARATION_FACTOR_DEFAULT,
     split_params,
     multi_component_gaussian_model,
 )
@@ -173,10 +174,10 @@ class Model:
     def log_of_successful_refits(self, log: list) -> None:
         self._log_of_successful_refits = log
 
-    def indices_of_blended_components(self, separation_factor: float = 0.8493218002991817):
+    def indices_of_blended_components(self, separation_factor: float = SEPARATION_FACTOR_DEFAULT):
         return get_indices_of_blended_components(self.parameters, separation_factor)
 
-    def number_of_blended_components(self, separation_factor: float = 0.8493218002991817):
+    def number_of_blended_components(self, separation_factor: float = SEPARATION_FACTOR_DEFAULT):
         return get_number_of_blended_components(self.parameters, separation_factor)
 
     def number_of_negative_residual_peaks(self, neg_res_snr: float = 3.0):

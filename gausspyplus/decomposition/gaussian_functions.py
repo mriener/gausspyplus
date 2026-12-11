@@ -7,6 +7,13 @@ from gausspyplus.preparation.determine_intervals import get_slice_indices_for_in
 
 CONVERSION_STD_TO_FWHM = 2 * np.sqrt(2 * np.log(2))
 
+# Default separation factor of the blended-components criterion: two standard
+# deviations of the narrower component, expressed as a fraction of its FWHM.
+# This is the minimum separation distance at which two identical Gaussian
+# peaks are still distinguishable (two standard deviations correspond to the
+# FWHM multiplied by this factor).
+SEPARATION_FACTOR_DEFAULT = 2 / CONVERSION_STD_TO_FWHM
+
 
 def area_of_gaussian(amp: float, fwhm: float) -> float:
     """Calculate the integrated area of the Gaussian function.

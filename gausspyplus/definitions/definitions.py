@@ -1,6 +1,8 @@
 from collections import namedtuple
 from dataclasses import dataclass, field
 
+from gausspyplus.decomposition.gaussian_functions import SEPARATION_FACTOR_DEFAULT
+
 FitResults = namedtuple(
     "FitResults",
     [
@@ -148,7 +150,7 @@ class SettingsDefault:
         },
     )
     separation_factor: float = field(
-        default=0.8493218,
+        default=SEPARATION_FACTOR_DEFAULT,
         metadata={
             "description": "The required minimum separation between two Gaussian components (mean1, fwhm1) and "
             "(mean2, fwhm2) is determined as separation_factor * min(fwhm1, fwhm2). [float]",
