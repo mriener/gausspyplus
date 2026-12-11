@@ -50,7 +50,7 @@ def test_training_two_phase(monkeypatch, path_to_training_set):
     recorded = {}
 
     def fake_train(self, alpha1_initial=None, alpha2_initial=None, **kwargs):
-        recorded["decomposer_settings"] = dict(self.p)
+        recorded["decomposer_settings"] = dict(self.params)
         recorded["alpha1_initial"] = alpha1_initial
         recorded["alpha2_initial"] = alpha2_initial
         recorded["logger"] = kwargs.get("logger")
@@ -80,7 +80,7 @@ def test_training_one_phase(monkeypatch, path_to_training_set):
     recorded = {}
 
     def fake_train(self, alpha1_initial=None, alpha2_initial=None, **kwargs):
-        recorded["decomposer_settings"] = dict(self.p)
+        recorded["decomposer_settings"] = dict(self.params)
         recorded["alpha1_initial"] = alpha1_initial
         recorded["alpha2_initial"] = alpha2_initial
 

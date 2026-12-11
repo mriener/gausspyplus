@@ -12,9 +12,9 @@ class GaussianDecomposer:
         if filename:
             with open(filename, "rb") as pickle_file:
                 temp = pickle.load(pickle_file, encoding="latin1")
-            self.p = temp.p
+            self.params = temp.params
         else:
-            self.p = {
+            self.params = {
                 "alpha1": None,
                 "alpha2": None,
                 "training_results": None,
@@ -28,9 +28,16 @@ class GaussianDecomposer:
                 "perform_final_fit": True,
             }
 
+    def __setstate__(self, state):
+        # decomposers pickled before the settings dict was renamed still carry
+        # it under its former name; map it so they load unchanged
+        if "params" not in state and "p" in state:
+            state["params"] = state.pop("p")
+        self.__dict__.update(state)
+
     def load_training_data(self, filename):
         with open(filename, "rb") as pickle_file:
-            self.p["training_data"] = pickle.load(pickle_file, encoding="latin1")
+            self.params["training_data"] = pickle.load(pickle_file, encoding="latin1")
 
     def train(
         self,
@@ -47,16 +54,16 @@ class GaussianDecomposer:
         print("Training...")
 
         (
-            self.p["alpha1"],
-            self.p["alpha2"],
-            self.p["training_results"],
+            self.params["alpha1"],
+            self.params["alpha2"],
+            self.params["training_results"],
         ) = gradient_descent.train(
             alpha1_initial=alpha1_initial,
             alpha2_initial=alpha2_initial,
-            training_data=self.p["training_data"],
-            phase=self.p["phase"],
-            SNR_thresh=self.p["SNR_thresh"],
-            SNR2_thresh=self.p["SNR2_thresh"],
+            training_data=self.params["training_data"],
+            phase=self.params["phase"],
+            SNR_thresh=self.params["SNR_thresh"],
+            SNR2_thresh=self.params["SNR2_thresh"],
             plot=plot,
             eps=eps,
             verbose=verbose,
@@ -82,38 +89,40 @@ class GaussianDecomposer:
             idx=idx,
             signal_ranges=signal_ranges,
             noise_spike_ranges=noise_spike_ranges,
-            alpha1=self.p["alpha1"],
-            alpha2=(self.p["alpha2"] if self.p["phase"] == "two" else None),
-            settings_improve_fit=self.p["settings_improve_fit"],
-            phase=self.p["phase"],
-            verbose=self.p["verbose"],
-            SNR_thresh=self.p["SNR_thresh"],
-            SNR2_thresh=self.p["SNR2_thresh"],
-            plot=self.p["plot"],
-            perform_final_fit=self.p["perform_final_fit"],
+            alpha1=self.params["alpha1"],
+            alpha2=(self.params["alpha2"] if self.params["phase"] == "two" else None),
+            settings_improve_fit=self.params["settings_improve_fit"],
+            phase=self.params["phase"],
+            verbose=self.params["verbose"],
+            SNR_thresh=self.params["SNR_thresh"],
+            SNR2_thresh=self.params["SNR2_thresh"],
+            plot=self.params["plot"],
+            perform_final_fit=self.params["perform_final_fit"],
         )
         return results
 
     def set(self, key, value):
-        if key in self.p:
-            self.p[key] = value
+        if key in self.params:
+            self.params[key] = value
         else:
             print("Given key does not exist.")
 
-    def batch_decomposition(self, *args, ilist=None, dct=None):
-        """Science data should be AGD format ilist is either None or an integer list."""
+    def batch_decomposition(self, *args, spectrum_indices=None, science_data=None):
+        """Science data should be AGD format spectrum_indices is either None or an integer list."""
         from gausspyplus.parallel_processing import parallel_processing
 
         if args:
             science_data_path = args[0]
             # Dump information to hard drive to allow multiprocessing
             with open("batchdecomp_temp.pickle", "wb") as pickle_file:
-                pickle.dump([self, science_data_path, ilist], pickle_file, protocol=2)
+                pickle.dump([self, science_data_path, spectrum_indices], pickle_file, protocol=2)
             parallel_processing.init_gausspy()
-            result_list = parallel_processing.run_parallel(use_ncpus=self.p["use_ncpus"], function="gausspy_decompose")
+            result_list = parallel_processing.run_parallel(
+                use_ncpus=self.params["use_ncpus"], function="gausspy_decompose"
+            )
         else:
             # if only a single spectrum is decomposed
-            parallel_processing.init_gausspy([self, dct, ilist])
+            parallel_processing.init_gausspy([self, science_data, spectrum_indices])
             result_list = [parallel_processing.decompose_one(0)]
 
         new_keys = [
