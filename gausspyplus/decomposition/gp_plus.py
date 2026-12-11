@@ -230,7 +230,7 @@ def _check_params_fit(
         if params_max is not None:
             params_max = remove_elements_at_indices(params_max, indices, n_subarrays=3)
 
-        params_fit, params_errs, ncomps_fit = _perform_least_squares_fit(
+        params_fit, params_errs, _ = _perform_least_squares_fit(
             spectrum=spectrum,
             params_fit=params_fit,
             settings_improve_fit=settings,

@@ -60,7 +60,6 @@ ignore = [
     "E741",   # ambiguous single-letter variable names
     "RUF005", # list concatenation instead of a literal
     "RUF024", # mutable default value in dict.fromkeys
-    "RUF059", # unused unpacked variables
     "SIM101", # duplicate isinstance calls
     "SIM102", # collapsible if statements
     "SIM108", # if-else blocks instead of ternaries

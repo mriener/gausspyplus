@@ -103,7 +103,7 @@ def _define_mask_if_not_given(mask, n_channels) -> np.ndarray:
 
 def get_pvalue_from_normaltest(data, mask=None):
     mask = _define_mask_if_not_given(mask, len(data))
-    statistic, pvalue = normaltest(data[mask])
+    _, pvalue = normaltest(data[mask])
 
     return pvalue
 
@@ -112,7 +112,7 @@ def get_pvalue_from_kstest(data, errors, mask=None):
     if type(errors) is not np.ndarray:
         errors = np.ones(len(data)) * errors
     mask = _define_mask_if_not_given(mask, len(data))
-    statistic, pvalue = kstest(data[mask] / errors[mask], "norm")
+    _, pvalue = kstest(data[mask] / errors[mask], "norm")
 
     return pvalue
 
@@ -124,20 +124,20 @@ def check_residual_for_normality(data, errors, mask=None, noise_spike_mask=None)
     mask = _define_mask_if_not_given(mask, n_channels)
     noise_spike_mask = _define_mask_if_not_given(noise_spike_mask, n_channels)
     try:
-        ks_statistic, ks_pvalue = kstest(data[mask] / errors[mask], "norm")
+        _, ks_pvalue = kstest(data[mask] / errors[mask], "norm")
     except ValueError:
         warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.")
         ks_pvalue = 0
 
     if n_channels > 20:
         try:
-            statistic, pvalue = normaltest(data[noise_spike_mask])
+            _, pvalue = normaltest(data[noise_spike_mask])
         except ValueError:
             warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.")
             pvalue = 0
 
         try:
-            statistic, pvalue_mask = normaltest(data[mask])
+            _, pvalue_mask = normaltest(data[mask])
         except ValueError:
             warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.")
             pvalue_mask = 0

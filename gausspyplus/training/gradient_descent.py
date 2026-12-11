@@ -112,7 +112,7 @@ def objective_function(
     # Obtain dictionary of current-scope keywords/arguments; the frame
     # reference itself is not part of the function arguments
     frame = inspect.currentframe()
-    args, _, _, values = inspect.getargvalues(frame)
+    values = inspect.getargvalues(frame).locals
     values = {key: value for key, value in values.items() if key != "frame"}
 
     # Construct iterator of dictionaries of keywords for multi-processing

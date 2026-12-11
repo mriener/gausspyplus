@@ -775,7 +775,7 @@ def _reproject_data(input_data, output_projection: WCS, shape_out: tuple, flux_f
     """
     from reproject import reproject_interp
 
-    data_reprojected, footprint = reproject_interp(input_data, output_projection, shape_out=shape_out)
+    data_reprojected, _ = reproject_interp(input_data, output_projection, shape_out=shape_out)
     return data_reprojected * flux_factor
 
 

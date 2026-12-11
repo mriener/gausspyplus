@@ -217,7 +217,7 @@ def test_determine_spectra_for_flagging_without_ncomps_flags(tmp_path):
 def test_determine_spectra_for_refitting_all_masked(tmp_path):
     """A field whose spectra are all masked out selects no spectra for
     refitting."""
-    data, decomposition = make_refitting_field(size=3)
+    _, decomposition = make_refitting_field(size=3)
     decomposition["N_components"] = [None] * 9
     sp = make_spatial_fitting_stage(tmp_path, size=3)
     dump_pickle(decomposition, sp.path_to_decomp_file)
@@ -327,7 +327,7 @@ def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
         noise_spike_intervals=sp.noise_spike_intervals[center],
     )
 
-    fit_results, is_successful_refit, was_refit_attempted = sp._try_refit_with_individual_neighbors(
+    _, is_successful_refit, was_refit_attempted = sp._try_refit_with_individual_neighbors(
         index=center,
         spectrum=spectrum,
         indices_neighbors=np.array([0, 1, 2, 3, 5, 6, 7, 8]),

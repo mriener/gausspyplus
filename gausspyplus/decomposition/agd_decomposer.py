@@ -105,7 +105,7 @@ def _initial_guess(
     # Take regularized derivatives
     t0 = time.time()
     say(f"Convolution sigma [pixels]: {alpha}", verbose=verbose)
-    u, u2, u3, u4 = _determine_derivatives(data, dv=np.abs(vel[1] - vel[0]), gauss_sigma=alpha)
+    _, u2, u3, u4 = _determine_derivatives(data, dv=np.abs(vel[1] - vel[0]), gauss_sigma=alpha)
     say(
         f"...took {(time.time() - t0) / 4.0:4.2f} seconds per derivative.",
         verbose=verbose,

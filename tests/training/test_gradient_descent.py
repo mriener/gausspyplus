@@ -256,7 +256,7 @@ def test_train_clamps_alpha_at_zero():
     def linear_objective(alpha1, alpha2, training_data, **kwargs):
         return alpha1
 
-    alpha1, alpha2, gd = train(
+    alpha1, _, gd = train(
         objective_function=linear_objective,
         training_data=make_training_set_dict(),
         alpha1_initial=0.5,
