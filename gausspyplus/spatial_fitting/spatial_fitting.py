@@ -959,7 +959,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             )
             model.parameters = amps + fwhms + means
 
-            # TODO: What if multiple negative residual features occur in one spectrum?
+            # the index of the fit component spanning the deepest negative residual feature; None if no
+            # component spans any of the features, in which case the refit covers the full spectrum
             idx = check_for_negative_residual(
                 model=model,
                 settings_improve_fit=settings_improve_fit,

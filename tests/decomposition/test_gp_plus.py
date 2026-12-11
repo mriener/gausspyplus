@@ -289,6 +289,45 @@ def test_check_for_negative_residual_without_feature_returns_model():
     assert check_for_negative_residual(model, settings) is model
 
 
+def _model_with_two_negative_dips(amps, fwhms, means):
+    """Model whose residual contains two distinct fit-introduced negative
+    features: a deeper dip around channel 21 and a shallower one around
+    channel 50.
+
+    The alternating +0.02/-0.02 values act as a noise floor: without it the
+    tails of the two dips merge into a single connected negative region.
+    """
+    channels = np.arange(N_CHANNELS, dtype=float)
+    dip_amps, dip_fwhms, dip_means = [-0.42, -0.45], [4.0, 9.0], [50.0, 21.0]
+    model_values = multi_component_gaussian_model(amps, fwhms, means, channels)
+    dips = multi_component_gaussian_model(dip_amps, dip_fwhms, dip_means, channels)
+    noise_floor = 0.02 * np.where(channels % 2 == 0, 1.0, -1.0)
+    model = Model(spectrum=_spectrum(model_values + dips + noise_floor))
+    model.parameters = amps + fwhms + means
+    return model
+
+
+def test_check_for_negative_residual_get_idx_skips_unspanned_feature():
+    """The index query skips residual features that no fit component spans:
+    with a deeper unspanned dip and a shallower spanned one, the component
+    spanning the shallower dip is returned."""
+    model = _model_with_two_negative_dips(amps=[LINE_AMP, 1.0], fwhms=[LINE_FWHM, 3.0], means=[LINE_MEAN, 21.0])
+    settings = _settings_improve_fit()
+    assert check_for_negative_residual(model, settings, get_count=True) == 2
+    assert check_for_negative_residual(model, settings, get_idx=True) == 0
+
+
+def test_check_for_negative_residual_all_features_unspanned():
+    """If no fit component spans any residual feature, no component can be
+    replaced: the index query returns None and the model query returns the
+    model unchanged."""
+    model = _model_with_two_negative_dips(amps=[LINE_AMP, 1.0], fwhms=[3.0, 3.0], means=[LINE_MEAN, 21.0])
+    settings = _settings_improve_fit()
+    assert check_for_negative_residual(model, settings, get_count=True) == 2
+    assert check_for_negative_residual(model, settings, get_idx=True) is None
+    assert check_for_negative_residual(model, settings) is model
+
+
 def test_check_for_blended_feature_keeps_good_fit():
     """Two blended components that already fit their spectrum exactly are
     kept: the attempted refits do not improve the AICc value."""

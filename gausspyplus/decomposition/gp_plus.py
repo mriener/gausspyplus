@@ -516,8 +516,8 @@ def check_for_negative_residual(
     get_count : Default is 'False'. If set to 'True', only the number of occurring negative residual features will be
         returned.
     get_idx : Default is 'False'. If set to 'True', the index of the Gaussian fit component causing the negative
-        residual feature is returned. In case of multiple negative residual features, only the index of one of them is
-        returned.
+        residual feature is returned: the component spanning the deepest residual feature, or None if no fit
+        component spans any of the residual features.
 
     Returns
     -------
@@ -565,6 +565,8 @@ def check_for_negative_residual(
     if get_idx and sorted_parameters.size == 0:
         return None
 
+    new_model: Model | None = None
+
     for _amp, fwhm, offset in zip(*np.split(sorted_parameters, 3), strict=True):
         idx_low, idx_up = get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
         exclude_idx = _check_which_gaussian_contains_feature(
@@ -573,10 +575,12 @@ def check_for_negative_residual(
             fwhms_fit=model.fwhms,
             offsets_fit=model.means,
         )
+        if exclude_idx is None:
+            # a residual feature that no fit component spans cannot be attributed to a component;
+            # continue with the next feature (deepest first)
+            continue
         if get_idx:
             return exclude_idx
-        if exclude_idx is None:
-            continue
 
         params_fit = _replace_gaussian_with_two_new_ones(
             spectrum=model.spectrum,
@@ -592,6 +596,10 @@ def check_for_negative_residual(
             params_fit=params_fit,
             settings_improve_fit=settings_improve_fit,
         )
+
+    if new_model is None:
+        # no fit component spans any of the residual features, so no component can be replaced
+        return None if get_idx else model
     return choose_better_model_based_on_aicc(old_model=model, new_model=new_model)
 
 
