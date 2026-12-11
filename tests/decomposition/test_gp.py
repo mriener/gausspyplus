@@ -54,13 +54,13 @@ def test_set_rejects_unknown_key(capsys):
 def test_single_spectrum_decomposition(decomposer):
     """The single-spectrum path decomposes a spectrum with known parameters."""
     training_set = make_training_set_dict()
-    science_data = {
+    prepared_spectra = {
         "data_list": training_set["data_list"][:1],
         "x_values": training_set["x_values"],
         "error": training_set["error"][:1],
         "index": [0],
     }
-    results = decomposer.batch_decomposition(science_data=science_data)
+    results = decomposer.batch_decomposition(prepared_spectra=prepared_spectra)
 
     assert results["index_fit"] == [0]
     assert results["N_components"] == [1]
@@ -78,8 +78,8 @@ def test_failed_decomposition_is_reported(decomposer, monkeypatch, capsys):
         "gausspyplus.parallel_processing.parallel_processing.decompose_one",
         lambda i: "some error message",
     )
-    science_data = {"data_list": [None], "x_values": [0.0, 1.0], "error": [0.1], "index": [0]}
-    results = decomposer.batch_decomposition(science_data=science_data)
+    prepared_spectra = {"data_list": [None], "x_values": [0.0, 1.0], "error": [0.1], "index": [0]}
+    results = decomposer.batch_decomposition(prepared_spectra=prepared_spectra)
 
     assert results["index_fit"] == [0]
     for key in results:
@@ -96,8 +96,8 @@ def test_none_result_is_silently_skipped(decomposer, monkeypatch, capsys):
         "gausspyplus.parallel_processing.parallel_processing.decompose_one",
         lambda i: None,
     )
-    science_data = {"data_list": [None], "x_values": [0.0, 1.0], "error": [0.1], "index": [0]}
-    results = decomposer.batch_decomposition(science_data=science_data)
+    prepared_spectra = {"data_list": [None], "x_values": [0.0, 1.0], "error": [0.1], "index": [0]}
+    results = decomposer.batch_decomposition(prepared_spectra=prepared_spectra)
 
     assert results["index_fit"] == [0]
     assert all(results[key] == [None] for key in results if key != "index_fit")

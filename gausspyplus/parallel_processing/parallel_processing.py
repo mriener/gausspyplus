@@ -35,16 +35,16 @@ def init_training_set_worker():
 
 
 def init_gausspy(*args):
-    global agd_object, science_data_path, spectrum_indices, agd_data
+    global decomposer, path_to_prepared_spectra, spectrum_indices, prepared_spectra
     if args:
-        agd_object, agd_data, spectrum_indices = args[0]
+        decomposer, prepared_spectra, spectrum_indices = args[0]
     else:
         with open("batchdecomp_temp.pickle", "rb") as pickle_file:
-            agd_object, science_data_path, spectrum_indices = pickle.load(pickle_file, encoding="latin1")
-        with open(science_data_path, "rb") as pickle_file:
-            agd_data = pickle.load(pickle_file, encoding="latin1")
+            decomposer, path_to_prepared_spectra, spectrum_indices = pickle.load(pickle_file, encoding="latin1")
+        with open(path_to_prepared_spectra, "rb") as pickle_file:
+            prepared_spectra = pickle.load(pickle_file, encoding="latin1")
     if spectrum_indices is None:
-        spectrum_indices = np.arange(len(agd_data["data_list"]))
+        spectrum_indices = np.arange(len(prepared_spectra["data_list"]))
 
 
 def init_workers(worker_setup):
@@ -67,21 +67,21 @@ def calculate_noise(i):
 
 
 def decompose_one(i):
-    if agd_data["data_list"][i] is None:
+    if prepared_spectra["data_list"][i] is None:
         return None
-    if "signal_ranges" in list(agd_data.keys()):
-        signal_ranges = agd_data["signal_ranges"][i]
-        noise_spike_ranges = agd_data["noise_spike_ranges"][i]
+    if "signal_ranges" in list(prepared_spectra.keys()):
+        signal_ranges = prepared_spectra["signal_ranges"][i]
+        noise_spike_ranges = prepared_spectra["noise_spike_ranges"][i]
     else:
         signal_ranges, noise_spike_ranges = None, None
 
     # TODO: what if idx keyword is missing or None?
     return GaussianDecomposer.decompose(
-        self=agd_object,
-        xdata=agd_data["x_values"],
-        ydata=agd_data["data_list"][i],
-        edata=agd_data["error"][i] * np.ones(len(agd_data["x_values"])),
-        idx=agd_data["index"][i],
+        self=decomposer,
+        xdata=prepared_spectra["x_values"],
+        ydata=prepared_spectra["data_list"][i],
+        edata=prepared_spectra["error"][i] * np.ones(len(prepared_spectra["x_values"])),
+        idx=prepared_spectra["index"][i],
         signal_ranges=signal_ranges,
         noise_spike_ranges=noise_spike_ranges,
     )

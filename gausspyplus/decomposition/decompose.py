@@ -161,7 +161,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             decomposer.set("phase", "one")
 
         if self.single_prepared_spectrum:
-            return decomposer.batch_decomposition(science_data=self.single_prepared_spectrum)
+            return decomposer.batch_decomposition(prepared_spectra=self.single_prepared_spectrum)
 
         self.decomposition = decomposer.batch_decomposition(self.path_to_pickle_file)
 
