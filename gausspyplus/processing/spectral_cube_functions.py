@@ -940,7 +940,7 @@ def spatial_smoothing(
         data = data_reprojected
         header = _change_wcs_header_reproject(header, header_projection)
 
-    comments = [f"spatially smoothed to a resolution of {target_resolution}"] + comment
+    comments = [f"spatially smoothed to a resolution of {target_resolution}", *comment]
     header = update_header(header, comments=comments)
 
     if save:
@@ -1323,7 +1323,7 @@ def _clip_noise_below_threshold(
                 ypos, xpos = locations[i]
                 noise_map[ypos, xpos] = rms
 
-    for idx, (y, x) in enumerate(locations):
+    for _idx, (y, x) in enumerate(locations):
         spectrum = data[:, y, x]
         noise = noise_map[y, x]
         spectrum = spectrum - snr * noise
@@ -1641,10 +1641,7 @@ def _get_pv_map(
 
     data = np.nansum(data[slice_z, :, :], sum_over_axis)
 
-    if sum_over_axis == 1:
-        keep_axis = "1"
-    else:
-        keep_axis = "2"
+    keep_axis = "1" if sum_over_axis == 1 else "2"
 
     header = change_header(header, format="pv", keep_axis=keep_axis)
 
@@ -1737,10 +1734,7 @@ def pv_map(
 
     wcs = WCS(header)
     # have to reverse the axis since we change between FITS and np standards
-    if sum_over_latitude:
-        sum_over_axis = wcs.wcs.naxis - wcs.wcs.lat - 1
-    else:
-        sum_over_axis = wcs.wcs.naxis - wcs.wcs.lng - 1
+    sum_over_axis = wcs.wcs.naxis - wcs.wcs.lat - 1 if sum_over_latitude else wcs.wcs.naxis - wcs.wcs.lng - 1
 
     slice_z = slice(None, None)
     # if slice_params:
@@ -1776,7 +1770,7 @@ def _get_field_data(field: str | Path | np.ndarray) -> np.ndarray:
         Array of the field.
 
     """
-    if isinstance(field, str) or isinstance(field, Path):
+    if isinstance(field, (str, Path)):
         data = open_fits_file(path_to_file=field, get_header=False, check_wcs=False)
     else:
         data = field

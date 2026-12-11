@@ -562,7 +562,7 @@ def check_for_negative_residual(
     if get_idx and sorted_parameters.size == 0:
         return None
 
-    for amp, fwhm, offset in zip(*np.split(sorted_parameters, 3)):
+    for _amp, fwhm, offset in zip(*np.split(sorted_parameters, 3)):
         idx_low, idx_up = get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
         exclude_idx = _check_which_gaussian_contains_feature(
             idx_low=idx_low,

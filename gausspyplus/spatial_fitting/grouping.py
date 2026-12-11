@@ -79,15 +79,15 @@ def get_neighbors(
     return return_tuple[0] if len(return_tuple) == 1 else return_tuple
 
 
-def to_edges(l):
-    """Treat 'l' as a Graph and return its edges.
+def to_edges(nodes):
+    """Treat 'nodes' as a Graph and return its edges.
 
     to_edges(['a', 'b', 'c', 'd']) -> [(a, b), (b, c), (c, d)]
 
     Credit: Jochen Ritzel
     https://stackoverflow.com/questions/4842613/merge-lists-that-share-common-elements
     """
-    it = iter(l)
+    it = iter(nodes)
     last = next(it)
 
     for current in it:
@@ -95,13 +95,13 @@ def to_edges(l):
         last = current
 
 
-def to_graph(l):
+def to_graph(parts):
     """
     Credit: Jochen Ritzel
     https://stackoverflow.com/questions/4842613/merge-lists-that-share-common-elements
     """
     G = networkx.Graph()
-    for part in l:
+    for part in parts:
         # each sublist is a bunch of nodes
         G.add_nodes_from(part)
         # it also implies a number of edges:
@@ -159,7 +159,7 @@ def group_fit_solutions(
 
         G = to_graph(lst_of_grouped_indices)
         lst = list(connected_components(G))
-        lst = [list(l) for l in lst]
+        lst = [list(component) for component in lst]
 
         for sublst in lst:
             key = f"{len(fit_components) + 1}"

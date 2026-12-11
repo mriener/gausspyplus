@@ -176,11 +176,8 @@ class Finalize(BaseChecks):
 
         # do not continue if spectrum was masked out, was not fitted,
         # or was fitted by too many components
-        if ncomps is None or ncomps == 0:
+        if ncomps is None or ncomps == 0 or (self.ncomps_max is not None and ncomps > self.ncomps_max):
             return rows
-        elif self.ncomps_max is not None:
-            if ncomps > self.ncomps_max:
-                return rows
 
         yi, xi = self.pickled_data["location"][idx]
         spectrum = self.pickled_data["data_list"][idx]
@@ -411,10 +408,7 @@ class Finalize(BaseChecks):
         array = array.astype(dtype)
 
         if save:
-            if keyword == "error":
-                filename = Path(self.path_to_pickle_file).stem
-            else:
-                filename = self.filename
+            filename = Path(self.path_to_pickle_file).stem if keyword == "error" else self.filename
 
             filename = f"{filename}{suffix}.fits"
             path_to_file = Path(self.dirpath_gpy, "gpy_maps", filename)

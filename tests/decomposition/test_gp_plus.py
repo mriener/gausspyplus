@@ -44,12 +44,12 @@ BLEND_SEED = 42  # seed of the noise on the blended-feature spectrum
 def _settings_improve_fit(**overrides):
     """Fit-improvement settings of the stage defaults, with the optional refit
     stages disabled."""
-    values = dict(
-        max_amp_factor=2.0,
-        refit_neg_res_peak=False,
-        refit_broad=False,
-        refit_blended=False,
-    )
+    values = {
+        "max_amp_factor": 2.0,
+        "refit_neg_res_peak": False,
+        "refit_broad": False,
+        "refit_blended": False,
+    }
     values.update(overrides)
     return make_improve_fit_settings(**values)
 
@@ -58,11 +58,11 @@ def _spectrum(intensity_values=None, **kwargs):
     """Spectrum on the default channel grid, optionally with signal intervals."""
     if intensity_values is None:
         intensity_values = np.zeros(N_CHANNELS)
-    values = dict(
-        intensity_values=intensity_values,
-        channels=np.arange(N_CHANNELS, dtype=float),
-        rms_noise=RMS_NOISE,
-    )
+    values = {
+        "intensity_values": intensity_values,
+        "channels": np.arange(N_CHANNELS, dtype=float),
+        "rms_noise": RMS_NOISE,
+    }
     values.update(kwargs)
     return Spectrum(**values)
 

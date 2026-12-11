@@ -48,7 +48,7 @@ def compare_parameters(guess_params, true_params):
     for i in range(n_true):
         for j in range(n_guess):
             sigs_away = np.abs((true_offsets[i] - guess_offsets[j]) / (true_FWHMs[i] / CONVERSION_STD_TO_FWHM))
-            if (
+            if (  # noqa: SIM102 — the match conditions and the uniqueness check are two distinct steps
                 (sigs_away < 1.0)
                 and (guess_FWHMs[j] > 0.3 * true_FWHMs[i])  # | Position match
                 and (guess_FWHMs[j] < 2.5 * true_FWHMs[i])  # | Width match

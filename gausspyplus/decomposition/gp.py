@@ -197,7 +197,7 @@ class GaussianDecomposer:
                     "pvalue",
                     "quality_control",
                 ]:
-                    output_data[key].append(result[key] if key in result else None)
+                    output_data[key].append(result.get(key, None))
             except TypeError:
                 if result is not None:
                     failed_decompositions.append(f"Problem with index {i}: {result}")

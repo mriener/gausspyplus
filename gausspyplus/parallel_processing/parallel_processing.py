@@ -146,7 +146,7 @@ def parallel_process(array, function, n_jobs=16, use_kwargs=False, front_num=3):
             pass
     out = []
     # Get the results from the futures.
-    for i, future in tqdm(enumerate(futures)):
+    for _i, future in tqdm(enumerate(futures)):
         try:
             out.append(future.result())
         except Exception as e:

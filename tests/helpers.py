@@ -260,25 +260,25 @@ def make_improve_fit_settings(**overrides):
     """
     from gausspyplus.definitions.definitions import SettingsImproveFit
 
-    values = dict(
-        improve_fitting=True,
-        min_fwhm=1.0,
-        max_fwhm=None,
-        snr=3.0,
-        snr_fit=1.5,
-        significance=5.0,
-        snr_negative=3.0,
-        rchi2_limit=1.5,
-        max_amp_factor=1.1,
-        refit_neg_res_peak=True,
-        refit_broad=True,
-        refit_blended=True,
-        fwhm_factor=2.0,
-        separation_factor=SEPARATION_FACTOR,
-        exclude_means_outside_channel_range=True,
-        min_pvalue=0.01,
-        max_ncomps=None,
-    )
+    values = {
+        "improve_fitting": True,
+        "min_fwhm": 1.0,
+        "max_fwhm": None,
+        "snr": 3.0,
+        "snr_fit": 1.5,
+        "significance": 5.0,
+        "snr_negative": 3.0,
+        "rchi2_limit": 1.5,
+        "max_amp_factor": 1.1,
+        "refit_neg_res_peak": True,
+        "refit_broad": True,
+        "refit_blended": True,
+        "fwhm_factor": 2.0,
+        "separation_factor": SEPARATION_FACTOR,
+        "exclude_means_outside_channel_range": True,
+        "min_pvalue": 0.01,
+        "max_ncomps": None,
+    }
     values.update(overrides)
     return SettingsImproveFit(**values)
 

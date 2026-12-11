@@ -53,19 +53,10 @@ extend-exclude = ["*.ipynb"]
 # raising and catching is redesigned.
 select = ["E4", "E7", "E9", "F", "UP", "B", "SIM", "C4", "PIE", "RUF"]
 ignore = [
-    "B007",   # unused loop control variables
     "B028",   # warnings without an explicit stacklevel
     "B905",   # zip without an explicit strict argument
-    "C408",   # dict() call instead of a dict literal
-    "E741",   # ambiguous single-letter variable names
-    "RUF005", # list concatenation instead of a literal
     "RUF024", # mutable default value in dict.fromkeys
-    "SIM101", # duplicate isinstance calls
-    "SIM102", # collapsible if statements
-    "SIM108", # if-else blocks instead of ternaries
     "SIM118", # key membership on astropy Header uses .keys()
-    "SIM401", # if-else block instead of dict.get
-    "UP030",  # positional format indices
 ]
 
 [tool.ruff.lint.per-file-ignores]

@@ -52,20 +52,20 @@ def _example_kwargs(training_set, alpha, j, phase="one"):
 def _objective_arguments(training_set, alpha, phase="one"):
     """Arguments as passed by the train loop to the objective function."""
     length = len(training_set["data_list"][0])
-    return dict(
-        alpha1=alpha,
-        alpha2=None,
-        training_data=training_set,
-        phase=phase,
-        data=training_set["data_list"],
-        errors=[np.ones(length) * error for error in training_set["error"]],
-        means=training_set["means"],
-        vel=training_set["x_values"],
-        FWHMs=training_set["fwhms"],
-        amps=training_set["amplitudes"],
-        SNR_thresh=5.0,
-        SNR2_thresh=0.0,
-    )
+    return {
+        "alpha1": alpha,
+        "alpha2": None,
+        "training_data": training_set,
+        "phase": phase,
+        "data": training_set["data_list"],
+        "errors": [np.ones(length) * error for error in training_set["error"]],
+        "means": training_set["means"],
+        "vel": training_set["x_values"],
+        "FWHMs": training_set["fwhms"],
+        "amps": training_set["amplitudes"],
+        "SNR_thresh": 5.0,
+        "SNR2_thresh": 0.0,
+    }
 
 
 def test_count_ones_in_row():
