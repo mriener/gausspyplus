@@ -213,8 +213,8 @@ class MomentMask:
                 return_indices=False,
                 return_coordinates=True,
             )
-            for pos in position_of_spectra_within_n_s:
-                self.masking_cube[:, pos[0], pos[1]][mask_v] = 1
+            for position in position_of_spectra_within_n_s:
+                self.masking_cube[:, position[0], position[1]][mask_v] = 1
         pbar.close()
 
     def moment_masking_final_step(self):

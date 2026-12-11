@@ -1532,7 +1532,10 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         return (
             indices_neighbors_and_center[is_neighbor & has_fit_components],
             np.array(
-                [self.weights[direction][pos] for pos in relative_position_to_center[is_neighbor & has_fit_components]]
+                [
+                    self.weights[direction][position]
+                    for position in relative_position_to_center[is_neighbor & has_fit_components]
+                ]
             ),
         )
 
@@ -1591,7 +1594,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
             # Calculate weight of required components per centroid interval.
             factor_required = {
-                key: sum(np.array(val, dtype=bool) * weights_neighbors) for key, val in ncomps_per_interval.items()
+                key: sum(np.array(value, dtype=bool) * weights_neighbors) for key, value in ncomps_per_interval.items()
             }
 
             # Keep only centroid intervals that have a certain minimum weight

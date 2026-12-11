@@ -20,7 +20,7 @@ def main():
         "decomposition_grs", "gpy_decomposed", "grs-test_field_g+_fit_fin_sf-p2.pickle"
     )
 
-    finalize.finalize_dct()
+    finalize.finalize_spatial_fitting()
     finalize.make_table()
 
 

@@ -26,9 +26,10 @@ from gausspyplus.utils.output import say
 
 
 def _create_fitmask(size: int, component_offsets: np.ndarray, half_widths: np.ndarray) -> np.ndarray:
-    """Return valid domain for intermediate fit in d2/dx2 space.
+    """Return the valid domain for the intermediate fit in d2/dx2 space.
 
-    fitmask = (0,1)
+    The valid domain is a window of half-width half_widths around each
+    component offset (fitmask = (0,1)).
     """
     fitmask = np.zeros(size)
     for offset, d in zip(component_offsets, half_widths, strict=True):

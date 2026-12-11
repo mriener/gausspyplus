@@ -109,7 +109,7 @@ class Finalize(BaseChecks):
 
         self.initialized_state = True
 
-    def finalize_dct(self):
+    def finalize_spatial_fitting(self):
         self.check_settings()
         self.initialize()
         spatial_fitting = SpatialFitting(config_file=self.config_file)
@@ -179,7 +179,7 @@ class Finalize(BaseChecks):
         if ncomps is None or ncomps == 0 or (self.ncomps_max is not None and ncomps > self.ncomps_max):
             return rows
 
-        yi, xi = self.pickled_data["location"][idx]
+        ypos, xpos = self.pickled_data["location"][idx]
         spectrum = self.pickled_data["data_list"][idx]
         fit_amps = self.decomposition["amplitudes_fit"][idx]
         fit_fwhms = self.decomposition["fwhms_fit"][idx]
@@ -220,7 +220,7 @@ class Finalize(BaseChecks):
         flags_broad = self.get_flag_broad(fit_fwhms, broad)
         flag_centroid = self.get_flag_centroid(np.array(fit_means), means_interval, n_centroids)
 
-        x_wcs, y_wcs, z_wcs = self.wcs.wcs_pix2world(xi, yi, np.array(fit_means), 0)
+        x_wcs, y_wcs, z_wcs = self.wcs.wcs_pix2world(xpos, ypos, np.array(fit_means), 0)
 
         velocities = z_wcs * self.to_unit
         velocities_err = np.array(fit_means_err) * self.velocity_increment
@@ -247,8 +247,8 @@ class Finalize(BaseChecks):
 
         for i in range(ncomps):
             row = [
-                xi + self.xpos_offset,
-                yi + self.ypos_offset,
+                xpos + self.xpos_offset,
+                ypos + self.ypos_offset,
                 x_wcs[0],
                 y_wcs[0],
                 amplitudes[i],
@@ -584,8 +584,8 @@ class Finalize(BaseChecks):
             if ncomps is None:
                 continue
 
-            yi = self.location[idx][0]
-            xi = self.location[idx][1]
+            ypos = self.location[idx][0]
+            xpos = self.location[idx][1]
 
             amps = self.decomposition["amplitudes_fit"][idx]
             fwhms = self.decomposition["fwhms_fit"][idx]
@@ -596,18 +596,18 @@ class Finalize(BaseChecks):
 
             if mode == "main_component" and ncomps > 0:
                 j = amps.index(max(amps))
-                array[:, yi, xi] = single_component_gaussian_model(amps[j], fwhms[j], means[j], self.channels)
+                array[:, ypos, xpos] = single_component_gaussian_model(amps[j], fwhms[j], means[j], self.channels)
             elif mode == "integrated_intensity" and ncomps > 0:
                 for j in range(ncomps):
                     integrated_intensity = area_of_gaussian(amps[j], fwhms[j] * self.velocity_increment)
                     channel = round(means[j])
                     if self.channels[0] <= channel <= self.channels[-1]:
-                        array[channel, yi, xi] += integrated_intensity
+                        array[channel, ypos, xpos] += integrated_intensity
             elif mode == "full_decomposition":
-                array[:, yi, xi] = multi_component_gaussian_model(amps, fwhms, means, self.channels)
+                array[:, ypos, xpos] = multi_component_gaussian_model(amps, fwhms, means, self.channels)
 
-            nans = self.nan_mask[:, yi, xi]
-            array[:, yi, xi][nans] = np.nan
+            nans = self.nan_mask[:, ypos, xpos]
+            array[:, ypos, xpos][nans] = np.nan
 
         array[self.nan_mask] = np.nan
         array = array.astype(dtype)

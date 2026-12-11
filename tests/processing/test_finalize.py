@@ -363,7 +363,7 @@ def test_settings_from_config_file(tmp_path):
     assert finalize.snr == 5.0
 
 
-def test_finalize_dct(tmp_path):
+def test_finalize_spatial_fitting(tmp_path):
     """The full finalization run adds the spatial-coherence statistics of the
     refitting stage to the decomposition results.
 
@@ -387,7 +387,7 @@ def test_finalize_dct(tmp_path):
     # the spatial refitting runs serially (its stage settings come from spatial_fitting_params)
     finalize.spatial_fitting_params = {"use_ncpus": 1}
 
-    finalize.finalize_dct()
+    finalize.finalize_spatial_fitting()
 
     np.testing.assert_array_equal(finalize.decomposition["broad"], [False] * 6)
     fitted = [i for i in range(6) if i != MASKED_PIXEL]

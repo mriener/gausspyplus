@@ -161,12 +161,12 @@ def group_fit_solutions(
         component_groups = list(connected_components(graph))
         component_groups = [list(component) for component in component_groups]
 
-        for sublst in component_groups:
+        for group_indices in component_groups:
             key = f"{len(fit_components) + 1}"
             fit_components[key] = {
-                "amps": amps[sublst],
-                "means": means[sublst],
-                "fwhms": fwhms[sublst],
+                "amps": amps[group_indices],
+                "means": means[group_indices],
+                "fwhms": fwhms[group_indices],
             }
 
     ordered_fit_components = collections.OrderedDict()
