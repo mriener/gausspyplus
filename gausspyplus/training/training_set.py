@@ -219,9 +219,12 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
         if np.isnan(rms_noise):
             return None
 
-        # We cannot deal with NaN values in the spectrum, so we replace them with random values sampled from the noise
+        # We cannot deal with NaN values in the spectrum, so they are replaced by noise values randomly
+        # sampled from the noise level; the generator is seeded per spectrum so the replacement is
+        # deterministic regardless of execution order or parallelism
         nans = np.isnan(spectrum)
-        spectrum[nans] = np.random.randn(len(spectrum[nans])) * rms_noise
+        if nans.any():
+            spectrum[nans] = np.random.RandomState(self.random_seed + index).randn(int(nans.sum())) * rms_noise
 
         noise_spike_ranges = determine_noise_spike_intervals(spectrum, rms_noise, snr_noise_spike=self.snr_noise_spike)
         if self.mask_out_ranges is not None:

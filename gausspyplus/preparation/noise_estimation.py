@@ -261,7 +261,6 @@ def determine_noise(
     pad_channels: int = 5,
     idx: int | None = None,
     average_rms: int | None = None,
-    random_seed: int = 111,
     min_fraction_noise_channels: float = 0.1,
     min_fraction_average_rms: float = 0.1,
 ):
@@ -289,7 +288,6 @@ def determine_noise(
     # TODO: test functionality of refactored function and compare the performance to the previous implementation
     if max_consecutive_channels is None:
         max_consecutive_channels = determine_maximum_consecutive_channels(n_channels=spectrum.size, p_limit=0.02)
-    np.random.seed(random_seed)  # TODO: check if this is really needed here?
 
     # TODO: The following is only a problem if channels WITHIN the spectrum are NaNs, so that the calculation of
     # consecutive intervals can be faulty
@@ -319,12 +317,12 @@ def calculate_average_rms_noise(
     pad_channels: int = 5,
 ) -> float:
     # TODO: test functionality of refactored function and compare the performance to the previous implementation
-    random.seed(random_seed)
+    random_number_generator = random.Random(random_seed)
     y_positions = np.arange(data.shape[1])
     x_positions = np.arange(data.shape[2])
     locations = list(itertools.product(y_positions, x_positions))
     if len(locations) > number_rms_spectra:
-        locations = random.sample(locations, number_rms_spectra)
+        locations = random_number_generator.sample(locations, number_rms_spectra)
     sampled_rms_noise_values = []
     pbar = tqdm(total=number_rms_spectra)
     for y, x in locations:

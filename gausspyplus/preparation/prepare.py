@@ -302,10 +302,13 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         rms = self._get_rms_noise(index, spectrum)
 
         # TODO: does this make sense here?
-        # if spectrum contains nans they will be replaced by noise values randomly sampled from the calculated rms
+        # if spectrum contains nans they will be replaced by noise values randomly sampled from the calculated rms;
+        # the generator is seeded per spectrum, so the replacement is deterministic regardless of execution
+        # order or parallelism and each spectrum receives its own noise values
         if not np.isnan(rms):
             nans = np.isnan(spectrum)
-            spectrum[nans] = np.random.randn(len(spectrum[nans])) * rms
+            if nans.any():
+                spectrum[nans] = np.random.RandomState(self.random_seed + index).randn(int(nans.sum())) * rms
 
         noise_spike_ranges = self._get_noise_spike_ranges(spectrum, rms)
         signal_ranges = self._get_signal_ranges(spectrum, rms, noise_spike_ranges)
