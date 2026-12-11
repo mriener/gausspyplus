@@ -4,6 +4,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
+# ANSI terminal colors used by the diagnostic output
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+RESET = "\033[0m"
+
 
 def set_up_logger(parent_dirname: str | Path, filename: str, method: str = "g+_decomposition") -> logging.Logger:
     # setting up logger
@@ -36,13 +41,13 @@ def say(
     message: str,
     task: Literal["save"] | None = None,
     verbose: bool = True,
-    logger: bool = False,
+    logger: logging.Logger | None = None,
     end: str | None = None,
 ) -> None:
     """Diagnostic messages."""
     note_prefix = {"save": "SAVED FILE: ", None: ""}
     stdout_format = {
-        "save": lambda msg: f"\033[92m{note_prefix['save']}\033[0m{msg}",
+        "save": lambda msg: f"{GREEN}{note_prefix['save']}{RESET}{msg}",
         None: lambda msg: msg,
     }
 
@@ -53,4 +58,4 @@ def say(
 
 
 def format_warning(message, category, filename, lineno, file=None, line=None):
-    sys.stderr.write(f"\n\033[93mWARNING:\033[0m {category.__name__}: {message}\n")
+    sys.stderr.write(f"\n{YELLOW}WARNING:{RESET} {category.__name__}: {message}\n")
