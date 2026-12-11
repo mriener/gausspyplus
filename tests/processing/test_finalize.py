@@ -370,8 +370,8 @@ def test_finalize_dct(tmp_path):
 
     The field is spatially uniform, so no component is flagged as broad, no
     component-count jumps occur and no centroid intervals are required. The
-    masked pixel has no weighted median (its value is undefined after the
-    integer cast), so only the fitted pixels are asserted.
+    masked pixel reads NaN in the component-count statistics, so a masked
+    spectrum cannot be confused with a fitted spectrum with a count of 0.
     """
     pickled_data, decomposition = make_dense_field()
     path_to_pickle_file = tmp_path / "cube.pickle"
@@ -394,8 +394,10 @@ def test_finalize_dct(tmp_path):
     fitted = [i for i in range(6) if i != MASKED_PIXEL]
     wmedian = finalize.decomposition["ncomps_wmedian"]
     np.testing.assert_array_equal([wmedian[i] for i in fitted], [1] * 5)
+    assert np.isnan(wmedian[MASKED_PIXEL])
     jumps = finalize.decomposition["ncomps_jumps"]
     np.testing.assert_array_equal([jumps[i] for i in fitted], [0] * 5)
+    assert np.isnan(jumps[MASKED_PIXEL])
     assert finalize.decomposition["means_interval"] == [{} for _ in range(6)]
     assert finalize.decomposition["n_centroids"] == [{} for _ in range(6)]
 

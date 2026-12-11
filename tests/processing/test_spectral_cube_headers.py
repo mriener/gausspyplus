@@ -1,5 +1,7 @@
 """Tests for the header and WCS helpers in processing/spectral_cube_functions.py."""
 
+import warnings
+
 import numpy as np
 import pytest
 from astropy import units as u
@@ -25,7 +27,7 @@ from gausspyplus.processing.spectral_cube_functions import (
 from tests.helpers import RTOL_CLOSE, RTOL_EXACT, make_ppv_data, make_ppv_header
 
 # Nonzero header rotation, converted to PC*_* matrix keywords.
-CROTA_DEG = 30.0  # nonzero header rotation, converted to PC*_* matrix keywords
+CROTA_DEG = 30.0
 
 
 def test_check_if_value_is_none():
@@ -44,30 +46,51 @@ def test_check_if_all_values_are_none():
     _check_if_all_values_are_none(1, None, "value1", "value2")
 
 
+def test_transform_header_from_crota_to_pc_without_crota_keywords():
+    """A header without CROTA* keywords is returned unchanged and without a warning."""
+    header = make_ppv_header()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert _transform_header_from_crota_to_pc(header) is header
+
+
 def test_transform_header_from_crota_to_pc_zero_rotation():
-    """A CROTA1 of 0 only triggers the removal of the CROTA* keywords."""
+    """CROTA* keywords with a value of 0 only trigger their removal."""
     header = make_ppv_header()
     header["CROTA1"] = 0.0
+    header["CROTA2"] = 0.0
     with pytest.warns(UserWarning, match="value 0"):
         header = _transform_header_from_crota_to_pc(header)
     assert "CROTA1" not in header.keys()
+    assert "CROTA2" not in header.keys()
     assert "PC1_1" not in header.keys()
 
 
 def test_transform_header_from_crota_to_pc_nonzero_rotation():
-    """A nonzero CROTA1 is converted into PC*_* matrix keywords."""
+    """A nonzero CROTA2 is converted into PC*_* keywords that preserve the world coordinates."""
+    header = make_ppv_header()
+    header["CROTA2"] = CROTA_DEG
+    pixels = np.array([[0, 0, 0], [4, 4, 5], [2, 3, 7]])
+    world_reference = WCS(header).wcs_pix2world(pixels, 0)
+    with pytest.warns(UserWarning, match="Replacing"):
+        header = _transform_header_from_crota_to_pc(header)
+    assert "CROTA2" not in header.keys()
+    np.testing.assert_allclose(header["PC1_1"], np.cos(np.radians(CROTA_DEG)), rtol=RTOL_EXACT)
+    np.testing.assert_allclose(header["PC2_2"], np.cos(np.radians(CROTA_DEG)), rtol=RTOL_EXACT)
+    np.testing.assert_allclose(WCS(header).wcs_pix2world(pixels, 0), world_reference, rtol=RTOL_CLOSE)
+
+
+def test_transform_header_from_crota_to_pc_nonstandard_crota1():
+    """A nonzero CROTA1 is not part of the FITS standard; its rotation is dropped as in a direct WCS parse."""
     header = make_ppv_header()
     header["CROTA1"] = CROTA_DEG
-    crota = np.radians(CROTA_DEG)
-    with pytest.warns(UserWarning):
+    pixels = np.array([[0, 0, 0], [4, 4, 5], [2, 3, 7]])
+    world_reference = WCS(header).wcs_pix2world(pixels, 0)
+    with pytest.warns(UserWarning, match="Replacing"):
         header = _transform_header_from_crota_to_pc(header)
     assert "CROTA1" not in header.keys()
-    np.testing.assert_allclose(header["PC1_1"], np.cos(crota), rtol=RTOL_EXACT)
-    np.testing.assert_allclose(
-        header["PC1_2"], -(header["CDELT2"] / header["CDELT1"]) * np.sin(crota), rtol=RTOL_EXACT
-    )
-    np.testing.assert_allclose(header["PC2_1"], (header["CDELT1"] / header["CDELT1"]) * np.sin(crota), rtol=RTOL_EXACT)
-    np.testing.assert_allclose(header["PC2_2"], np.cos(crota), rtol=RTOL_EXACT)
+    np.testing.assert_allclose(header["PC1_1"], 1.0, rtol=RTOL_EXACT)
+    np.testing.assert_allclose(WCS(header).wcs_pix2world(pixels, 0), world_reference, rtol=RTOL_CLOSE)
 
 
 def test_correct_header_velocity():
@@ -206,11 +229,11 @@ def test_get_spectral_axis_from_header():
 
 
 def test_correct_header_converts_crota_to_pc():
-    """A nonzero CROTA1 in the input header is converted into PC matrix keywords."""
+    """A nonzero CROTA2 in the input header is converted into PC matrix keywords."""
     header = make_ppv_header()
-    header["CROTA1"] = CROTA_DEG
+    header["CROTA2"] = CROTA_DEG
     corrected = correct_header(header)
-    assert "CROTA1" not in corrected.keys()
+    assert "CROTA2" not in corrected.keys()
     np.testing.assert_allclose(corrected["PC1_1"], np.cos(np.radians(CROTA_DEG)), rtol=RTOL_EXACT)
 
 

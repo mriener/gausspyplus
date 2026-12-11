@@ -65,26 +65,34 @@ def _check_if_all_values_are_none(value1, value2, varname_value1, varname_value2
 
 
 def _transform_header_from_crota_to_pc(header: fits.Header) -> fits.Header:
-    """Replace CROTA* keywords with PC*_* keywords."""
-    cdelt1 = header["CDELT1"]
-    cdelt2 = header["CDELT2"]
+    """Replace CROTA* keywords with PC*_* keywords.
 
-    if "CROTA1" in header.keys():
-        crota = np.radians(header["CROTA1"])
-        if crota != 0:
-            warnings.warn("Replacing 'CROTA*' with 'PC*_*' keywords in FITS header.")
-            header["PC1_1"] = np.cos(crota)
-            header["PC1_2"] = -(cdelt2 / cdelt1) * np.sin(crota)
-            header["PC2_1"] = (cdelt1 / cdelt1) * np.sin(crota)
-            header["PC2_2"] = np.cos(crota)
-        else:
-            warnings.warn("'CROTA*' keywords with value 0. present in FITS header.")
+    The PC*_* matrix and CDELT* values are taken from the parsed WCS, which
+    interprets CROTA* keywords per the FITS standard (the rotation is carried
+    by CROTA2; a nonzero CROTA1 is not part of the standard and is ignored).
+    Writing the parsed values back preserves the world coordinate system of
+    the input header.
+    """
+    crota_keywords = [key for key in list(header.keys()) if key.startswith("CROTA")]
+    if not crota_keywords:
+        return header
+
+    if all(header[key] == 0.0 for key in crota_keywords):
+        warnings.warn("'CROTA*' keywords with value 0. present in FITS header.")
+    else:
+        warnings.warn("Replacing 'CROTA*' with 'PC*_*' keywords in FITS header.")
+        wcs = WCS(header)
+        pc_matrix, cdelt_values = wcs.wcs.get_pc(), wcs.wcs.cdelt
+        n_axis = len(cdelt_values)
+        for i in range(n_axis):
+            for j in range(n_axis):
+                header[f"PC{i + 1}_{j + 1}"] = pc_matrix[i, j]
+            header[f"CDELT{i + 1}"] = cdelt_values[i]
 
     warnings.warn("Removing 'CROTA*' keywords from FITS header.")
 
-    for key in list(header.keys()):
-        if key.startswith("CROTA"):
-            header.remove(key)
+    for key in crota_keywords:
+        header.remove(key)
 
     return header
 
@@ -174,7 +182,7 @@ def correct_header(
         header = wcs.to_header()
         for keyword, value in dct_naxis.items():
             header[keyword] = value
-    if "CROTA1" in list(header.keys()):
+    if any(key.startswith("CROTA") for key in list(header.keys())):
         header = _transform_header_from_crota_to_pc(header)
     return header
 
@@ -380,7 +388,7 @@ def swap_axes(data: np.ndarray, header: fits.Header, new_order: Tuple) -> Tuple[
     header_new = header.copy()
 
     if "CD1_1" in list(header.keys()):
-        raise Exception("Cannot swap_axes for CDX_X keywords. Convert them to CDELTX.")
+        raise Exception("Cannot swap_axes for CDX_X keywords. Convert them to CDELT.")
 
     new_header_order = np.array(dims - np.array(new_order))
     old_header_order = np.array(dims - np.array(old_order))

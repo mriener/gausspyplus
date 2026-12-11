@@ -10,9 +10,9 @@ def weighted_median(data):
     w_1 = 1
     w_2 = 1 / np.sqrt(2)
     weights = np.array([w_2, w_1, w_2, w_1, w_1, w_2, w_1, w_2])
-    # Skip if central spectrum was masked out.
+    # A masked central spectrum has no valid neighborhood median.
     if np.isnan(central_value := data[4]):
-        return 0
+        return np.nan
     data = np.delete(data, 4)
     # Remove all neighbors that are NaN.
     mask = ~np.isnan(data)
@@ -32,7 +32,7 @@ def weighted_median(data):
     return np.mean(s_data[idx : idx + 2]) if cs_weights[idx] == midpoint else s_data[idx + 1]
 
 
-def number_of_component_jumps(values: np.ndarray, max_jump_comps: int) -> int:
+def number_of_component_jumps(values: np.ndarray, max_jump_comps: int) -> float:
     """Determine the number of component jumps towards neighboring fits.
 
     A component jump occurs if the number of components is different by more than 'self.max_jump_comps' components.
@@ -43,11 +43,11 @@ def number_of_component_jumps(values: np.ndarray, max_jump_comps: int) -> int:
 
     Returns
     -------
-    Number of component jumps.
+    Number of component jumps. NaN if the central spectrum is masked.
 
     """
     if np.isnan(central_value := values[4]):
-        return 0
+        return np.nan
     values = np.delete(values, 4)
     return sum(not np.isnan(value) and np.abs(central_value - value) > max_jump_comps for value in values)
 

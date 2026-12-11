@@ -8,6 +8,7 @@ spatially coherent single-component fit taken from its neighbors.
 import numpy as np
 import pytest
 
+from gausspyplus.definitions.spectrum import Spectrum
 from gausspyplus.spatial_fitting.spatial_fitting import SpatialFitting
 from tests.helpers import (
     REFIT_AMP,
@@ -306,21 +307,19 @@ def make_stage_with_rejected_refits(tmp_path):
 
 def test_refit_returns_without_fit_results_when_all_refits_are_rejected(tmp_path):
     """A refit whose individual and grouped neighbor solutions are all rejected
-    returns without fit results and records the refit as unsuccessful."""
+    returns without fit results but records that refits were attempted."""
     sp, center = make_stage_with_rejected_refits(tmp_path)
 
     result = sp.refit_spectrum_phase_1(index=center, i=0)
 
     assert result[0] == center
     assert result[1] is None
-    assert result[3] is False
+    assert result[3] is True
     assert sorted(result[2]) == [0, 1, 2, 3, 5, 6, 7, 8]
 
 
 def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
     """A refit attempt whose new fit solution is rejected is unsuccessful."""
-    from gausspyplus.definitions.spectrum import Spectrum
-
     sp, center = make_stage_with_rejected_refits(tmp_path)
     spectrum = Spectrum(
         intensity_values=sp.data[center],
@@ -330,7 +329,7 @@ def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
         noise_spike_intervals=sp.noise_spike_intervals[center],
     )
 
-    fit_results, is_successful_refit = sp._try_refit_with_individual_neighbors(
+    fit_results, is_successful_refit, was_refit_attempted = sp._try_refit_with_individual_neighbors(
         index=center,
         spectrum=spectrum,
         indices_neighbors=np.array([0, 1, 2, 3, 5, 6, 7, 8]),
@@ -338,6 +337,7 @@ def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
     )
 
     assert is_successful_refit is False
+    assert was_refit_attempted is True
 
 
 def make_stage_with_exhausted_neighbors(tmp_path):
@@ -371,6 +371,24 @@ def test_refit_with_grouped_neighbor_solutions(tmp_path):
     neighboring spectra are averaged into a single component and refit."""
     sp = make_stage_with_exhausted_neighbors(tmp_path)
     center = sp.length // 2
+
+    # the previously used individual neighbor solutions are all skipped, so
+    # the individual refit attempts no fit at all
+    fit_results, is_successful_refit, was_refit_attempted = sp._try_refit_with_individual_neighbors(
+        index=center,
+        spectrum=Spectrum(
+            intensity_values=sp.data[center],
+            channels=sp.channels,
+            rms_noise=sp.errors[center][0],
+            signal_intervals=sp.signal_intervals[center],
+            noise_spike_intervals=sp.noise_spike_intervals[center],
+        ),
+        indices_neighbors=sp.neighbor_indices[center],
+        flag="None",
+    )
+    assert fit_results is None
+    assert is_successful_refit is False
+    assert was_refit_attempted is False
 
     # i is an arbitrary list position of the refit routine, not a spectrum index
     result = sp.refit_spectrum_phase_1(index=center, i=4)

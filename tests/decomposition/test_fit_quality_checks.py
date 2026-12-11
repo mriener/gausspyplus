@@ -95,9 +95,9 @@ def test_check_residual_for_normality_long_residual():
     )
 
 
-def test_negative_residuals_counts_channels():
-    """Channels of negative residual features below the threshold are counted
-    individually, so a plateau of four channels counts as four.
+def test_negative_residuals_counts_features():
+    """Each contiguous negative residual feature counts once, so a plateau of
+    four channels counts as one feature.
 
     The residual is constructed directly as the state left behind by phantom
     fit components on signal-free data (residual = data - model).
@@ -109,7 +109,12 @@ def test_negative_residuals_counts_channels():
 
     residual = np.zeros(60)
     residual[28:32] = -1.0
-    assert negative_residuals(spectrum, residual, rms=RMS, neg_res_snr=3.0) == 4
+    assert negative_residuals(spectrum, residual, rms=RMS, neg_res_snr=3.0) == 1
+
+    residual = np.zeros(60)
+    residual[20] = -1.0
+    residual[40] = -1.0
+    assert negative_residuals(spectrum, residual, rms=RMS, neg_res_snr=3.0) == 2
 
 
 def test_negative_residuals_requires_sufficient_depth():
@@ -117,6 +122,18 @@ def test_negative_residuals_requires_sufficient_depth():
     spectrum = np.zeros(60)
     residual = np.zeros(60)
     residual[30] = -0.2
+    assert negative_residuals(spectrum, residual, rms=RMS, neg_res_snr=3.0) == 0
+
+
+def test_negative_residuals_requires_fitted_emission():
+    """A negative residual feature in a region without fitted emission does
+    not count: the data itself carries the negative feature, so the fit did
+    not introduce it.
+    """
+    spectrum = np.zeros(60)
+    spectrum[30] = -5.0
+    residual = np.zeros(60)
+    residual[30] = -1.0
     assert negative_residuals(spectrum, residual, rms=RMS, neg_res_snr=3.0) == 0
 
 
