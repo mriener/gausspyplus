@@ -66,4 +66,6 @@ distribute-*.tar.gz
 *.log
 *.fits
 *.txt
+# shared with the CI workflow and the local CI gate
+!scripts/license-allowlist.txt
 *_*.ipynb

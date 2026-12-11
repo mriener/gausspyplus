@@ -58,11 +58,13 @@ jobs:
       - name: Check dependency licenses (permissive-only policy)
         #  pip-licenses runs as a transient layer over the project environment
         #  (--with) instead of being installed into it, so the environment is
-        #  not polluted and needs no subsequent cleanup.
+        #  not polluted and needs no subsequent cleanup. The allowlist is
+        #  shared with the local CI gate (scripts/local-ci.sh).
         run: |
-          uv run --with pip-licenses pip-licenses --allow-only="Apache 2.0;Apache Software License;Apache Software License; BSD License;Apache Software License; MIT License;Apache-2.0;Apache-2.0 AND BSD-2-Clause;Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT;Apache-2.0 OR BSD-2-Clause;Apache License, Version 2.0;BSD License;BSD-2-Clause;BSD-3-Clause;BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0;ISC License (ISCL);MIT;MIT License;MIT-0;MIT-CMU;MPL-2.0;MPL-2.0 AND MIT;Mozilla Public License 2.0 (MPL 2.0);PSF-2.0;Python Software Foundation License"
+          uv run --with pip-licenses pip-licenses --allow-only="$(cat scripts/license-allowlist.txt)"
       - name: Audit dependencies for known vulnerabilities
+        #  pip-audit also runs as a transient layer, with the same
+        #  invocation the local CI gate uses.
         run: |
           uv pip freeze | grep -v 'gausspyplus' > requirements-audit.txt
-          pipx install pip-audit --force
-          pip-audit --no-deps -r requirements-audit.txt
+          uv run --with pip-audit pip-audit --no-deps -r requirements-audit.txt
