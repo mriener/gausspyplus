@@ -10,7 +10,8 @@ from gausspyplus.decomposition import agd_decomposer
 class GaussianDecomposer:
     def __init__(self, filename=None):
         if filename:
-            temp = pickle.load(open(filename, "rb"), encoding="latin1")
+            with open(filename, "rb") as pickle_file:
+                temp = pickle.load(pickle_file, encoding="latin1")
             self.p = temp.p
         else:
             self.p = {
@@ -28,7 +29,8 @@ class GaussianDecomposer:
             }
 
     def load_training_data(self, filename):
-        self.p["training_data"] = pickle.load(open(filename, "rb"), encoding="latin1")
+        with open(filename, "rb") as pickle_file:
+            self.p["training_data"] = pickle.load(pickle_file, encoding="latin1")
 
     def train(
         self,
@@ -105,11 +107,8 @@ class GaussianDecomposer:
         if args:
             science_data_path = args[0]
             # Dump information to hard drive to allow multiprocessing
-            pickle.dump(
-                [self, science_data_path, ilist],
-                open("batchdecomp_temp.pickle", "wb"),
-                protocol=2,
-            )
+            with open("batchdecomp_temp.pickle", "wb") as pickle_file:
+                pickle.dump([self, science_data_path, ilist], pickle_file, protocol=2)
             parallel_processing.init_gausspy()
             result_list = parallel_processing.func(use_ncpus=self.p["use_ncpus"], function="gausspy_decompose")
         else:

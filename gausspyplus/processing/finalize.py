@@ -359,7 +359,8 @@ class Finalize(BaseChecks):
         """Save the results of the spatially coherent refitting iterations."""
         filename = f"{self.fin_filename}.pickle"
         path_to_file = Path(self.decomp_dirname) / filename
-        pickle.dump(self.decomposition, open(path_to_file, "wb"), protocol=2)
+        with open(path_to_file, "wb") as pickle_file:
+            pickle.dump(self.decomposition, pickle_file, protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save")
 
     def produce_map(

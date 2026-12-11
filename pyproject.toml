@@ -64,7 +64,6 @@ ignore = [
     "SIM101", # duplicate isinstance calls
     "SIM102", # collapsible if statements
     "SIM108", # if-else blocks instead of ternaries
-    "SIM115", # open() without a context manager
     "SIM118", # key membership on astropy Header uses .keys()
     "SIM401", # if-else block instead of dict.get
     "UP030",  # positional format indices

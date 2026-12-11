@@ -1424,7 +1424,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
     def _save_final_results(self) -> None:
         """Save the results of the spatially coherent refitting iterations."""
         path_to_file = Path(self.decomp_dirname) / f"{self.fin_filename}.pickle"
-        pickle.dump(self.decomposition, open(path_to_file, "wb"), protocol=2)
+        with open(path_to_file, "wb") as pickle_file:
+            pickle.dump(self.decomposition, pickle_file, protocol=2)
         say(
             f"'{self.fin_filename}' in '{self.decomp_dirname}'",
             task="save",

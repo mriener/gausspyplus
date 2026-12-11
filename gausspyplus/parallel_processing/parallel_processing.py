@@ -39,8 +39,10 @@ def init_gausspy(*args):
     if args:
         agd_object, agd_data, ilist = args[0]
     else:
-        agd_object, science_data_path, ilist = pickle.load(open("batchdecomp_temp.pickle", "rb"), encoding="latin1")
-        agd_data = pickle.load(open(science_data_path, "rb"), encoding="latin1")
+        with open("batchdecomp_temp.pickle", "rb") as pickle_file:
+            agd_object, science_data_path, ilist = pickle.load(pickle_file, encoding="latin1")
+        with open(science_data_path, "rb") as pickle_file:
+            agd_data = pickle.load(pickle_file, encoding="latin1")
     if ilist is None:
         ilist = np.arange(len(agd_data["data_list"]))
 

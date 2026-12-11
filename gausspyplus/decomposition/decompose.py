@@ -186,7 +186,8 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             ]
         }
 
-        pickle.dump(dct_initial_guesses, open(pathname, "wb"), protocol=2)
+        with open(pathname, "wb") as pickle_file:
+            pickle.dump(dct_initial_guesses, pickle_file, protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
 
     def save_final_results(self):
@@ -229,5 +230,6 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
 
         filename = f'{self.filename_in}{"" if self.suffix is None else self.suffix}_fit_fin.pickle'
         pathname = self.decomp_dirname / filename
-        pickle.dump(dct_final_guesses, open(pathname, "wb"), protocol=2)
+        with open(pathname, "wb") as pickle_file:
+            pickle.dump(dct_final_guesses, pickle_file, protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
