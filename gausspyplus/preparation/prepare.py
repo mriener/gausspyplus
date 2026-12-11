@@ -205,8 +205,8 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             "error": [[spectrum.rms_noise] for spectrum in results],
             "signal_ranges": [spectrum.signal_intervals for spectrum in results],
             "noise_spike_ranges": [spectrum.noise_spike_intervals for spectrum in results],
-            # TODO: Info about NaNs can be saved more efficiently -> but where is this used? Make sure to change it
-            # everywhere
+            # boolean cube marking the NaN values of the unmodified data; consumed by the plotting,
+            # finalization and moment-masking stages
             "nan_mask": np.isnan(self.data),
             "x_values": self.channels,
             "header": self.header,

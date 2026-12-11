@@ -486,7 +486,6 @@ def choose_better_model_based_on_aicc(old_model: Model, new_model: Model) -> Mod
     if (new_model.aicc < old_model.aicc) and not np.isclose(new_model.aicc, old_model.aicc, atol=1e-1):
         new_model.new_best_fit = True
         new_model.quality_control = old_model.quality_control + new_model.quality_control
-        # TODO: Verify that log_of_successful_refits gives the correct results
         new_model.log_of_successful_refits = old_model.log_of_successful_refits
         return new_model
     else:

@@ -285,7 +285,6 @@ def determine_noise(
     rms : Determined root-mean-square noise value for the spectrum.
 
     """
-    # TODO: test functionality of refactored function and compare the performance to the previous implementation
     if max_consecutive_channels is None:
         max_consecutive_channels = determine_maximum_consecutive_channels(n_channels=spectrum.size, p_limit=0.02)
 
@@ -316,7 +315,6 @@ def calculate_average_rms_noise(
     max_consecutive_channels: int = 14,
     pad_channels: int = 5,
 ) -> float:
-    # TODO: test functionality of refactored function and compare the performance to the previous implementation
     random_number_generator = random.Random(random_seed)
     y_positions = np.arange(data.shape[1])
     x_positions = np.arange(data.shape[2])

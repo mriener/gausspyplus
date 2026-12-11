@@ -57,8 +57,9 @@ def goodness_of_fit(data, best_fit_final, errors, ncomps_fit, mask=None, get_aic
         Root-mean-square noise for each channel.
     ncomps_fit : int
         Number of Gaussian components used for the fit.
-    mask : numpy.ndarray
-        Boolean array specifying which regions of the spectrum should be used.
+    mask : numpy.ndarray or None
+        Boolean array specifying which regions of the spectrum should be used. If `None` or empty, all
+        spectral channels are used.
     get_aicc : bool
         If set to `True`, the AICc value will be returned in addition to the
         reduced chi2 value.
@@ -73,7 +74,6 @@ def goodness_of_fit(data, best_fit_final, errors, ncomps_fit, mask=None, get_aic
     """
     if type(errors) is not np.ndarray:
         errors = np.ones(len(data)) * errors
-    # TODO: check if mask is set to None everywehere there is no mask
     mask = _define_mask_if_not_given(mask, len(data))
 
     squared_residuals = (data[mask] - best_fit_final[mask]) ** 2

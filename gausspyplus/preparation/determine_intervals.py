@@ -116,7 +116,6 @@ def get_signal_ranges(
     """
     n_channels = spectrum.size
 
-    # TODO: max_amp_vals is calculated but not used -> can determine_peaks be simplified if max_amp_vals is not needed?
     _, ranges = determine_peaks(spectrum, peak_type="positive", amp_threshold=snr * rms)
 
     ranges = check_if_intervals_contain_signal(spectrum, rms, ranges, snr=snr, significance=significance)

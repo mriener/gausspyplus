@@ -128,7 +128,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             n_channels = len(self.data[0])
         self.channels = np.arange(n_channels)
         if self.max_fwhm is None:
-            # TODO: Why the following definition?
+            # a component wider than a third of the spectrum is implausible for a line feature
             self.max_fwhm = int(n_channels / 3)
 
         self.signal_intervals = pickled_data["signal_ranges"]
@@ -1504,7 +1504,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             "n_centroids": n_centroids,
         }
 
-    # TODO: Check if this can be a cached property? w_1 and w_2 change so this could be a problem for a cached property
     @property
     def weights(self):
         orthogonal = {-2: self.w_2, -1: self.w_1, 1: self.w_1, 2: self.w_2}
