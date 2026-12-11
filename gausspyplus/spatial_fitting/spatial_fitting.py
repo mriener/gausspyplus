@@ -545,7 +545,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             "N_blended",
         ]
 
-        count_selected, count_refitted = 0, 0
+        count_refitted = 0
 
         # collect results of the multiprocessing routine
 
@@ -554,9 +554,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 say(f"Error for spectrum with index {i}: {item}", logger=self.logger)
                 continue
 
-            index, fit_results, indices_neighbors, is_successful_refit = item
-            if is_successful_refit:
-                count_selected += 1
+            index, fit_results, indices_neighbors, _ = item
             self.neighbor_indices[index] = indices_neighbors
             if fit_results is not None:
                 count_refitted += 1
@@ -567,11 +565,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         # print statistics of the refitting iteration to the terminal
 
-        refit_percent = 0 if count_selected == 0 else count_refitted / count_selected
         text = textwrap.dedent(f"""
             Results of the refit iteration:
-            Tried to refit {count_selected} spectra
-            Successfully refitted {count_refitted} spectra ({refit_percent:.2%})\n
+            Successfully refitted {count_refitted} spectra\n
             ***""")
         say(text, logger=self.logger)
 
