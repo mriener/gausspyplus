@@ -12,6 +12,7 @@ repos:
         entry: uv run black --
         language: system
         types: [python]
+        stages: [pre-commit]
     -   id: local-ci
         name: local CI gates
         # Runs the CI stand-in (black, full pytest, license check,
