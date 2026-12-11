@@ -689,7 +689,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             if indices_neighbors_for_grouping.size == 0:
                 continue
 
-            # TODO: Check if condition with indices_neighbors_for_grouping is correct here
             # Skip refitting if there were no changes of neighboring fit solutions in the last iteration
             if (
                 np.array_equal(indices_neighbors_for_grouping, self.neighbor_indices[index])
@@ -863,7 +862,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             # for components flagged as broad, blended, or causing a negative residual feature. Otherwise use the
             # entire fit solution of the neighboring spectrum.
 
-            # TODO: check if this if-elif condition is correct and can be simplified
             if flag in {"broad", "blended", "residual"}:
                 fit_components = self._replace_flagged_interval(
                     index=index,
@@ -964,7 +962,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 get_idx=True,
             )
             if idx is None:
-                # TODO: check if self.channels[-1] causes problems
                 return [self.channels[0], self.channels[-1]]
             lower = max(0, means[idx] - fwhms[idx])
             upper = means[idx] + fwhms[idx]
@@ -1713,7 +1710,6 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         any_refit_attempted = False
         fit_results, best_fit_results = None, None
-        # TODO: check if this is correct:
         indices_neighbors = []
         spatial_coherence_refit_requirements = self._check_for_required_components(
             idx=index,
@@ -1731,7 +1727,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             return [index, None, indices_neighbors, any_refit_attempted]
 
         spatial_coherence_refit_requirements["indices_refit"] = self._select_neighbors_to_use_for_refit(
-            # TODO: Check if spatial_coherence_refit_requirements['weights'] >= self.w_min condition was already checked earlier
+            # only immediate neighbors reach the minimum weight of the coherence criterion
             indices=spatial_coherence_refit_requirements["indices_neighbors"][
                 spatial_coherence_refit_requirements["weights"] >= (self.w_1 / np.sqrt(2))
             ],
