@@ -169,7 +169,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             "nan_mask": np.isnan(self.data),
             "x_values": self.channels,
             "data_list": [spectrum.intensity_values],
-            "error": [[spectrum.rms_noise]],
+            "error": [spectrum.rms_noise],
             "index": [spectrum.index],
             "location": [spectrum.position_yx],
             "signal_ranges": [spectrum.signal_intervals],
@@ -201,8 +201,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
             "data_list": [spectrum.intensity_values for spectrum in results],
             "location": [spectrum.position_yx for spectrum in results],
             "index": [spectrum.index for spectrum in results],
-            # TODO: Change rms from list of list to single value
-            "error": [[spectrum.rms_noise] for spectrum in results],
+            "error": [spectrum.rms_noise for spectrum in results],
             "signal_ranges": [spectrum.signal_intervals for spectrum in results],
             "noise_spike_ranges": [spectrum.noise_spike_intervals for spectrum in results],
             # boolean cube marking the NaN values of the unmodified data; consumed by the plotting,
@@ -251,7 +250,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         self.errors = np.empty((self.data.shape[1], self.data.shape[2]))
         y_positions = [location[0] for location in results["location"]]
         x_positions = [location[1] for location in results["location"]]
-        rms_values = [rms[0] for rms in results["error"]]
+        rms_values = results["error"]
         self.errors[y_positions, x_positions] = rms_values
 
         if self.gausspy_pickle:

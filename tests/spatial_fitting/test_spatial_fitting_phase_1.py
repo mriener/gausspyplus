@@ -121,7 +121,7 @@ def test_get_refit_interval_blended(tmp_path):
 
     interval = stage._get_refit_interval(
         intensity_values=stage.data[4],
-        rms=stage.errors[4][0],
+        rms=stage.errors[4],
         amps=[3.0, 3.0],
         fwhms=[2.0, 2.0],
         means=[14.0, 15.5],
@@ -137,7 +137,7 @@ def test_get_refit_interval_broad(tmp_path):
 
     interval = stage._get_refit_interval(
         intensity_values=stage.data[4],
-        rms=stage.errors[4][0],
+        rms=stage.errors[4],
         amps=[5.0, 3.0],
         fwhms=[8.0, 2.0],
         means=[15.0, 12.0],
@@ -324,7 +324,7 @@ def test_rejected_refit_is_reported_as_unsuccessful(tmp_path):
     spectrum = Spectrum(
         intensity_values=stage.data[center],
         channels=stage.channels,
-        rms_noise=stage.errors[center][0],
+        rms_noise=stage.errors[center],
         signal_intervals=stage.signal_intervals[center],
         noise_spike_intervals=stage.noise_spike_intervals[center],
     )
@@ -381,7 +381,7 @@ def test_refit_with_grouped_neighbor_solutions(tmp_path):
         spectrum=Spectrum(
             intensity_values=stage.data[center],
             channels=stage.channels,
-            rms_noise=stage.errors[center][0],
+            rms_noise=stage.errors[center],
             signal_intervals=stage.signal_intervals[center],
             noise_spike_intervals=stage.noise_spike_intervals[center],
         ),

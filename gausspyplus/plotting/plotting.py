@@ -240,7 +240,7 @@ class Data:
             index=self.data["index"][idx] if "index" in self.data else None,
             intensity_values=self.data["data_list"][idx],
             position_yx=(self.data["location"][idx] if "location" in self.data else (None, None)),
-            rms_noise=self.data["error"][idx][0],
+            rms_noise=self.data["error"][idx],
             signal_intervals=(self.data["signal_ranges"][idx] if "signal_ranges" in self.data else None),
             noise_spike_intervals=(
                 self.data["noise_spike_intervals"][idx] if "noise_spike_intervals" in self.data else None

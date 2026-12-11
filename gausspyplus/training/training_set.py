@@ -133,8 +133,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
             "data_list": [spectrum.intensity_values for spectrum in results],
             "location": [spectrum.position_yx for spectrum in results],
             "index": [spectrum.index for spectrum in results],
-            # TODO: Change rms from list of list to single value
-            "error": [[spectrum.rms_noise] for spectrum in results],
+            "error": [spectrum.rms_noise for spectrum in results],
             "best_fit_rchi2": [spectrum.reduced_chi2_value for spectrum in results],
             "amplitudes": [spectrum.amplitude_values for spectrum in results],
             "fwhms": [spectrum.fwhm_values for spectrum in results],

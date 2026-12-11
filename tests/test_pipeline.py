@@ -118,7 +118,7 @@ def test_pipeline(field, data_path, results_dir):
     prepared = load_pickle(workdir / "gpy_prepared" / f"{stem}.pickle")
 
     assert len(prepared["error"]) == n_spectra
-    rms_values = [rms[0] for rms in prepared["error"] if rms is not None and rms[0] is not None]
+    rms_values = [rms for rms in prepared["error"] if rms is not None]
     assert all(rms > 0 for rms in rms_values)
     assert_close([prepare.average_rms, sum(rms_values)], expected["prepare"], msg=f"{field}: prepare")
 

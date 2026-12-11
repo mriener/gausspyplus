@@ -88,7 +88,7 @@ def make_pickled_data(nchan=NCHAN):
         "location": [(0, 0), (1, 1), (1, 2)],
         "data_list": spectra,
         "x_values": channels,
-        "error": [[0.1], [0.05], [0.2]],
+        "error": [0.1, 0.05, 0.2],
         "header": make_ppv_header(nchan=nchan, ny=2, nx=3),
         "nan_mask": nan_mask,
     }
@@ -315,7 +315,7 @@ def make_dense_field():
         "location": locations,
         "data_list": spectra,
         "x_values": channels,
-        "error": [[REFIT_RMS] for _ in locations],
+        "error": [REFIT_RMS for _ in locations],
         "header": make_ppv_header(nchan=NCHAN, ny=2, nx=3),
         "nan_mask": nan_mask,
         "signal_ranges": [np.array([[5, 25]]) for _ in locations],

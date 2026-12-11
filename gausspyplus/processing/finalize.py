@@ -191,7 +191,7 @@ class Finalize(BaseChecks):
         fit_amps_err = self.decomposition["amplitudes_fit_err"][idx]
         fit_fwhms_err = self.decomposition["fwhms_fit_err"][idx]
         fit_means_err = self.decomposition["means_fit_err"][idx]
-        error = self.pickled_data["error"][idx][0]
+        error = self.pickled_data["error"][idx]
 
         residual = spectrum - multi_component_gaussian_model(
             amps=fit_amps,

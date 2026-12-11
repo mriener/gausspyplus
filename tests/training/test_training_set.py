@@ -284,7 +284,7 @@ def _assert_recovered_training_set(path):
 
     assert len(training_set_out["data_list"]) == NY * NX
     assert sorted(training_set_out["location"]) == [(0, 0), (0, 1), (1, 0), (1, 1)]
-    assert training_set_out["error"] == [[NOISE_RMS]] * (NY * NX)
+    assert training_set_out["error"] == [NOISE_RMS] * (NY * NX)
     np.testing.assert_array_equal(training_set_out["x_values"], np.arange(NCHAN))
     assert training_set_out["header"] is not None
     # every recovered line matches the truth parameters of its spectrum

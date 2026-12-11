@@ -119,7 +119,7 @@ def test_return_single_prepared_spectrum(tmp_path):
     np.testing.assert_allclose(result["x_values"], np.arange(N_CHANNELS))
     # the data is that of the requested pixel
     np.testing.assert_array_equal(result["data_list"][0], fits.getdata(path)[:, 1, 2])
-    assert result["error"][0][0] > 0.0
+    assert result["error"][0] > 0.0
 
 
 def test_prepare_gausspy_pickle(tmp_path):

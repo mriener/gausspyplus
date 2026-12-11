@@ -235,7 +235,7 @@ def test_replace_flagged_interval_with_updated_fit_results(tmp_path):
         index=center,
         index_neighbor=center - 1,  # the neighbor directly left of the center pixel
         intensity_values=stage.data[center],
-        rms=stage.errors[center][0],
+        rms=stage.errors[center],
         interval=[13.0, 17.0],
         updated_fit_results=updated_fit_results,
     )

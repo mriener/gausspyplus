@@ -60,7 +60,7 @@ def _training_set_dict(n_spectra=3, with_index=True, with_signal_ranges=False):
     data = {
         "x_values": np.arange(N_CHANNELS, dtype=float),
         "data_list": [values.copy() for _ in range(n_spectra)],
-        "error": [[RMS_NOISE] for _ in range(n_spectra)],
+        "error": [RMS_NOISE for _ in range(n_spectra)],
         "amplitudes": [[LINE_AMP] for _ in range(n_spectra)],
         "fwhms": [[LINE_FWHM] for _ in range(n_spectra)],
         "means": [[LINE_MEAN] for _ in range(n_spectra)],

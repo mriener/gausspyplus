@@ -649,7 +649,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         spectrum = Spectrum(
             intensity_values=self.data[index],
             channels=self.channels,
-            rms_noise=self.errors[index][0],
+            rms_noise=self.errors[index],
             signal_intervals=self.signal_intervals[index],
             noise_spike_intervals=self.noise_spike_intervals[index],
         )
@@ -1740,7 +1740,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 spectrum=Spectrum(
                     intensity_values=self.data[index],
                     channels=self.channels,
-                    rms_noise=self.errors[index][0],
+                    rms_noise=self.errors[index],
                     signal_intervals=self.signal_intervals[index],
                     noise_spike_intervals=self.noise_spike_intervals[index],
                 ),
