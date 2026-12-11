@@ -20,7 +20,7 @@ def _add_settings_to_config_file(config_header, settings, all_keywords=False, de
     return content_for_config_file
 
 
-def make(
+def make_config_file(
     all_keywords: bool = False,
     description: bool = True,
     output_directory: Path | None = None,

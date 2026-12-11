@@ -198,7 +198,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
              - Non-Gaussian distributed residuals: {(self.flag_residual, self.refit_residual)[refit]}
              - Differing number of components: {(self.flag_ncomps, self.refit_ncomps)[refit]}""")
 
-    def _getting_ready(self) -> None:
+    def _announce_start(self) -> None:
         """Set up logger and write initial output to terminal."""
         if self.log_output:
             self.logger = set_up_logger(self.dirpath_gpy, self.filename, method="g+_spatial_refitting")
@@ -236,7 +236,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         self.phase_two = continuity
         self._check_settings()
         self._initialize()
-        self._getting_ready()
+        self._announce_start()
         if self.phase_two:
             self.list_n_refit.append([self.length])
             self._check_continuity()

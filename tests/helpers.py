@@ -397,5 +397,5 @@ def initialize_stage(stage):
     """Run the private set-up routines of a constructed stage and return it."""
     stage._check_settings()
     stage._initialize()
-    stage._getting_ready()
+    stage._announce_start()
     return stage

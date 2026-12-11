@@ -677,7 +677,10 @@ def return_hdu_options(
     get_data: bool = False,
     get_header: bool = False,
 ) -> fits.HDUList | np.ndarray | fits.Header | tuple[np.ndarray, fits.Header] | None:
-    """Short summary.
+    """Return the requested pieces of the HDUList.
+
+    Depending on the get_hdu, get_data and get_header flags, returns the
+    HDUList itself, its data array, its header, the two combined, or None.
 
     Parameters
     ----------

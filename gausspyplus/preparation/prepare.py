@@ -240,7 +240,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         gausspyplus.parallel_processing.parallel_processing.init_workers([len(self.locations), [self]])
 
         results_list = gausspyplus.parallel_processing.parallel_processing.run_parallel(
-            use_ncpus=self.use_ncpus, function="gpy_noise"
+            use_ncpus=self.use_ncpus, function="rms_noise"
         )
         print("SUCCESS\n")
 

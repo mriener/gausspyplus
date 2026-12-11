@@ -247,7 +247,7 @@ def test_initialize_without_header(tmp_path):
     assert not hasattr(stage, "location")
 
 
-def test_getting_ready_writes_log_file(tmp_path):
+def test_announce_start_writes_log_file(tmp_path):
     """With log output enabled, the stage sets up a logger and creates the
     log directory next to the decomposition results."""
     stage = make_spatial_fitting_stage(tmp_path, size=3)

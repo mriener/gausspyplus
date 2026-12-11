@@ -6,7 +6,7 @@ import pytest
 from astropy import units as u
 
 from gausspyplus.decomposition.decompose import GaussPyDecompose
-from gausspyplus.definitions.config_file import make
+from gausspyplus.definitions.config_file import make_config_file
 
 DEFAULT_FILENAME = "gausspy+.ini"
 HEADER_COMMENT = "# Configuration file for GaussPy+"
@@ -27,7 +27,7 @@ def _write_config_file(path, default_entries="", section_entries=""):
 def test_make_writes_essential_keywords_only(tmp_path):
     """The generated file contains one section per pipeline stage plus the DEFAULT
     section, but only the parameters flagged as essential."""
-    make(output_directory=tmp_path)
+    make_config_file(output_directory=tmp_path)
 
     assert (tmp_path / DEFAULT_FILENAME).exists()
     config = _read_config_file(tmp_path / DEFAULT_FILENAME)
@@ -41,7 +41,7 @@ def test_make_writes_essential_keywords_only(tmp_path):
 def test_make_all_keywords_includes_optional_keywords(tmp_path):
     """With all_keywords=True the generated file also contains the optional
     parameters, such as min_fwhm."""
-    make(all_keywords=True, output_directory=tmp_path)
+    make_config_file(all_keywords=True, output_directory=tmp_path)
 
     config = _read_config_file(tmp_path / DEFAULT_FILENAME)
     assert config["DEFAULT"]["min_fwhm"] == "1.0"
@@ -50,7 +50,7 @@ def test_make_all_keywords_includes_optional_keywords(tmp_path):
 def test_make_omits_descriptions(tmp_path):
     """With description=False the generated file contains no parameter
     descriptions; a custom filename is honored."""
-    make(description=False, output_directory=tmp_path, filename="custom.ini")
+    make_config_file(description=False, output_directory=tmp_path, filename="custom.ini")
 
     text = (tmp_path / "custom.ini").read_text()
     comment_lines = [line for line in text.splitlines() if line.startswith("#")]
@@ -61,14 +61,14 @@ def test_make_defaults_to_working_directory(tmp_path, monkeypatch):
     """Without an output directory the file is written to the working directory."""
     monkeypatch.chdir(tmp_path)
 
-    make()
+    make_config_file()
 
     assert (tmp_path / DEFAULT_FILENAME).exists()
 
 
 def test_make_describes_parameters(tmp_path):
     """With description=True each parameter is preceded by its description."""
-    make(output_directory=tmp_path)
+    make_config_file(output_directory=tmp_path)
 
     text = (tmp_path / DEFAULT_FILENAME).read_text()
     assert "# Required minimum signal-to-noise ratio for data peak." in text
@@ -77,7 +77,7 @@ def test_make_describes_parameters(tmp_path):
 def test_generated_config_file_round_trip(tmp_path):
     """A stage constructed from a generated full configuration file carries the
     dataclass defaults: the generator and the parser agree on every value format."""
-    make(all_keywords=True, output_directory=tmp_path)
+    make_config_file(all_keywords=True, output_directory=tmp_path)
 
     stage = GaussPyDecompose(config_file=tmp_path / DEFAULT_FILENAME)
 

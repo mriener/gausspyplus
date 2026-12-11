@@ -87,15 +87,15 @@ def decompose_one(i):
     )
 
 
-def refit_spectrum_1(i):
+def refit_spectrum_phase_1(i):
     return SpatialFitting.refit_spectrum_phase_1(self=worker_params[0], index=worker_data[i], i=i)
 
 
-def refit_spectrum_2(i):
+def refit_spectrum_phase_2(i):
     return SpatialFitting.refit_spectrum_phase_2(self=worker_params[0], index=worker_data[i], i=i)
 
 
-def calculate_noise_gpy(i):
+def calculate_rms_noise(i):
     return GaussPyPrepare.calculate_rms_noise(self=worker_params[0], index=i)
 
 
@@ -165,12 +165,12 @@ def run_parallel(use_ncpus=None, function="noise"):
             results_list = parallel_process(array=worker_indices, function=calculate_noise, n_jobs=use_ncpus)
         elif function == "gausspy_decompose":
             results_list = parallel_process(array=spectrum_indices, function=decompose_one, n_jobs=use_ncpus)
-        elif function == "gpy_noise":
-            results_list = parallel_process(array=worker_indices, function=calculate_noise_gpy, n_jobs=use_ncpus)
+        elif function == "rms_noise":
+            results_list = parallel_process(array=worker_indices, function=calculate_rms_noise, n_jobs=use_ncpus)
         elif function == "refit_phase_1":
-            results_list = parallel_process(array=worker_indices, function=refit_spectrum_1, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=refit_spectrum_phase_1, n_jobs=use_ncpus)
         elif function == "refit_phase_2":
-            results_list = parallel_process(array=worker_indices, function=refit_spectrum_2, n_jobs=use_ncpus)
+            results_list = parallel_process(array=worker_indices, function=refit_spectrum_phase_2, n_jobs=use_ncpus)
         elif function == "make_table":
             results_list = parallel_process(array=worker_indices, function=make_table, n_jobs=use_ncpus)
         else:

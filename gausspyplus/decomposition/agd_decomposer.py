@@ -249,7 +249,7 @@ def AGD(
             )
 
             # Error function for intermediate optimization
-            def objectiveD2_leastsq(paramslm):
+            def objective_d2_leastsq(paramslm):
                 params = vals_vec_from_lmfit(paramslm)
                 model0 = multi_component_gaussian_model(*np.split(np.array(params), 3), vel)
                 model2 = np.diff(np.diff(model0.ravel())) / dv / dv
@@ -265,7 +265,7 @@ def AGD(
                 max_amp=max_amp,
                 max_fwhm=settings_improve_fit.max_fwhm if settings_improve_fit is not None else None,
             )
-            result = lmfit_minimize(objectiveD2_leastsq, lmfit_params, method="leastsq")
+            result = lmfit_minimize(objective_d2_leastsq, lmfit_params, method="leastsq")
             params_fit_phase1 = vals_vec_from_lmfit(result.params)
 
             del lmfit_params
