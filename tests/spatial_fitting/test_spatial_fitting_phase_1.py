@@ -35,8 +35,6 @@ def test_define_mask_broad():
     sp.fwhm_factor = 2.0
     sp.fwhm_separation = 4.0
     sp.broad_neighbor_fraction = 0.5
-    sp.nanMask = np.zeros(16, dtype=bool)
-    sp.nanMask[0] = True
     sp.decomposition = {
         "fwhms_fit": [
             None,

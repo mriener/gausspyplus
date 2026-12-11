@@ -82,8 +82,6 @@ def test_gaussian_fitting(grs_test_field):
     spectrum = grs_test_field[:, 31, 40]
     training_set = GaussPyTrainingSet()
     training_set.n_channels = spectrum.size
-    training_set.maxStddev = training_set.max_fwhm / 2.355 if training_set.max_fwhm is not None else None
-    training_set.minStddev = training_set.min_fwhm / 2.355 if training_set.min_fwhm is not None else None
     fit_values = training_set.gaussian_fitting(spectrum, GRS_RMS_NOISE)
     # characterization test: fit values recorded from the current
     # implementation on the reference dependency stack; compared with a
