@@ -5,9 +5,16 @@ from pathlib import Path
 from typing import Literal
 
 # ANSI terminal colors used by the diagnostic output
-GREEN = "\033[92m"
-YELLOW = "\033[93m"
-RESET = "\033[0m"
+_ANSI_COLORS: dict[str, str] = {
+    "green": "\033[92m",
+    "yellow": "\033[93m",
+}
+_ANSI_RESET = "\033[0m"
+
+
+def colored(text: str, color: Literal["green", "yellow"]) -> str:
+    """Wrap text in an ANSI terminal color."""
+    return f"{_ANSI_COLORS[color]}{text}{_ANSI_RESET}"
 
 
 def set_up_logger(parent_dirname: str | Path, filename: str, method: str = "g+_decomposition") -> logging.Logger:
@@ -47,7 +54,7 @@ def say(
     """Diagnostic messages."""
     note_prefix = {"save": "SAVED FILE: ", None: ""}
     stdout_format = {
-        "save": lambda msg: f"{GREEN}{note_prefix['save']}{RESET}{msg}",
+        "save": lambda msg: f"{colored(note_prefix['save'], 'green')}{msg}",
         None: lambda msg: msg,
     }
 
@@ -58,4 +65,4 @@ def say(
 
 
 def format_warning(message, category, filename, lineno, file=None, line=None):
-    sys.stderr.write(f"\n{YELLOW}WARNING:{RESET} {category.__name__}: {message}\n")
+    sys.stderr.write(f"\n{colored('WARNING:', 'yellow')} {category.__name__}: {message}\n")

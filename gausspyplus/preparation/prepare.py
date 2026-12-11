@@ -25,8 +25,7 @@ from gausspyplus.preparation.noise_estimation import (
     calculate_average_rms_noise,
 )
 from gausspyplus.utils.output import (
-    GREEN,
-    RESET,
+    colored,
     set_up_logger,
     say,
     make_pretty_header,
@@ -227,7 +226,7 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         path_to_file = self.dirpath_pickle / f"{self.filename_in}"
         with open(f"{path_to_file}{suffix}.pickle", "wb") as file:
             pickle.dump(results, file, protocol=2)
-        print(f"{GREEN}For GaussPyDecompose:{RESET} 'path_to_pickle_file' = '{path_to_file}'")
+        print(f"{colored('For GaussPyDecompose:', 'green')} 'path_to_pickle_file' = '{path_to_file}'")
 
     def prepare_gausspy_pickle(self) -> None:
         say("\npreparing GaussPy cube...", logger=self.logger)
