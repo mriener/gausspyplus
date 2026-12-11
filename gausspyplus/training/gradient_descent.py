@@ -107,11 +107,11 @@ def objective_function(
     plot=False,
 ):
 
-    # Obtain dictionary of current-scope keywords/arguments; the frame
-    # reference itself is not part of the function arguments
-    frame = inspect.currentframe()
-    values = inspect.getargvalues(frame).locals
-    values = {key: value for key, value in values.items() if key != "frame"}
+    # Snapshot of the function's arguments; the multiprocessing tasks are
+    # built from it, so it must contain nothing but the arguments. Taking
+    # the snapshot in a single expression keeps it free of any helper
+    # references (which would not survive pickling in the process pool).
+    values = dict(inspect.getargvalues(inspect.currentframe()).locals)
 
     # Construct iterator of dictionaries of keywords for multi-processing
     example_kwargs = iter(
