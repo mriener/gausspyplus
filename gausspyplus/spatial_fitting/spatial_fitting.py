@@ -1503,22 +1503,20 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
     # TODO: Check if this can be a cached property? w_1 and w_2 change so this could be a problem for a cached property
     @property
     def weights(self):
-        weights = dict.fromkeys(
-            ["horizontal", "vertical"],
-            {-2: self.w_2, -1: self.w_1, 1: self.w_1, 2: self.w_2},
-        )
-        weights.update(
-            dict.fromkeys(
-                ["diagonal_ul", "diagonal_ur"],
-                {
-                    -2: self.w_2 / np.sqrt(8),
-                    -1: self.w_1 / np.sqrt(2),
-                    1: self.w_1 / np.sqrt(2),
-                    2: self.w_2 / np.sqrt(8),
-                },
-            )
-        )
-        return weights
+        orthogonal = {-2: self.w_2, -1: self.w_1, 1: self.w_1, 2: self.w_2}
+        diagonal = {
+            -2: self.w_2 / np.sqrt(8),
+            -1: self.w_1 / np.sqrt(2),
+            1: self.w_1 / np.sqrt(2),
+            2: self.w_2 / np.sqrt(8),
+        }
+        # each direction needs its own dict, not a shared dict.fromkeys value
+        return {
+            "horizontal": dict(orthogonal),
+            "vertical": dict(orthogonal),
+            "diagonal_ul": dict(diagonal),
+            "diagonal_ur": dict(diagonal),
+        }
 
     def _get_indices_and_weights_of_valid_neighbors(self, loc, idx, direction):
         indices_neighbors_and_center = get_neighbors(

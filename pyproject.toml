@@ -55,7 +55,6 @@ select = ["E4", "E7", "E9", "F", "UP", "B", "SIM", "C4", "PIE", "RUF"]
 ignore = [
     "B028",   # warnings without an explicit stacklevel
     "B905",   # zip without an explicit strict argument
-    "RUF024", # mutable default value in dict.fromkeys
     "SIM118", # key membership on astropy Header uses .keys()
 ]
 
