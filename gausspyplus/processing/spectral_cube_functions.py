@@ -177,9 +177,9 @@ def correct_header(
 
     if keep_only_wcs_keywords:
         wcs = WCS(header)
-        dct_naxis = {keyword: header[keyword] for keyword in list(header.keys()) if keyword.startswith("NAXIS")}
+        naxis_keywords = {keyword: header[keyword] for keyword in list(header.keys()) if keyword.startswith("NAXIS")}
         header = wcs.to_header()
-        for keyword, value in dct_naxis.items():
+        for keyword, value in naxis_keywords.items():
             header[keyword] = value
     if any(key.startswith("CROTA") for key in list(header.keys())):
         header = _transform_header_from_crota_to_pc(header)
@@ -237,8 +237,8 @@ def update_header(
             header[keyword] = value[0][1]
 
     if add_keywords is not None:
-        for key, val in add_keywords.items():
-            header[key] = val
+        for key, value in add_keywords.items():
+            header[key] = value
 
     if write_meta:
         header["AUTHOR"] = getpass.getuser()
@@ -545,9 +545,9 @@ def get_slice_parameters(
     elif header:
         wcs = WCS(correct_header(header))
 
-    range_x = [val or 0 for val in range_x_wcs]
-    range_y = [val or 0 for val in range_y_wcs]
-    range_z = [val or 0 for val in range_z_wcs]
+    range_x = [value or 0 for value in range_x_wcs]
+    range_y = [value or 0 for value in range_y_wcs]
+    range_z = [value or 0 for value in range_z_wcs]
 
     x_wcs_min, x_wcs_max = (range_x * x_unit).to(wcs.wcs.cunit[0]).value
     y_wcs_min, y_wcs_max = (range_y * y_unit).to(wcs.wcs.cunit[1]).value
@@ -1280,7 +1280,7 @@ def _clip_noise_below_threshold(
         Maximum probability for consecutive positive/negative channels being
         due to chance.
     pad_channels : int
-        Number of channels by which an interval (low, upp) gets extended on both sides, resulting in (low - pad_channels, upp + pad_channels).
+        Number of channels by which an interval (lower, upper) gets extended on both sides, resulting in (lower - pad_channels, upper + pad_channels).
     use_ncpus : int
         Number of CPUs used in parallel processing. By default 75% of all CPUs on the machine are used.
 
@@ -1365,7 +1365,7 @@ def change_header(
     format: Literal["pp", "pv"] = "pp",
     keep_axis: Literal["1", "2"] = "1",
     comments: list | None = None,
-    dct_keys: dict | None = None,
+    keyword_updates: dict | None = None,
 ) -> fits.Header:
     """Change the FITS header of a file.
 
@@ -1379,7 +1379,7 @@ def change_header(
         If format is set to 'pv', this specifies which spatial axis is kept: '1' - NAXIS1 stays and NAXIS2 gets removed, '2' - NAXIS2 stays and NAXIS1 gets removed
     comments : list
         Comments that are added to the FITS header under the COMMENT keyword.
-    dct_keys : dict
+    keyword_updates : dict
         Dictionary that specifies which keywords and corresponding values should be added to the FITS header.
 
     Returns
@@ -1426,9 +1426,9 @@ def change_header(
         for comment in comments:
             prihdr["COMMENT"] = comment
 
-    if dct_keys is not None:
-        for key, val in dct_keys.items():
-            prihdr[key] = val
+    if keyword_updates is not None:
+        for key, value in keyword_updates.items():
+            prihdr[key] = value
 
     return prihdr
 
@@ -1481,7 +1481,7 @@ def _get_moment_map(
     header = change_header(
         header,
         comments=[f"moment {order} map"],
-        dct_keys={"BUNIT": (bunit * vel_unit).to_string()},
+        keyword_updates={"BUNIT": (bunit * vel_unit).to_string()},
     )
 
     return fits.PrimaryHDU(moment_data, header)
@@ -1536,7 +1536,7 @@ def moment_map(
         Maximum probability for consecutive positive/negative channels being
         due to chance.
     pad_channels : int
-        Number of channels by which an interval (low, upp) gets extended on both sides, resulting in (low - pad_channels, upp + pad_channels).
+        Number of channels by which an interval (lower, upper) gets extended on both sides, resulting in (lower - pad_channels, upper + pad_channels).
     comments : list
         Comments to add to the FITS header.
     vel_unit : astropy.units.quantity.Quantity
@@ -1700,7 +1700,7 @@ def pv_map(
         Maximum probability for consecutive positive/negative channels being
         due to chance.
     pad_channels : int
-        Number of channels by which an interval (low, upp) gets extended on both sides, resulting in (low - pad_channels, upp + pad_channels).
+        Number of channels by which an interval (lower, upper) gets extended on both sides, resulting in (lower - pad_channels, upper + pad_channels).
     sum_over_latitude : bool
         Default is `True`. Integrate over latitude axis (NAXIS2) for the PV map.
     vel_unit : astropy.units.quantity.Quantity

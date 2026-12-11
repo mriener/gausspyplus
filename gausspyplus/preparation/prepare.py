@@ -253,8 +253,8 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
 
         # TODO: this is just needed for the noise map -> create this later?
         self.errors = np.empty((self.data.shape[1], self.data.shape[2]))
-        y_positions = [loc[0] for loc in results["location"]]
-        x_positions = [loc[1] for loc in results["location"]]
+        y_positions = [location[0] for location in results["location"]]
+        x_positions = [location[1] for location in results["location"]]
         rms_values = [rms[0] for rms in results["error"]]
         self.errors[y_positions, x_positions] = rms_values
 

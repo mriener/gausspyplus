@@ -325,7 +325,7 @@ def test_change_header_formats():
     and the spectral axis."""
     header = make_ppv_header()
 
-    pp = change_header(header, format="pp", comments=["pp map"], dct_keys={"BUNIT": "K"})
+    pp = change_header(header, format="pp", comments=["pp map"], keyword_updates={"BUNIT": "K"})
     assert pp["NAXIS"] == 2
     assert pp["CTYPE1"] == header["CTYPE1"]
     assert pp["CTYPE2"] == header["CTYPE2"]

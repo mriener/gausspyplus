@@ -253,8 +253,8 @@ class SettingsDefault:
     pad_channels: int = field(
         default=5,
         metadata={
-            "description": "Number of channels by which an interval (low, upp) gets extended on both sides, resulting "
-            "in (low - pad_channels, upp + pad_channels). [int]",
+            "description": "Number of channels by which an interval (lower, upper) gets extended on both sides, resulting "
+            "in (lower - pad_channels, upper + pad_channels). [int]",
             "simple": False,
         },
     )

@@ -91,13 +91,13 @@ def test_get_indices_and_weights_of_valid_neighbors():
     sp.shape = (1, 5)
     # neighbor at index 3 has no fit components and must be excluded
     sp.decomposition = {"N_components": [1, 2, 3, 0, 1]}
-    indices, weights = sp._get_indices_and_weights_of_valid_neighbors(loc=(0, 2), idx=2, direction="horizontal")
+    indices, weights = sp._get_indices_and_weights_of_valid_neighbors(location=(0, 2), idx=2, direction="horizontal")
     np.testing.assert_array_equal(indices, [0, 1, 4])
     np.testing.assert_allclose(weights, [W_2, W_1, W_2])
 
     # no valid neighbor -> empty results
     sp.decomposition = {"N_components": [0, 0, 3, 0, 0]}
-    indices, weights = sp._get_indices_and_weights_of_valid_neighbors(loc=(0, 2), idx=2, direction="horizontal")
+    indices, weights = sp._get_indices_and_weights_of_valid_neighbors(location=(0, 2), idx=2, direction="horizontal")
     assert indices.size == 0
     assert weights.size == 0
 
@@ -107,7 +107,7 @@ def test_get_indices_and_weights_of_valid_neighbors_diagonal():
     sp = make_spatial_fitting()
     sp.shape = (3, 3)
     sp.decomposition = {"N_components": [1, 1, 1, 1, 1, 1, 1, 1, 1]}
-    indices, weights = sp._get_indices_and_weights_of_valid_neighbors(loc=(1, 1), idx=4, direction="diagonal_ur")
+    indices, weights = sp._get_indices_and_weights_of_valid_neighbors(location=(1, 1), idx=4, direction="diagonal_ur")
     # diagonal neighbors of the central spectrum (index 4) in a 3x3 grid: indices 2 and 6
     np.testing.assert_array_equal(indices, [2, 6])
     np.testing.assert_allclose(weights, [W_1 / np.sqrt(2), W_1 / np.sqrt(2)])
@@ -123,7 +123,7 @@ def test_check_continuity_centroids():
         "means_fit": [[10.0], [28.0, 11.0], [12.0]],
         "fwhms_fit": [[5.0], [5.0, 6.0], [5.0]],
     }
-    checks = sp._check_continuity_centroids(idx=1, loc=(0, 1))
+    checks = sp._check_continuity_centroids(idx=1, location=(0, 1))
 
     # only the horizontal direction has valid neighbors in a single-row grid
     np.testing.assert_array_equal(checks["indices_neighbors"], [0, 2])

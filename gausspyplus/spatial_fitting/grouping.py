@@ -100,13 +100,13 @@ def to_graph(parts):
     Credit: Jochen Ritzel
     https://stackoverflow.com/questions/4842613/merge-lists-that-share-common-elements
     """
-    G = networkx.Graph()
+    graph = networkx.Graph()
     for part in parts:
         # each sublist is a bunch of nodes
-        G.add_nodes_from(part)
+        graph.add_nodes_from(part)
         # it also implies a number of edges:
-        G.add_edges_from(to_edges(part))
-    return G
+        graph.add_edges_from(to_edges(part))
+    return graph
 
 
 def group_fit_solutions(
@@ -148,20 +148,20 @@ def group_fit_solutions(
 
         # also group with regards to FWHM values
 
-        lst_of_grouped_indices = []
+        grouped_indices = []
         for i in range(len(means)):
             grouped_indices_means = np.where(np.abs(means - means[i]) < mean_separation)[0]
             grouped_indices_fwhms = np.where(np.abs(fwhms - fwhms[i]) < fwhm_separation)[0]
-            ind = np.intersect1d(grouped_indices_means, grouped_indices_fwhms)
-            lst_of_grouped_indices.append(list(ind))
+            index = np.intersect1d(grouped_indices_means, grouped_indices_fwhms)
+            grouped_indices.append(list(index))
 
-        # merge all sublists from lst_of_grouped_indices that share common indices
+        # merge all sublists from grouped_indices that share common indices
 
-        G = to_graph(lst_of_grouped_indices)
-        lst = list(connected_components(G))
-        lst = [list(component) for component in lst]
+        graph = to_graph(grouped_indices)
+        component_groups = list(connected_components(graph))
+        component_groups = [list(component) for component in component_groups]
 
-        for sublst in lst:
+        for sublst in component_groups:
             key = f"{len(fit_components) + 1}"
             fit_components[key] = {
                 "amps": amps[sublst],

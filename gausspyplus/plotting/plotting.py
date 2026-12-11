@@ -78,13 +78,13 @@ def shifted_colormap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
         ]
     )
 
-    for ri, si in zip(reg_index, shift_index, strict=True):
-        r, g, b, a = cmap(ri)
+    for regular_index, shifted_index in zip(reg_index, shift_index, strict=True):
+        r, g, b, a = cmap(regular_index)
 
-        cdict["red"].append((si, r, r))
-        cdict["green"].append((si, g, g))
-        cdict["blue"].append((si, b, b))
-        cdict["alpha"].append((si, a, a))
+        cdict["red"].append((shifted_index, r, r))
+        cdict["green"].append((shifted_index, g, g))
+        cdict["blue"].append((shifted_index, b, b))
+        cdict["alpha"].append((shifted_index, a, a))
 
     newcmap = matplotlib.colors.LinearSegmentedColormap(name, cdict)
     matplotlib.colormaps.register(newcmap, force=True)
@@ -154,10 +154,10 @@ def _get_list_indices(
 
 def _plot_signal_ranges(ax, spectrum, spectral_channels, signal_ranges):
     if signal_ranges and spectrum.signal_intervals is not None:
-        for low, upp in spectrum.signal_intervals:
+        for lower, upper in spectrum.signal_intervals:
             ax.axvspan(
-                spectral_channels[low],
-                spectral_channels[upp - 1],
+                spectral_channels[lower],
+                spectral_channels[upper - 1],
                 alpha=0.1,
                 color="indianred",
             )

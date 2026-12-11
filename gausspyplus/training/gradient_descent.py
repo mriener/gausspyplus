@@ -114,29 +114,29 @@ def objective_function(
     values = {key: value for key, value in values.items() if key != "frame"}
 
     # Construct iterator of dictionaries of keywords for multi-processing
-    mp_params = iter(
+    example_kwargs = iter(
         [dict(list(values.items()) + list({"j": j}.items())) for j in range(len(training_data["data_list"]))]
     )
 
     # Multiprocessing code
     ncpus = multiprocessing.cpu_count()
-    p = multiprocessing.Pool(ncpus, init_worker)
+    pool = multiprocessing.Pool(ncpus, init_worker)
     if verbose:
         print("N CPUs: ", ncpus)
 
     try:
-        mp_results = p.map(single_training_example, mp_params)
+        example_results = pool.map(single_training_example, example_kwargs)
 
     except KeyboardInterrupt:
         print("KeyboardInterrupt... quitting.")
-        p.terminate()
+        pool.terminate()
         quit()
 
-    p.close()
-    del p
+    pool.close()
+    del pool
 
-    Nc, Ng, Nt = np.array(mp_results).sum(0)
-    accuracy = 2.0 * Nc / (Ng + Nt)  # Cumulative accuracy
+    n_correct, n_guesses, n_true = np.array(example_results).sum(0)
+    accuracy = 2.0 * n_correct / (n_guesses + n_true)  # Cumulative accuracy
 
     return -np.log(accuracy)
 
@@ -185,7 +185,7 @@ def train(
     MAD = mean absolute difference
     eps = 'epsilson; finite offset for computing derivatives in gradient'
     learning_rate
-    p = 'Momentum value'
+    momentum_value = ...
     window_size = trailing window size to determine convergence,
     iterations_for_convergence = number of continuous iterations within threshold tolerence required to
                                  achieve convergence

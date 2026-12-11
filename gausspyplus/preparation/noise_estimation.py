@@ -108,7 +108,7 @@ def determine_peaks(
     # TODO: rename peak to peak_type
     amp_threshold = 0 if amp_threshold is None else amp_threshold
     peak_intervals = _determine_peak_intervals(spectrum, peak=peak)
-    maximum_value_in_peak_interval = np.array([np.abs(spectrum[low:upp]).max() for low, upp in peak_intervals])
+    maximum_value_in_peak_interval = np.array([np.abs(spectrum[lower:upper]).max() for lower, upper in peak_intervals])
     exceeds_threshold = maximum_value_in_peak_interval > abs(amp_threshold)
     maximum_intensity_in_group = maximum_value_in_peak_interval[exceeds_threshold]
     peak_intervals = np.array(
@@ -150,9 +150,9 @@ def mask_channels(
     Parameters
     ----------
     n_channels : Number of spectral channels.
-    ranges : List of intervals [(low, upp), ...].
-    pad_channels : Number of channels by which an interval (low, upp) gets extended on both sides,
-        resulting in (low - pad_channels, upp + pad_channels).
+    ranges : List of intervals [(lower, upper), ...].
+    pad_channels : Number of channels by which an interval (lower, upper) gets extended on both sides,
+        resulting in (lower - pad_channels, upper + pad_channels).
     remove_intervals : Nested list containing info about ranges of the spectrum that should be masked out.
 
     Returns

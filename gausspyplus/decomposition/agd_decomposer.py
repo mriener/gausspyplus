@@ -25,13 +25,13 @@ from gausspyplus.decomposition.gaussian_functions import (
 from gausspyplus.utils.output import say
 
 
-def _create_fitmask(size: int, offsets_i: np.ndarray, di: np.ndarray) -> np.ndarray:
+def _create_fitmask(size: int, component_offsets: np.ndarray, half_widths: np.ndarray) -> np.ndarray:
     """Return valid domain for intermediate fit in d2/dx2 space.
 
     fitmask = (0,1)
     """
     fitmask = np.zeros(size)
-    for offset, d in zip(offsets_i, di, strict=True):
+    for offset, d in zip(component_offsets, half_widths, strict=True):
         fitmask[int(offset - d) : int(offset + d)] = 1
     return fitmask.astype(bool)
 
@@ -139,10 +139,10 @@ def _initial_guess(
     indices_of_offsets = np.flatnonzero(np.abs(np.diff(np.sign(u3))) * mask)  # Index offsets
     fvel = interp1d(np.arange(len(vel)), vel)  # Converts from index -> x domain
     offsets = fvel(indices_of_offsets + 0.5)  # Velocity offsets
-    N_components = len(offsets)
-    say(f"Components found for alpha={alpha}: {N_components}", verbose=verbose)
+    n_components = len(offsets)
+    say(f"Components found for alpha={alpha}: {n_components}", verbose=verbose)
 
-    if not N_components:
+    if not n_components:
         amps, offsets, fwhms = [], [], []
     else:
         # Find Relative widths, then measure peak-to-inflection distance for sharpest peak
@@ -151,7 +151,7 @@ def _initial_guess(
         amps = data[indices_of_offsets]
 
         # Attempt deblending. If Deblending results in all non-negative answers, keep.
-        FF_matrix = np.zeros((N_components, N_components))
+        FF_matrix = np.zeros((n_components, n_components))
         for i in range(FF_matrix.shape[0]):
             for j in range(FF_matrix.shape[1]):
                 FF_matrix[i, j] = np.exp(
@@ -168,7 +168,7 @@ def _initial_guess(
         "u2": u2,
         "thresh2": thresh2,
         "thresh": thresh,
-        "N_components": N_components,
+        "N_components": n_components,
     }
 
 
@@ -243,8 +243,8 @@ def AGD(
             # `fitmask` is a collection of windows around the list of phase-one components
             fitmask = _create_fitmask(
                 size=len(vel),
-                offsets_i=v_to_i(agd_phase1["means"]),
-                di=agd_phase1["fwhms"] / dv / CONVERSION_STD_TO_FWHM * 0.9,
+                component_offsets=v_to_i(agd_phase1["means"]),
+                half_widths=agd_phase1["fwhms"] / dv / CONVERSION_STD_TO_FWHM * 0.9,
             )
 
             # Error function for intermediate optimization

@@ -176,7 +176,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         filename = f'{self.filename_in}{"" if self.suffix is None else self.suffix}_fit_ini.pickle'
         pathname = self.decomp_dirname / filename
 
-        dct_initial_guesses = {
+        initial_guesses = {
             key: self.decomposition[key]
             for key in [
                 "N_components_initial",
@@ -187,13 +187,13 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         }
 
         with open(pathname, "wb") as pickle_file:
-            pickle.dump(dct_initial_guesses, pickle_file, protocol=2)
+            pickle.dump(initial_guesses, pickle_file, protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)
 
     def save_final_results(self):
         say("\npickle dump GaussPy final results...", logger=self.logger)
 
-        dct_gausspy_settings = {
+        gausspy_settings = {
             "two_phase": self.two_phase_decomposition,
             "alpha1": self.alpha1,
             "snr1_thresh": self.snr_thresh,
@@ -201,9 +201,9 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         }
 
         if self.two_phase_decomposition:
-            dct_gausspy_settings["alpha2"] = self.alpha2
+            gausspy_settings["alpha2"] = self.alpha2
 
-        dct_final_guesses = {
+        final_guesses = {
             key: self.decomposition[key]
             for key in [
                 "index_fit",
@@ -224,12 +224,12 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
             ]
         }
 
-        dct_final_guesses["gausspy_settings"] = dct_gausspy_settings
+        final_guesses["gausspy_settings"] = gausspy_settings
 
-        dct_final_guesses["improve_fit_settings"] = self.fitting
+        final_guesses["improve_fit_settings"] = self.fitting
 
         filename = f'{self.filename_in}{"" if self.suffix is None else self.suffix}_fit_fin.pickle'
         pathname = self.decomp_dirname / filename
         with open(pathname, "wb") as pickle_file:
-            pickle.dump(dct_final_guesses, pickle_file, protocol=2)
+            pickle.dump(final_guesses, pickle_file, protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)

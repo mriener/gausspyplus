@@ -129,16 +129,16 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
 
     def _prepare_training_set(self, results):
         return {
-            "data_list": [fit.intensity_values for fit in results],
-            "location": [fit.position_yx for fit in results],
-            "index": [fit.index for fit in results],
+            "data_list": [spectrum.intensity_values for spectrum in results],
+            "location": [spectrum.position_yx for spectrum in results],
+            "index": [spectrum.index for spectrum in results],
             # TODO: Change rms from list of list to single value
-            "error": [[fit.rms_noise] for fit in results],
-            "best_fit_rchi2": [fit.reduced_chi2_value for fit in results],
-            "amplitudes": [fit.amplitude_values for fit in results],
-            "fwhms": [fit.fwhm_values for fit in results],
-            "means": [fit.mean_values for fit in results],
-            "signal_ranges": [fit.signal_intervals for fit in results],
+            "error": [[spectrum.rms_noise] for spectrum in results],
+            "best_fit_rchi2": [spectrum.reduced_chi2_value for spectrum in results],
+            "amplitudes": [spectrum.amplitude_values for spectrum in results],
+            "fwhms": [spectrum.fwhm_values for spectrum in results],
+            "means": [spectrum.mean_values for spectrum in results],
+            "signal_ranges": [spectrum.signal_intervals for spectrum in results],
             "x_values": self.channels,
             "header": self.header,
         }

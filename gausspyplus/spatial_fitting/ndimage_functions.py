@@ -21,13 +21,13 @@ def weighted_median(data):
     if data.size == 0:
         return central_value
 
-    s_data, s_weights = map(np.array, zip(*sorted(zip(data, weights, strict=True)), strict=True))
-    midpoint = 0.5 * sum(s_weights)
+    sorted_data, sorted_weights = map(np.array, zip(*sorted(zip(data, weights, strict=True)), strict=True))
+    midpoint = 0.5 * sum(sorted_weights)
     if any(weights > midpoint):
         return (data[weights == np.max(weights)])[0]
-    cs_weights = np.cumsum(s_weights)
-    idx = np.where(cs_weights <= midpoint)[0][-1]
-    return np.mean(s_data[idx : idx + 2]) if cs_weights[idx] == midpoint else s_data[idx + 1]
+    cumulative_weights = np.cumsum(sorted_weights)
+    idx = np.where(cumulative_weights <= midpoint)[0][-1]
+    return np.mean(sorted_data[idx : idx + 2]) if cumulative_weights[idx] == midpoint else sorted_data[idx + 1]
 
 
 def number_of_component_jumps(values: np.ndarray, max_jump_comps: int) -> float:

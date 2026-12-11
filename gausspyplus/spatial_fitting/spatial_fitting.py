@@ -170,8 +170,8 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             )
         )
 
-        for idx, loc in enumerate(self.location):
-            if loc not in locations:
+        for idx, location in enumerate(self.location):
+            if location not in locations:
                 self.nan_mask[idx] = np.nan
 
     def _info_text(self, refit=False):
@@ -1365,10 +1365,10 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         # set limits for fit parameters
         params, params_min, params_max = [], [], []
         for key in ["amp", "fwhm", "mean"]:
-            for nr in fit_components:
-                params.append(fit_components[nr][f"{key}_ini"])
-                params_min.append(fit_components[nr][f"{key}_bounds"][0])
-                params_max.append(fit_components[nr][f"{key}_bounds"][1])
+            for component_key in fit_components:
+                params.append(fit_components[component_key][f"{key}_ini"])
+                params_min.append(fit_components[component_key][f"{key}_bounds"][0])
+                params_max.append(fit_components[component_key][f"{key}_bounds"][1])
 
         # get new best fit
         model = get_best_fit_model(
@@ -1516,9 +1516,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             "diagonal_ur": dict(diagonal),
         }
 
-    def _get_indices_and_weights_of_valid_neighbors(self, loc, idx, direction):
+    def _get_indices_and_weights_of_valid_neighbors(self, location, idx, direction):
         indices_neighbors_and_center = get_neighbors(
-            location=loc,
+            location=location,
             exclude_location=False,
             shape=self.shape,
             n_neighbors=2,
@@ -1536,13 +1536,13 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             ),
         )
 
-    def _check_continuity_centroids(self, idx: int, loc: tuple) -> dict:
+    def _check_continuity_centroids(self, idx: int, location: tuple) -> dict:
         """Check for coherence of centroid positions of neighboring spectra.
 
         See Sect. 3.3.2. and Fig. 10 in Riener+ 2019 for more details.
 
         :param idx: Index ('index_fit' keyword) of the central spectrum.
-        :param loc: Location (ypos, xpos) of the central spectrum.
+        :param location: Location (ypos, xpos) of the central spectrum.
         :return: Dictionary containing results of the spatial coherence check for neighboring centroid positions.
         """
 
@@ -1552,7 +1552,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             (
                 indices_neighbors,
                 weights_neighbors,
-            ) = self._get_indices_and_weights_of_valid_neighbors(loc, idx, direction)
+            ) = self._get_indices_and_weights_of_valid_neighbors(location, idx, direction)
 
             if len(indices_neighbors) == 0:
                 spatial_coherence_checks_per_direction[direction] = {
@@ -1646,11 +1646,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             self.indices_all = np.array(self.decomposition["index_fit"])[~self.nan_mask]
         self.locations_all = np.take(np.array(self.location), self.indices_all, axis=0)
 
-        for i, loc in tqdm(zip(self.indices_all, self.locations_all, strict=True)):
+        for i, location in tqdm(zip(self.indices_all, self.locations_all, strict=True)):
             indices_neighbors_total = np.array([])
             for direction in self.weights:
                 indices_neighbors = get_neighbors(
-                    location=loc,
+                    location=location,
                     exclude_location=True,
                     shape=self.shape,
                     n_neighbors=2,
@@ -1705,7 +1705,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         indices_neighbors = []
         spatial_coherence_refit_requirements = self._check_for_required_components(
             idx=index,
-            spatial_coherence_checks=self._check_continuity_centroids(idx=index, loc=self.locations_refit[i]),
+            spatial_coherence_checks=self._check_continuity_centroids(idx=index, location=self.locations_refit[i]),
         )
 
         if self._finalize:

@@ -198,13 +198,15 @@ def _check_params_fit(
             quality_control.append(4)
             continue
 
-        if spectrum.signal_intervals and not any(low <= offset <= upp for low, upp in spectrum.signal_intervals):
-            low, upp = get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
+        if spectrum.signal_intervals and not any(
+            lower <= offset <= upper for lower, upper in spectrum.signal_intervals
+        ):
+            lower, upper = get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
 
             if not check_if_intervals_contain_signal(
                 spectrum=spectrum.intensity_values,
                 rms=spectrum.rms_noise,
-                ranges=[(low, upp)],
+                ranges=[(lower, upper)],
                 snr=settings.snr,
                 significance=settings.significance,
             ):
@@ -338,9 +340,9 @@ def _replace_gaussian_with_two_new_ones(
 
     # Search for residual peaks in new residual
 
-    for low, upp in zip([idx_low_residual, int(offset)], [int(offset), idx_upp_residual], strict=True):
+    for lower, upper in zip([idx_low_residual, int(offset)], [int(offset), idx_upp_residual], strict=True):
         amp_guesses, fwhm_guesses, offset_guesses = _get_initial_guesses(
-            residual=residual[low:upp],
+            residual=residual[lower:upper],
             rms=spectrum.rms_noise,
             snr=snr,
             significance=significance,
@@ -354,7 +356,7 @@ def _replace_gaussian_with_two_new_ones(
         idx_max = np.argmax(amp_guesses)
         amps_fit.append(amp_guesses[idx_max])
         fwhms_fit.append(fwhm_guesses[idx_max])
-        offsets_fit.append(offset_guesses[idx_max] + low)
+        offsets_fit.append(offset_guesses[idx_max] + lower)
 
     return amps_fit + fwhms_fit + offsets_fit
 
