@@ -277,17 +277,8 @@ def test_save_as_pickled_file_naming(tmp_path):
     assert (directory / "cube-training_set-100_spectra_test.pickle").exists()
 
 
-def test_decompose_spectra_serial(tmp_path, monkeypatch):
-    """End-to-end training-set generation on the synthetic cube: every spectrum
-    is decomposed and the aggregated training set is pickled."""
-    monkeypatch.setattr(
-        "gausspyplus.parallel_processing.parallel_processing._mp_context", SimpleNamespace(Pool=SerialPool)
-    )
-    training_set = make_training_set(tmp_path)
-    training_set.use_all = True
-    training_set.decompose_spectra()
-
-    path = tmp_path / "gpy_training" / f"cube-training_set-{NY * NX}_spectra.pickle"
+def _assert_recovered_training_set(path):
+    """Assert the pickled training set contains all spectra with their truth parameters."""
     with open(path, "rb") as file:
         training_set_out = pickle.load(file)
 
@@ -307,3 +298,32 @@ def test_decompose_spectra_serial(tmp_path, monkeypatch):
         np.testing.assert_allclose(amplitudes, [LINE_AMP], rtol=RTOL_FIT)
         np.testing.assert_allclose(means, [LINE_MEAN - 10.0 * location[1]], rtol=RTOL_FIT)
         np.testing.assert_allclose(fwhms, [LINE_FWHM], rtol=2 * RTOL_FIT)
+
+
+def test_decompose_spectra_serial(tmp_path, monkeypatch):
+    """End-to-end training-set generation on the synthetic cube: every spectrum
+    is decomposed and the aggregated training set is pickled."""
+    monkeypatch.setattr(
+        "gausspyplus.parallel_processing.parallel_processing._mp_context", SimpleNamespace(Pool=SerialPool)
+    )
+    training_set = make_training_set(tmp_path)
+    training_set.use_all = True
+    training_set.decompose_spectra()
+
+    _assert_recovered_training_set(tmp_path / "gpy_training" / f"cube-training_set-{NY * NX}_spectra.pickle")
+
+
+def test_decompose_spectra_pool(tmp_path):
+    """End-to-end training-set generation through a real process pool: the
+    fork context hands the module state set by the parent to the workers.
+
+    Skipped where the operating system denies the semaphores the pool needs.
+    """
+    training_set = make_training_set(tmp_path, use_ncpus=2)
+    training_set.use_all = True
+    try:
+        training_set.decompose_spectra()
+    except PermissionError:
+        pytest.skip("process pools are unavailable in this environment")
+
+    _assert_recovered_training_set(tmp_path / "gpy_training" / f"cube-training_set-{NY * NX}_spectra.pickle")

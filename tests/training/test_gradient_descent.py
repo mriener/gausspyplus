@@ -149,6 +149,21 @@ def test_objective_function_perfect_accuracy(monkeypatch):
     assert obj == pytest.approx(0.0, abs=1e-12)
 
 
+def test_objective_function_perfect_accuracy_pool():
+    """All components matched through a real process pool: the workers
+    receive their training examples as pickled arguments, so the objective
+    value matches the serial computation.
+
+    Skipped where the operating system denies the semaphores the pool needs.
+    """
+    training_set = make_training_set_dict()
+    try:
+        obj = objective_function(**_objective_arguments(training_set, ALPHA_RECOVERING))
+    except PermissionError:
+        pytest.skip("process pools are unavailable in this environment")
+    assert obj == pytest.approx(0.0, abs=1e-12)
+
+
 def test_objective_function_partial_accuracy(monkeypatch):
     """One of two truth components matched: the objective value is -log(2/3).
 
