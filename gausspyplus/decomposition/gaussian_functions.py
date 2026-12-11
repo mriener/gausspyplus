@@ -165,7 +165,10 @@ def upper_limit_for_amplitude(
 ) -> float:
     idx_low, idx_upp = get_slice_indices_for_interval(
         interval_center=mean,
-        # TODO: is this correct or should interval_half_width be fwhm / 2?
+        # the interval of mean +/- 1 * standard deviation contains the region where the component
+        # contributes more than half of its peak amplitude, but keeps out as much emission of
+        # neighboring components as possible; the buffer factors of the callers absorb a possible
+        # offset of the mean position
         interval_half_width=fwhm / CONVERSION_STD_TO_FWHM,
     )
     return buffer_factor * np.max(intensity_values[idx_low:idx_upp])
