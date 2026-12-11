@@ -12,3 +12,15 @@ repos:
         entry: uv run black --
         language: system
         types: [python]
+    -   id: local-ci
+        name: local CI gates
+        # Runs the CI stand-in (black, full pytest, license check,
+        # vulnerability audit on both lock resolution pairs) before every
+        # push. Bypass with --no-verify; bypassed pushes still get checked
+        # by the CI matrix. Install once per clone with:
+        #   uv run pre-commit install --hook-type pre-push
+        entry: scripts/local-ci.sh
+        language: system
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
