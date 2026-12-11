@@ -195,7 +195,7 @@ def test_get_table_rows(tmp_path):
     """Rows contain the physical quantities derived from the fit parameters."""
     finalize = make_finalized(tmp_path)
 
-    rows = [row_as_dict(row) for row in finalize.get_table_rows(idx=1, j=0)]
+    rows = [row_as_dict(row) for row in finalize.get_table_rows(idx=1)]
     assert len(rows) == 2
     first, second = rows
     assert first["x_pos"] == 1 and first["y_pos"] == 1
@@ -218,17 +218,17 @@ def test_get_table_rows(tmp_path):
     assert first["flag_centroid"] == 1 and second["flag_centroid"] == 1
 
     # masked spectra and the ncomps_max cap yield no rows
-    assert finalize.get_table_rows(idx=2, j=1) == []
+    assert finalize.get_table_rows(idx=2) == []
     finalize.ncomps_max = 1
-    assert finalize.get_table_rows(idx=1, j=0) == []
+    assert finalize.get_table_rows(idx=1) == []
 
 
 def test_get_table_rows_main_beam_efficiency(tmp_path):
     """A main-beam efficiency scales amplitudes, errors, and integrated intensudes."""
     finalize = make_finalized(tmp_path)
-    row_before = row_as_dict(finalize.get_table_rows(idx=0, j=0)[0])
+    row_before = row_as_dict(finalize.get_table_rows(idx=0)[0])
     finalize.main_beam_efficiency = 0.5
-    row_after = row_as_dict(finalize.get_table_rows(idx=0, j=0)[0])
+    row_after = row_as_dict(finalize.get_table_rows(idx=0)[0])
     np.testing.assert_allclose(row_after["amp"], 2 * row_before["amp"], rtol=RTOL_CLOSE)
     np.testing.assert_allclose(row_after["rms"], 2 * row_before["rms"], rtol=RTOL_CLOSE)
     np.testing.assert_allclose(row_after["int_tot"], 2 * row_before["int_tot"], rtol=RTOL_CLOSE)
@@ -384,8 +384,8 @@ def test_finalize_dct(tmp_path):
     finalize.path_to_pickle_file = path_to_pickle_file
     finalize.path_to_decomp_file = path_to_decomp_file
     finalize.vel_unit = u.km / u.s
-    # the spatial refitting runs serially (its stage settings come from dct_params)
-    finalize.dct_params = {"use_ncpus": 1}
+    # the spatial refitting runs serially (its stage settings come from spatial_fitting_params)
+    finalize.spatial_fitting_params = {"use_ncpus": 1}
 
     finalize.finalize_dct()
 

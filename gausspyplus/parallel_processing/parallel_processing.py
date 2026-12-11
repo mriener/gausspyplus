@@ -104,7 +104,7 @@ def decompose_training_set_spectrum(i):
 
 
 def make_table(i):
-    return Finalize.get_table_rows(self=worker_params[0], idx=worker_data[i], j=i)
+    return Finalize.get_table_rows(self=worker_params[0], idx=worker_data[i])
 
 
 def parallel_process(array, function, n_jobs=16, use_kwargs=False, front_num=3):

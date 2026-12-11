@@ -54,7 +54,7 @@ class Finalize(BaseChecks):
         self.dirpath_table = None
         self.fin_filename = fin_filename
 
-        self.dct_params = None
+        self.spatial_fitting_params = None
         self.config_file = config_file
         self.ncomps_max = None
 
@@ -112,20 +112,20 @@ class Finalize(BaseChecks):
     def finalize_dct(self):
         self.check_settings()
         self.initialize()
-        sp = SpatialFitting(config_file=self.config_file)
-        if self.dct_params is not None:
-            for key, value in self.dct_params.items():
+        spatial_fitting = SpatialFitting(config_file=self.config_file)
+        if self.spatial_fitting_params is not None:
+            for key, value in self.spatial_fitting_params.items():
                 try:
-                    setattr(sp, key, value)
+                    setattr(spatial_fitting, key, value)
                 except ValueError:
-                    raise Exception(f"Could not parse parameter {key} from dct_params") from None
+                    raise Exception(f"Could not parse parameter {key} from spatial_fitting_params") from None
 
         # TODO: remove log_output or implement logger?
-        sp.log_output = False
-        sp.path_to_pickle_file = self.path_to_pickle_file
-        sp.path_to_decomp_file = self.path_to_decomp_file
+        spatial_fitting.log_output = False
+        spatial_fitting.path_to_pickle_file = self.path_to_pickle_file
+        spatial_fitting.path_to_decomp_file = self.path_to_decomp_file
 
-        results_list = sp.finalize()
+        results_list = spatial_fitting.finalize()
 
         list_means_interval, list_n_centroids = ([{} for _ in range(self.length)] for _ in range(2))
 
@@ -138,9 +138,9 @@ class Finalize(BaseChecks):
             list_means_interval[index] = means_interval
             list_n_centroids[index] = n_centroids
 
-        self.decomposition["broad"] = sp.mask_broad_flagged
-        self.decomposition["ncomps_wmedian"] = sp.ncomps_wmedian
-        self.decomposition["ncomps_jumps"] = sp.ncomps_jumps
+        self.decomposition["broad"] = spatial_fitting.mask_broad_flagged
+        self.decomposition["ncomps_wmedian"] = spatial_fitting.ncomps_wmedian
+        self.decomposition["ncomps_jumps"] = spatial_fitting.ncomps_jumps
         self.decomposition["means_interval"] = list_means_interval
         self.decomposition["n_centroids"] = list_n_centroids
 
@@ -170,7 +170,7 @@ class Finalize(BaseChecks):
 
         return flag
 
-    def get_table_rows(self, idx, j):
+    def get_table_rows(self, idx):
         rows = []
         ncomps = self.decomposition["N_components"][idx]
 
@@ -184,9 +184,9 @@ class Finalize(BaseChecks):
         fit_amps = self.decomposition["amplitudes_fit"][idx]
         fit_fwhms = self.decomposition["fwhms_fit"][idx]
         fit_means = self.decomposition["means_fit"][idx]
-        fit_e_amps = self.decomposition["amplitudes_fit_err"][idx]
-        fit_e_fwhms = self.decomposition["fwhms_fit_err"][idx]
-        fit_e_means = self.decomposition["means_fit_err"][idx]
+        fit_amps_err = self.decomposition["amplitudes_fit_err"][idx]
+        fit_fwhms_err = self.decomposition["fwhms_fit_err"][idx]
+        fit_means_err = self.decomposition["means_fit_err"][idx]
         error = self.pickled_data["error"][idx][0]
 
         residual = spectrum - multi_component_gaussian_model(
@@ -223,23 +223,23 @@ class Finalize(BaseChecks):
         x_wcs, y_wcs, z_wcs = self.wcs.wcs_pix2world(xi, yi, np.array(fit_means), 0)
 
         velocities = z_wcs * self.to_unit
-        e_velocities = np.array(fit_e_means) * self.velocity_increment
+        velocities_err = np.array(fit_means_err) * self.velocity_increment
         vel_disps = (np.array(fit_fwhms) / CONVERSION_STD_TO_FWHM) * self.velocity_increment
-        e_vel_disps = (np.array(fit_e_fwhms) / CONVERSION_STD_TO_FWHM) * self.velocity_increment
+        vel_disps_err = (np.array(fit_fwhms_err) / CONVERSION_STD_TO_FWHM) * self.velocity_increment
 
         amplitudes = np.array(fit_amps)
-        e_amplitudes = np.array(fit_e_amps)
+        amplitudes_err = np.array(fit_amps_err)
 
         if self.main_beam_efficiency is not None:
             amplitudes /= self.main_beam_efficiency
-            e_amplitudes /= self.main_beam_efficiency
+            amplitudes_err /= self.main_beam_efficiency
             error /= self.main_beam_efficiency
 
         integrated_intensity = area_of_gaussian(amp=amplitudes, fwhm=np.array(fit_fwhms) * self.velocity_increment)
-        fit_fwhms_plus_error = np.array(fit_fwhms) + np.array(fit_e_fwhms)
-        e_integrated_intensity = (
+        fit_fwhms_plus_error = np.array(fit_fwhms) + np.array(fit_fwhms_err)
+        integrated_intensity_err = (
             area_of_gaussian(
-                amp=amplitudes + e_amplitudes,
+                amp=amplitudes + amplitudes_err,
                 fwhm=fit_fwhms_plus_error * self.velocity_increment,
             )
             - integrated_intensity
@@ -252,13 +252,13 @@ class Finalize(BaseChecks):
                 x_wcs[0],
                 y_wcs[0],
                 amplitudes[i],
-                e_amplitudes[i],
+                amplitudes_err[i],
                 velocities[i],
-                e_velocities[i],
+                velocities_err[i],
                 vel_disps[i],
-                e_vel_disps[i],
+                vel_disps_err[i],
                 integrated_intensity[i],
-                e_integrated_intensity[i],
+                integrated_intensity_err[i],
                 error,
                 pvalue,
                 aicc,
