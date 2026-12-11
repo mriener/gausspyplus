@@ -1331,7 +1331,7 @@ def _clip_noise_below_threshold(
                 ypos, xpos = locations[i]
                 noise_map[ypos, xpos] = rms
 
-    for _idx, (y, x) in enumerate(locations):
+    for y, x in locations:
         spectrum = data[:, y, x]
         noise = noise_map[y, x]
         spectrum = spectrum - snr * noise
