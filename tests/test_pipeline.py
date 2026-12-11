@@ -184,23 +184,23 @@ def test_pipeline(field, data_path, results_dir):
     assert all(np.all(np.asarray(fwhms) > 0) for fwhms in decomposed_gplus["fwhms_fit"] if fwhms is not None)
 
     # Stage 4: spatial fitting phase 1 (flag-driven refits)
-    sp = SpatialFitting()
-    sp.path_to_pickle_file = str(workdir / "gpy_prepared" / f"{stem}.pickle")
-    sp.path_to_decomp_file = str(workdir / "gpy_decomposed" / f"{stem}_g+_fit_fin.pickle")
-    sp.refit_blended = True
-    sp.refit_neg_res_peak = True
-    sp.refit_broad = True
-    sp.flag_residual = True
-    sp.refit_residual = True
-    sp.refit_ncomps = True
-    sp.use_ncpus = 1
-    sp.log_output = False
-    sp.verbose = False
-    sp.spatial_fitting()
+    stage = SpatialFitting()
+    stage.path_to_pickle_file = str(workdir / "gpy_prepared" / f"{stem}.pickle")
+    stage.path_to_decomp_file = str(workdir / "gpy_decomposed" / f"{stem}_g+_fit_fin.pickle")
+    stage.refit_blended = True
+    stage.refit_neg_res_peak = True
+    stage.refit_broad = True
+    stage.flag_residual = True
+    stage.refit_residual = True
+    stage.refit_ncomps = True
+    stage.use_ncpus = 1
+    stage.log_output = False
+    stage.verbose = False
+    stage.spatial_fitting()
     fitted_p1 = load_pickle(workdir / "gpy_decomposed" / f"{stem}_g+_fit_fin_sf-p1.pickle")
 
     exp = expected["sf1"]
-    assert_count(sp.refitting_iteration, exp[0], tol=2, msg=f"{field}: sf1 refitting_iteration")
+    assert_count(stage.refitting_iteration, exp[0], tol=2, msg=f"{field}: sf1 refitting_iteration")
     assert_count(sum_flat(fitted_p1["N_components"]), exp[1], tol=2, msg=f"{field}: sf1 components")
     # One degenerate spectrum (5x5 spectrum 21 == 10x10 spectrum 96) refits
     # to genuinely different solutions per CPU architecture (~14 channels of
@@ -229,22 +229,22 @@ def test_pipeline(field, data_path, results_dir):
     assert all(np.all(np.asarray(fwhms) > 0) for fwhms in fitted_p1["fwhms_fit"] if fwhms is not None)
 
     # Stage 5: spatial fitting phase 2 (continuity)
-    sp = SpatialFitting()
-    sp.path_to_pickle_file = str(workdir / "gpy_prepared" / f"{stem}.pickle")
-    sp.path_to_decomp_file = str(workdir / "gpy_decomposed" / f"{stem}_g+_fit_fin_sf-p1.pickle")
-    sp.refit_blended = False
-    sp.refit_neg_res_peak = False
-    sp.refit_broad = False
-    sp.refit_residual = False
-    sp.refit_ncomps = True
-    sp.use_ncpus = 1
-    sp.log_output = False
-    sp.verbose = False
-    sp.spatial_fitting(continuity=True)
+    stage = SpatialFitting()
+    stage.path_to_pickle_file = str(workdir / "gpy_prepared" / f"{stem}.pickle")
+    stage.path_to_decomp_file = str(workdir / "gpy_decomposed" / f"{stem}_g+_fit_fin_sf-p1.pickle")
+    stage.refit_blended = False
+    stage.refit_neg_res_peak = False
+    stage.refit_broad = False
+    stage.refit_residual = False
+    stage.refit_ncomps = True
+    stage.use_ncpus = 1
+    stage.log_output = False
+    stage.verbose = False
+    stage.spatial_fitting(continuity=True)
     fitted_p2 = load_pickle(workdir / "gpy_decomposed" / f"{stem}_g+_fit_fin_sf-p2.pickle")
 
     exp = expected["sf2"]
-    assert_count(sp.refitting_iteration, exp[0], tol=2, msg=f"{field}: sf2 refitting_iteration")
+    assert_count(stage.refitting_iteration, exp[0], tol=2, msg=f"{field}: sf2 refitting_iteration")
     assert_count(sum_flat(fitted_p2["N_components"]), exp[1], tol=2, msg=f"{field}: sf2 components")
     assert_close(
         [sum_nested(fitted_p2["fwhms_fit"])],

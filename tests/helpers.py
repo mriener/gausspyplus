@@ -384,18 +384,18 @@ def make_spatial_fitting_stage(tmp_path, phase_two=False, **field_kwargs):
     dump_pickle(data, tmp_path / "cube.pickle")
     dump_pickle(decomposition, dir_decomp / "gpy_decomp.pickle")
 
-    sp = SpatialFitting()
-    sp.path_to_pickle_file = tmp_path / "cube.pickle"
-    sp.path_to_decomp_file = dir_decomp / "gpy_decomp.pickle"
-    sp.use_ncpus = 1
-    sp.log_output = False
-    sp.phase_two = phase_two
-    return sp
+    stage = SpatialFitting()
+    stage.path_to_pickle_file = tmp_path / "cube.pickle"
+    stage.path_to_decomp_file = dir_decomp / "gpy_decomp.pickle"
+    stage.use_ncpus = 1
+    stage.log_output = False
+    stage.phase_two = phase_two
+    return stage
 
 
-def initialize_stage(sp):
+def initialize_stage(stage):
     """Run the private set-up routines of a constructed stage and return it."""
-    sp._check_settings()
-    sp._initialize()
-    sp._getting_ready()
-    return sp
+    stage._check_settings()
+    stage._initialize()
+    stage._getting_ready()
+    return stage
