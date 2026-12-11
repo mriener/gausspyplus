@@ -336,36 +336,3 @@ def calculate_average_rms_noise(
             break
     pbar.close()
     return np.nanmean(sampled_rms_noise_values)
-
-
-if __name__ == "__main__":
-    # TODO: check if spectrum contains neighboring values with the exact same value (problem for gausspy)
-    # for testing
-    from astropy.io import fits
-
-    ROOT = Path(__file__).resolve().parents[1]
-    data = fits.getdata(ROOT / "data" / "grs-test_field.fits")
-    # spectrum = data[:, 26, 8]
-    # results = determine_peaks(spectrum, amp_threshold=0.4)
-    spectrum = data[:, 31, 40]
-
-    # spectrum = np.empty(0)
-    # result = get_rms_noise(spectrum)
-    result = determine_noise(spectrum)
-    print(result)
-
-    # time_new = timeit(lambda: get_rms_noise(spectrum), number=10000)
-    # print(f'{time_new=}')
-    # time_old = timeit(lambda: _determine_valid_noise_channels_and_calculate_rms_noise(spectrum), number=10000)
-    # print(f'{time_old=}, {time_new=}')
-    # results = get_rms_noise(spectrum)
-    # print(results)
-
-    # %timeit -r 10 determine_peaks(spectrum)
-    # 363 µs ± 11.8 µs per loop (mean ± std. dev. of 10 runs, 1000 loops each)
-    # %timeit -r 10 _determine_peaks(spectrum)
-    # 419 µs ± 12.3 µs per loop (mean ± std. dev. of 10 runs, 1000 loops each)
-
-    # %timeit -r 10 _determine_valid_noise_channels_and_calculate_rms_noise(spectrum, max_consecutive_channels=14)
-    # time speedup with numba
-    # 49.1 µs ± 35.5 µs per loop (mean ± std. dev. of 10 runs, 1 loop each)
