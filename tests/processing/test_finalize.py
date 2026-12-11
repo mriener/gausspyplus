@@ -146,12 +146,12 @@ def test_check_settings(tmp_path):
     finalize.path_to_pickle_file = tmp_path / "cube.pickle"
     finalize.path_to_decomp_file = dir_decomp / "gpy_finalized.pickle"
     finalize.check_settings()
-    assert finalize.decomp_dirname == str(dir_decomp)
+    assert finalize.decomp_dirname == dir_decomp
     assert finalize.filename == "gpy_finalized"
     assert finalize.file_extension == ".pickle"
     assert finalize.fin_filename == "gpy_finalized_finalized"
-    assert finalize.dirpath_gpy == str(tmp_path)
-    assert finalize.dirpath_table == str(dir_decomp)
+    assert finalize.dirpath_gpy == tmp_path
+    assert finalize.dirpath_table == dir_decomp
 
 
 def test_initialize(tmp_path):

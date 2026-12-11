@@ -1,5 +1,5 @@
 import numpy as np
-import os
+from pathlib import Path
 
 from astropy import units as u
 from astropy.io import fits
@@ -24,9 +24,9 @@ def pickle_load(path_to_file, binary=True, encoding="latin1"):
 
 
 #  combine individual dictionaries for mosaicked tiles into one big dictionary
-data = pickle_load(os.path.join("decomposition_grs", "gpy_prepared", "grs-test_field.pickle"))
+data = pickle_load(Path("decomposition_grs") / "gpy_prepared" / "grs-test_field.pickle")
 
-decomp = pickle_load(os.path.join("decomposition_grs", "gpy_decomposed", "grs-test_field_g+_fit_fin_sf-p2.pickle"))
+decomp = pickle_load(Path("decomposition_grs") / "gpy_decomposed" / "grs-test_field_g+_fit_fin_sf-p2.pickle")
 
 header = correct_header(data["header"])
 wcs = WCS(header)
@@ -64,11 +64,7 @@ for array, param, name in zip(
     ["Amplitude", "Centroid velocity", "FWHM"],
     ["amp", "vel", "fwhm"],
 ):
-    filename = os.path.join(
-        "decomposition_grs",
-        "gpy_maps",
-        "grs-test_field_g+_fit_fin_sf-p2-map_{}_fc.fits".format(name),
-    )
+    filename = Path("decomposition_grs") / "gpy_maps" / "grs-test_field_g+_fit_fin_sf-p2-map_{}_fc.fits".format(name)
     comments = [
         "GaussPy+ decomposition results.",
         "{} of first fit component.".format(param),

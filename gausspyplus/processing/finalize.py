@@ -1,4 +1,3 @@
-import os
 import pickle
 from pathlib import Path
 from typing import List, Optional, Tuple, Literal, Union
@@ -78,11 +77,12 @@ class Finalize(BaseChecks):
         """Check user settings and raise error messages or apply corrections."""
         self.raise_exception_if_attribute_is_none("path_to_pickle_file")
         self.raise_exception_if_attribute_is_none("path_to_decomp_file")
-        self.decomp_dirname = os.path.dirname(self.path_to_decomp_file)
-        self.file = os.path.basename(self.path_to_decomp_file)
-        self.filename, self.file_extension = os.path.splitext(self.file)
+        path_to_decomp_file = Path(self.path_to_decomp_file)
+        self.decomp_dirname = path_to_decomp_file.parent
+        self.file = path_to_decomp_file.name
+        self.filename, self.file_extension = path_to_decomp_file.stem, path_to_decomp_file.suffix
         self.set_attribute_if_none("fin_filename", f"{self.filename}_finalized")
-        self.set_attribute_if_none("dirpath_gpy", os.path.dirname(self.decomp_dirname))
+        self.set_attribute_if_none("dirpath_gpy", self.decomp_dirname.parent)
         self.set_attribute_if_none("dirpath_table", self.decomp_dirname)
 
     def initialize(self):
@@ -351,7 +351,7 @@ class Finalize(BaseChecks):
 
         if save:
             filename = f"{self.fin_filename}.dat"
-            path_to_table = os.path.join(self.dirpath_table, filename)
+            path_to_table = Path(self.dirpath_table) / filename
             table_results.write(path_to_table, format="ascii", overwrite=True)
             say(f"'{filename}' in '{self.decomp_dirname}'", task="save")
 
@@ -359,8 +359,8 @@ class Finalize(BaseChecks):
 
     def save_final_results(self):
         """Save the results of the spatially coherent refitting iterations."""
-        filename = self.fin_filename + ".pickle"
-        pathToFile = os.path.join(self.decomp_dirname, filename)
+        filename = f"{self.fin_filename}.pickle"
+        pathToFile = Path(self.decomp_dirname) / filename
         pickle.dump(self.decomposition, open(pathToFile, "wb"), protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save")
 
@@ -411,7 +411,7 @@ class Finalize(BaseChecks):
 
         if save:
             if keyword == "error":
-                filename, _ = os.path.splitext(os.path.basename(self.path_to_pickle_file))
+                filename = Path(self.path_to_pickle_file).stem
             else:
                 filename = self.filename
 
@@ -419,7 +419,7 @@ class Finalize(BaseChecks):
             path_to_file = Path(self.dirpath_gpy, "gpy_maps", filename)
 
             save_fits(data=array, header=header, path_to_file=path_to_file, verbose=False)
-            say(f"\n'{filename}' in '{os.path.dirname(path_to_file)}'", task="save")
+            say(f"\n'{filename}' in '{path_to_file.parent}'", task="save")
 
         return fits.PrimaryHDU(array, header)
 
@@ -631,7 +631,7 @@ class Finalize(BaseChecks):
         if save:
             pathToFile = Path(self.decomp_dirname, "FITS", filename)
             save_fits(data=array, header=header, path_to_file=pathToFile, verbose=False)
-            say(f"'{filename}' in '{os.path.dirname(pathToFile)}'", task="save")
+            say(f"'{filename}' in '{pathToFile.parent}'", task="save")
 
         hdu = fits.PrimaryHDU(data=array, header=header)
 

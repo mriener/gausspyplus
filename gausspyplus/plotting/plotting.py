@@ -1,7 +1,6 @@
 import functools
 import itertools
 import math
-import os
 import pickle
 import random
 import sys
@@ -95,7 +94,7 @@ def shiftedColorMap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
 
 # TODO: Use this also elsewhere and not only in this module?
 def _pickle_load_file(pathToFile):
-    with open(os.path.join(pathToFile), "rb") as pickle_file:
+    with open(pathToFile, "rb") as pickle_file:
         if sys.version_info > (3, 0):
             return pickle.load(pickle_file, encoding="latin1")
         else:

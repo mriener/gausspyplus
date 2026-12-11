@@ -1,7 +1,6 @@
 """Functions for interval determination."""
 
 import itertools
-import os
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -9,7 +8,7 @@ import numpy as np
 
 import sys
 
-ROOT = Path(os.path.realpath(__file__)).parents[2]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT))
 
 from gausspyplus.preparation.noise_estimation import (

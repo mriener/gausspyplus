@@ -378,7 +378,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
 
 
 if __name__ == "__main__":
-    ROOT = Path(os.path.realpath(__file__)).parents[0]
+    ROOT = Path(__file__).resolve().parents[0]
     data = fits.getdata(ROOT / "data" / "grs-test_field.fits")
     # spectrum = data[:, 26, 8]
     # results = determine_peaks(spectrum, amp_threshold=0.4)

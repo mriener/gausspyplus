@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 
@@ -17,10 +16,8 @@ def main():
     #  Directory in which all files produced by GaussPy+ are saved.
     train.dirpath_gpy = "decomposition_grs"
     #  Filepath to the training set.
-    train.path_to_training_set = os.path.join(
-        train.dirpath_gpy,
-        "gpy_training",
-        "grs-test_field-training_set_100_spectra.pickle",
+    train.path_to_training_set = (
+        Path(train.dirpath_gpy) / "gpy_training" / "grs-test_field-training_set_100_spectra.pickle"
     )
     #  We select the two-phase-decomposition that uses two smoothing parameters.
     train.two_phase_decomposition = True

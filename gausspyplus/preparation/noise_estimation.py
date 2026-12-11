@@ -1,7 +1,6 @@
 """Functions for noise estimation."""
 
 import itertools
-import os
 import random
 from pathlib import Path
 from typing import List, Tuple, Optional, Literal
@@ -15,7 +14,7 @@ from tqdm import tqdm
 
 import sys
 
-ROOT = Path(os.path.realpath(__file__)).parents[2]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.append(str(ROOT))
 
 from gausspyplus.utils.output import format_warning
@@ -345,7 +344,7 @@ if __name__ == "__main__":
     from timeit import timeit
     from astropy.io import fits
 
-    ROOT = Path(os.path.realpath(__file__)).parents[1]
+    ROOT = Path(__file__).resolve().parents[1]
     data = fits.getdata(ROOT / "data" / "grs-test_field.fits")
     # spectrum = data[:, 26, 8]
     # results = determine_peaks(spectrum, amp_threshold=0.4)

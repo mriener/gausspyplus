@@ -1,7 +1,5 @@
 """Tests for the slicing, file input/output and field-combination helpers in processing/spectral_cube_functions.py."""
 
-import os
-
 import numpy as np
 import pytest
 from astropy import units as u
@@ -97,11 +95,9 @@ def test_return_hdu_options():
 def test_get_path_to_output_file(tmp_path, monkeypatch):
     """The output path sits next to the input file; without an input the cwd is used."""
     path_to_file = str(tmp_path / "data" / "cube.fits")
-    assert get_path_to_output_file(path_to_file, suffix="_gpy") == os.path.join(
-        str(tmp_path / "data"), "cube_gpy.fits"
-    )
+    assert get_path_to_output_file(path_to_file, suffix="_gpy") == tmp_path / "data" / "cube_gpy.fits"
     monkeypatch.chdir(tmp_path)
-    assert get_path_to_output_file(None, filename="foo.fits") == os.path.join(str(tmp_path), "foo.fits")
+    assert get_path_to_output_file(None, filename="foo.fits") == tmp_path / "foo.fits"
 
 
 def test_make_subcube():

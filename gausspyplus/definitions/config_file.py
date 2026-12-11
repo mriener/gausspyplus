@@ -1,6 +1,5 @@
 import ast
 import configparser
-import os
 from dataclasses import fields
 from pathlib import Path
 from typing import Optional
@@ -60,7 +59,7 @@ def make(
         )
 
     if not output_directory:
-        output_directory = Path(os.getcwd())
+        output_directory = Path.cwd()
 
     with open(output_directory / filename, "w") as file:
         for line in config_file:

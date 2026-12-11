@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 
@@ -35,9 +34,9 @@ def main():
     #  (Optional) Plot the fitting results of the training set.
 
     #  Filepath to pickled dictionary of the training set.
-    path_to_training_set = os.path.join(training.dirpath_gpy, "gpy_training", training.filename_out)
+    path_to_training_set = Path(training.dirpath_gpy) / "gpy_training" / training.filename_out
     #  Directory in which the plots are saved.
-    path_to_plots = os.path.join(training.dirpath_gpy, "gpy_training")
+    path_to_plots = Path(training.dirpath_gpy) / "gpy_training"
     plot_spectra(
         path_to_training_set,
         path_to_plots=path_to_plots,

@@ -6,9 +6,9 @@
 
 """Moment masking procedure from Dame (2011)."""
 
-import os
 import itertools
 import warnings
+from pathlib import Path
 
 import numpy as np
 
@@ -58,14 +58,15 @@ class MomentMask(object):
     def check_settings(self):
         if self.path_to_file is None:
             raise Exception("Need to specify 'path_to_file'")
-        self.dirname = os.path.dirname(self.path_to_file)
-        self.file = os.path.basename(self.path_to_file)
-        self.filename, self.file_extension = os.path.splitext(self.file)
+        path_to_file = Path(self.path_to_file)
+        self.dirname = path_to_file.parent
+        self.file = path_to_file.name
+        self.filename, self.file_extension = path_to_file.stem, path_to_file.suffix
 
         if self.output_directory is None:
-            self.output_directory = os.path.dirname(self.path_to_file)
-        elif not os.path.exists(self.output_directory):
-            os.makedirs(self.output_directory)
+            self.output_directory = path_to_file.parent
+        else:
+            Path(self.output_directory).mkdir(parents=True, exist_ok=True)
 
     def prepare_cube(self):
         # self.check_settings()
@@ -172,7 +173,7 @@ class MomentMask(object):
             self.calculate_rms_noise()
         else:
             say(
-                f"Using rms values from {os.path.basename(self.path_to_noise_map)} for the thresholding step for the smoothed cube...",
+                f"Using rms values from {Path(self.path_to_noise_map).name} for the thresholding step for the smoothed cube...",
                 verbose=self.verbose,
             )
             self.noiseSmoothedCube = self.noiseMap
@@ -338,6 +339,6 @@ class MomentMask(object):
     def get_path_to_output_file(self, suffix=""):
         if self.output_directory is not None:
             filename = f"{self.filename}{suffix}.fits"
-            return os.path.join(self.output_directory, filename)
+            return Path(self.output_directory) / filename
         else:
             return None

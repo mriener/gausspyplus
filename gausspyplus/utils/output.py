@@ -1,4 +1,3 @@
-import os
 import logging
 import sys
 from datetime import datetime
@@ -18,12 +17,11 @@ def set_up_logger(parentDirname: Union[str, Path], filename: str, method: str = 
         str(now.second).zfill(2),
     )
 
-    dirname = os.path.join(parentDirname, "gpy_log")
-    if not os.path.exists(dirname):
-        os.makedirs(dirname)
-    filename = os.path.splitext(os.path.basename(filename))[0]
+    dirname = Path(parentDirname) / "gpy_log"
+    dirname.mkdir(parents=True, exist_ok=True)
+    filename = Path(filename).stem
 
-    logname = os.path.join(dirname, f"{date_string}_{method}_{filename}.log")
+    logname = dirname / f"{date_string}_{method}_{filename}.log"
     logging.basicConfig(
         filename=logname,
         filemode="a",

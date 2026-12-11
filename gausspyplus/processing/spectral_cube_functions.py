@@ -1,7 +1,6 @@
 import contextlib
 import getpass
 import itertools
-import os
 import socket
 import warnings
 from pathlib import Path
@@ -663,12 +662,11 @@ def save_fits(
         Default is `True`. Writes message to terminal about where the FITS file was saved.
 
     """
-    if not os.path.exists(os.path.dirname(path_to_file)):
-        os.makedirs(os.path.dirname(path_to_file))
+    Path(path_to_file).parent.mkdir(parents=True, exist_ok=True)
     fits.writeto(path_to_file, data, header=header, overwrite=True)
     if verbose:
         say(
-            f"'{os.path.basename(path_to_file)}' in '{os.path.dirname(path_to_file)}'",
+            f"'{Path(path_to_file).name}' in '{Path(path_to_file).parent}'",
             task="save",
         )
 
@@ -1060,13 +1058,10 @@ def get_path_to_output_file(
 
     """
     if path_to_file is None:
-        path_to_output_file = os.path.join(os.getcwd(), filename)
+        path_to_output_file = Path.cwd() / filename
     else:
-        dirname = os.path.dirname(path_to_file)
-        filename = os.path.basename(path_to_file)
-        fileBase, fileExtension = os.path.splitext(path_to_file)
-        filename = f"{fileBase}{suffix}{fileExtension}"
-        path_to_output_file = os.path.join(dirname, filename)
+        path = Path(path_to_file)
+        path_to_output_file = path.with_name(f"{path.stem}{suffix}{path.suffix}")
     return path_to_output_file
 
 

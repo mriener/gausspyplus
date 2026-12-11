@@ -67,7 +67,7 @@ def test_check_settings(tmp_path):
     assert moment_mask.file == "cube.fits"
     assert moment_mask.filename == "cube"
     assert moment_mask.file_extension == ".fits"
-    assert moment_mask.output_directory == str(tmp_path / "dir")
+    assert moment_mask.output_directory == tmp_path / "dir"
 
     moment_mask = MomentMask()
     moment_mask.path_to_file = tmp_path / "cube.fits"
@@ -113,7 +113,7 @@ def test_get_path_to_output_file(tmp_path):
     moment_mask = MomentMask()
     moment_mask.filename = "cube"
     moment_mask.output_directory = str(tmp_path)
-    assert moment_mask.get_path_to_output_file(suffix="_mom_0_map") == str(tmp_path / "cube_mom_0_map.fits")
+    assert moment_mask.get_path_to_output_file(suffix="_mom_0_map") == tmp_path / "cube_mom_0_map.fits"
     moment_mask.output_directory = None
     assert moment_mask.get_path_to_output_file() is None
 

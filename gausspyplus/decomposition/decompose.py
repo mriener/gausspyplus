@@ -1,5 +1,4 @@
 import functools
-import os
 import pickle
 from pathlib import Path
 
@@ -101,8 +100,9 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
                     self.use_ncpus = 1
             say(message=make_pretty_header("GaussPy decomposition"), logger=self.logger)
             self.start_decomposition()
-            if "batchdecomp_temp.pickle" in os.listdir(os.getcwd()):
-                os.remove("batchdecomp_temp.pickle")
+            batchdecomp_temp = Path.cwd() / "batchdecomp_temp.pickle"
+            if batchdecomp_temp.exists():
+                batchdecomp_temp.unlink()
 
     def decomposition_settings(self):
         self.set_attribute_if_none("snr_negative", self.snr)
@@ -174,7 +174,7 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         say("\npickle dump GaussPy initial guesses...", logger=self.logger)
 
         filename = f'{self.filename_in}{"" if self.suffix is None else self.suffix}_fit_ini.pickle'
-        pathname = os.path.join(self.decomp_dirname, filename)
+        pathname = self.decomp_dirname / filename
 
         dct_initial_guesses = {
             key: self.decomposition[key]
@@ -228,6 +228,6 @@ class GaussPyDecompose(SettingsDefault, SettingsDecomposition, BaseChecks):
         dct_final_guesses["improve_fit_settings"] = self.fitting
 
         filename = f'{self.filename_in}{"" if self.suffix is None else self.suffix}_fit_fin.pickle'
-        pathname = os.path.join(self.decomp_dirname, filename)
+        pathname = self.decomp_dirname / filename
         pickle.dump(dct_final_guesses, open(pathname, "wb"), protocol=2)
         say(f"'{filename}' in '{self.decomp_dirname}'", task="save", logger=self.logger)

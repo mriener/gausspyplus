@@ -1,5 +1,4 @@
 import itertools
-import os
 import pickle
 import textwrap
 from pathlib import Path
@@ -74,9 +73,10 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         """Check user settings and raise error messages or apply corrections."""
         self.raise_exception_if_attribute_is_none("path_to_pickle_file")
         self.raise_exception_if_attribute_is_none("path_to_decomp_file")
-        self.decomp_dirname = os.path.dirname(self.path_to_decomp_file)
-        self.file = os.path.basename(self.path_to_decomp_file)
-        self.filename, self.file_extension = os.path.splitext(self.file)
+        path_to_decomp_file = Path(self.path_to_decomp_file)
+        self.decomp_dirname = path_to_decomp_file.parent
+        self.file = path_to_decomp_file.name
+        self.filename, self.file_extension = path_to_decomp_file.stem, path_to_decomp_file.suffix
 
         if self.fin_filename is None:
             self.fin_filename = f"{self.filename}_sf-p1{self.suffix or ''}"
@@ -84,7 +84,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             if self.phase_two:
                 self.fin_filename = f"{self.filename.replace('_sf-p1', '')}_sf-p2{self.suffix or ''}"
 
-        self.set_attribute_if_none("dirpath_gpy", os.path.dirname(self.decomp_dirname))
+        self.set_attribute_if_none("dirpath_gpy", self.decomp_dirname.parent)
         self.set_attribute_if_none("rchi2_limit_refit", self.rchi2_limit)
         self.set_attribute_if_none("fwhm_factor_refit", self.fwhm_factor)
         self.set_attribute_if_none("flag_blended", self.refit_blended)
@@ -1430,7 +1430,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
     def _save_final_results(self) -> None:
         """Save the results of the spatially coherent refitting iterations."""
-        pathToFile = os.path.join(self.decomp_dirname, f"{self.fin_filename}.pickle")
+        pathToFile = Path(self.decomp_dirname) / f"{self.fin_filename}.pickle"
         pickle.dump(self.decomposition, open(pathToFile, "wb"), protocol=2)
         say(
             f"'{self.fin_filename}' in '{self.decomp_dirname}'",

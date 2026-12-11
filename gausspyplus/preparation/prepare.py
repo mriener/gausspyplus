@@ -1,5 +1,4 @@
 import functools
-import os
 import pickle
 import itertools
 from pathlib import Path
@@ -330,12 +329,12 @@ class GaussPyPrepare(SettingsDefault, SettingsPreparation, BaseChecks):
         header = change_header(self.header.copy(), format="pp", comments=comments)
 
         filename = f"{self.filename_in}{'' if self.suffix is None else self.suffix}_noise_map.fits"
-        path_to_file = os.path.join(os.path.dirname(self.dirpath_pickle), "gpy_maps", filename)
+        path_to_file = self.dirpath_pickle.parent / "gpy_maps" / filename
 
         save_fits(self.errors.astype(dtype), header, path_to_file, verbose=False)
         # TODO: put the color coding as an additional keyword in say?
         say(
-            f"\n'{filename}' in '{os.path.dirname(path_to_file)}'",
+            f"\n'{filename}' in '{path_to_file.parent}'",
             task="save",
             logger=self.logger,
         )
