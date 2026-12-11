@@ -180,7 +180,7 @@ def negative_residuals(spectrum, residual, rms, neg_res_snr=3.0, get_flags=False
 
     amp_vals, ranges = determine_peaks(residual, peak="negative", amp_threshold=neg_res_snr * rms)
 
-    for amp_val, (idx_low, idx_upp) in zip(amp_vals, ranges):
+    for amp_val, (idx_low, idx_upp) in zip(amp_vals, ranges, strict=True):
         offsets = idx_low + np.flatnonzero(residual[idx_low:idx_upp] == amp_val)
         offsets = offsets[residual[offsets] < (spectrum[offsets] - neg_res_snr * rms)]
         if offsets.size == 0:

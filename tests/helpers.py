@@ -336,7 +336,14 @@ def make_refitting_field(
         e_fwhms[i] = [0.2, 0.2]
         e_means[i] = [0.02, 0.02]
     if center_mean is not None:
+        # a single-component fit at an incoherent centroid position
+        ncomps[center] = 1
+        amps[center] = [REFIT_AMP]
+        fwhms_fit[center] = [fwhm]
         means[center] = [center_mean]
+        e_amps[center] = [0.1]
+        e_fwhms[center] = [0.2]
+        e_means[center] = [0.02]
     decomposition = {
         "index_fit": list(range(n_pixels)),
         "N_components": ncomps,

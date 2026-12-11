@@ -70,7 +70,7 @@ ROW_COLUMNS = (
 
 def row_as_dict(row):
     """Map a get_table_rows result to its column names for key-based access."""
-    return dict(zip(ROW_COLUMNS, row))
+    return dict(zip(ROW_COLUMNS, row, strict=True))
 
 
 def make_pickled_data(nchan=NCHAN):
@@ -204,7 +204,7 @@ def test_get_table_rows(tmp_path):
     np.testing.assert_allclose([first["VLSR"], second["VLSR"]], [15.0, 20.0], rtol=RTOL_CLOSE)
     expected_vel_disps = [f / CONVERSION_STD_TO_FWHM * CHANNEL_WIDTH_KMS for f in FWHMS[1]]
     np.testing.assert_allclose([first["vel_disp"], second["vel_disp"]], expected_vel_disps, rtol=RTOL_CLOSE)
-    expected_int_tot = [area_of_gaussian(a, f * CHANNEL_WIDTH_KMS) for a, f in zip(AMPS[1], FWHMS[1])]
+    expected_int_tot = [area_of_gaussian(a, f * CHANNEL_WIDTH_KMS) for a, f in zip(AMPS[1], FWHMS[1], strict=True)]
     np.testing.assert_allclose([first["int_tot"], second["int_tot"]], expected_int_tot, rtol=RTOL_CLOSE)
     np.testing.assert_allclose(first["rms"], 0.05, rtol=RTOL_CLOSE)
     np.testing.assert_allclose(first["rchi2"], 1.2, rtol=RTOL_CLOSE)
@@ -288,7 +288,7 @@ def test_make_cube(tmp_path):
     np.testing.assert_allclose(cube[:, 1, 1], expected_main, rtol=RTOL_FLOAT32, atol=ATOL_FLOAT32)
 
     cube = finalize.make_cube(mode="integrated_intensity", get_data=True)
-    expected_int_tot = [area_of_gaussian(a, f * CHANNEL_WIDTH_KMS) for a, f in zip(AMPS[1], FWHMS[1])]
+    expected_int_tot = [area_of_gaussian(a, f * CHANNEL_WIDTH_KMS) for a, f in zip(AMPS[1], FWHMS[1], strict=True)]
     np.testing.assert_allclose(cube[10, 1, 1], expected_int_tot[0], rtol=RTOL_FLOAT32)
     np.testing.assert_allclose(cube[20, 1, 1], expected_int_tot[1], rtol=RTOL_FLOAT32)
 

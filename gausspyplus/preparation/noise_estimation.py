@@ -111,7 +111,9 @@ def determine_peaks(
     maximum_value_in_peak_interval = np.array([np.abs(spectrum[low:upp]).max() for low, upp in peak_intervals])
     exceeds_threshold = maximum_value_in_peak_interval > abs(amp_threshold)
     maximum_intensity_in_group = maximum_value_in_peak_interval[exceeds_threshold]
-    peak_intervals = np.array([interval for interval, is_valid in zip(peak_intervals, exceeds_threshold) if is_valid])
+    peak_intervals = np.array(
+        [interval for interval, is_valid in zip(peak_intervals, exceeds_threshold, strict=True) if is_valid]
+    )
     return (
         maximum_intensity_in_group * (1 if peak == "positive" else -1),
         peak_intervals,

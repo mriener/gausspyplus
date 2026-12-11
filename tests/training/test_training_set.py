@@ -122,7 +122,7 @@ def test_cached_properties_pickle_input(tmp_path):
     assert training_set.input_file_type == ".pickle"
     expected_spectra = make_training_set_dict()["data_list"]
     assert len(training_set.data) == len(expected_spectra)
-    assert all(np.array_equal(a, b) for a, b in zip(training_set.data, expected_spectra))
+    assert all(np.array_equal(a, b) for a, b in zip(training_set.data, expected_spectra, strict=True))
     assert training_set.header is None
     assert training_set.locations is None
     assert training_set.n_available_spectra == 2
@@ -299,6 +299,7 @@ def test_decompose_spectra_serial(tmp_path, monkeypatch):
         training_set_out["amplitudes"],
         training_set_out["means"],
         training_set_out["fwhms"],
+        strict=True,
     ):
         np.testing.assert_allclose(amplitudes, [LINE_AMP], rtol=RTOL_FIT)
         np.testing.assert_allclose(means, [LINE_MEAN - 10.0 * location[1]], rtol=RTOL_FIT)

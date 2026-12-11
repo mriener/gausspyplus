@@ -42,7 +42,7 @@ array_fwhm = array.copy()
 array_mean = array.copy()
 
 for (y, x), fwhms, amps, means in zip(
-    data["location"], decomp["fwhms_fit"], decomp["amplitudes_fit"], decomp["means_fit"]
+    data["location"], decomp["fwhms_fit"], decomp["amplitudes_fit"], decomp["means_fit"], strict=True
 ):
     if fwhms is None:
         continue
@@ -63,6 +63,7 @@ for array, param, name in zip(
     [array_amp, array_mean, array_fwhm],
     ["Amplitude", "Centroid velocity", "FWHM"],
     ["amp", "vel", "fwhm"],
+    strict=True,
 ):
     filename = Path("decomposition_grs") / "gpy_maps" / f"grs-test_field_g+_fit_fin_sf-p2-map_{name}_fc.fits"
     comments = [

@@ -392,7 +392,7 @@ def swap_axes(data: np.ndarray, header: fits.Header, new_order: tuple) -> tuple[
     new_header_order = np.array(dims - np.array(new_order))
     old_header_order = np.array(dims - np.array(old_order))
 
-    for old_axis, new_axis in zip(old_header_order, new_header_order):
+    for old_axis, new_axis in zip(old_header_order, new_header_order, strict=True):
         for keyword in list(header.keys()):
             if keyword.endswith(str(old_axis)):
                 keyword_new = keyword.replace(str(old_axis), str(new_axis))
@@ -1169,7 +1169,8 @@ def transform_coordinates_to_pixel(coordinates, header):
     wcs = WCS(header)
     units = wcs.wcs.cunit
 
-    for i, (coordinate, unit) in enumerate(zip(coordinates, units)):
+    # extra header axes (e.g. Stokes) may exceed the number of coordinates
+    for i, (coordinate, unit) in enumerate(zip(coordinates, units, strict=False)):
         if isinstance(coordinate, u.Quantity):
             coordinates[i] = coordinate.to(unit)
         else:
@@ -1410,7 +1411,7 @@ def change_header(
             prihdr[key + "2"] = header[key + keep_axes[1]]
             prihdr.comments[key + "2"] = header.comments[key + keep_axes[1]]
 
-    for key_new, axis in zip(["CDELT1", "CDELT2"], keep_axes):
+    for key_new, axis in zip(["CDELT1", "CDELT2"], keep_axes, strict=True):
         key = f"CD{axis}_{axis}"
         if key in header:
             prihdr[key_new] = header[key]

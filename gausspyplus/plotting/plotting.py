@@ -77,7 +77,7 @@ def shifted_colormap(cmap, start=0, midpoint=0.5, stop=1.0, name="shiftedcmap"):
         ]
     )
 
-    for ri, si in zip(reg_index, shift_index):
+    for ri, si in zip(reg_index, shift_index, strict=True):
         r, g, b, a = cmap(ri)
 
         cdict["red"].append((si, r, r))
@@ -180,7 +180,7 @@ def _get_path_to_plots(path_to_data_pickle, path_to_decomp_pickle):
 def _plot_individual_components(ax, spectral_channels, channels, spectrum, gaussians):
     if not gaussians:
         return
-    for amp, fwhm, mean in zip(spectrum.amplitude_values, spectrum.fwhm_values, spectrum.mean_values):
+    for amp, fwhm, mean in zip(spectrum.amplitude_values, spectrum.fwhm_values, spectrum.mean_values, strict=True):
         gauss = single_component_gaussian_model(amp, fwhm, mean, channels)
         ax.plot(spectral_channels, gauss, ls="solid", lw=1, color="orangered")
 
@@ -547,7 +547,7 @@ def plot_fit_stages(
     ax1.axhline(agd_phase1["thresh"], color="k", ls="dashed")
     ax1.axhline(agd_phase1["thresh2"] * u2_scale, color="r", ls="dashed")
 
-    for amp, fwhm, mean in zip(agd_phase1["amps"], agd_phase1["fwhms"], agd_phase1["means"]):
+    for amp, fwhm, mean in zip(agd_phase1["amps"], agd_phase1["fwhms"], agd_phase1["means"], strict=True):
         ax1.plot(channels, single_component_gaussian_model(amp, fwhm, mean, channels), "-g")
 
     # Plot intermediate fit components (Panel 2)
@@ -556,7 +556,7 @@ def plot_fit_stages(
     ax2.axhline(color="black", linewidth=0.5)
     ax2.plot(channels, intensity_values, "-k")
     ax2.yaxis.tick_right()
-    for amp, fwhm, mean in zip(*np.split(np.array(params_fit_phase1), 3)):
+    for amp, fwhm, mean in zip(*np.split(np.array(params_fit_phase1), 3), strict=True):
         ax2.plot(
             channels,
             single_component_gaussian_model(amp, fwhm, mean, channels),
@@ -578,7 +578,7 @@ def plot_fit_stages(
         ax3.axhline(agd_phase2["thresh2"] * u2_phase2_scale, color="r", ls="dashed")
         ax3.plot(channels, agd_phase2["u2"] * u2_phase2_scale, "-r")
 
-        for amp, fwhm, mean in zip(agd_phase2["amps"], agd_phase2["fwhms"], agd_phase2["means"]):
+        for amp, fwhm, mean in zip(agd_phase2["amps"], agd_phase2["fwhms"], agd_phase2["means"], strict=True):
             ax3.plot(channels, single_component_gaussian_model(amp, fwhm, mean, channels), "-g")
 
     # Plot best-fit model (Panel 4)
@@ -587,7 +587,7 @@ def plot_fit_stages(
         ax4.yaxis.tick_right()
         ax4.axhline(color="black", linewidth=0.5)
         ax4.plot(channels, intensity_values, label="data", color="black")
-        for amp, fwhm, mean in zip(model.amps, model.fwhms, model.means):
+        for amp, fwhm, mean in zip(model.amps, model.fwhms, model.means, strict=True):
             ax4.plot(
                 channels,
                 single_component_gaussian_model(amp, fwhm, mean, channels),

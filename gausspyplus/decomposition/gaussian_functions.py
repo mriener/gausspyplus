@@ -60,7 +60,7 @@ def multi_component_gaussian_model(
 
     """
     modelled_spectrum = np.zeros(x.size)
-    for amp, fwhm, mean in zip(amps, fwhms, means):
+    for amp, fwhm, mean in zip(amps, fwhms, means, strict=True):
         modelled_spectrum += single_component_gaussian_model(amp, fwhm, mean, x)
     return modelled_spectrum
 

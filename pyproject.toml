@@ -52,9 +52,6 @@ extend-exclude = ["*.ipynb"]
 # long lines. TRY and BLE rules are out of scope until the bare-Exception
 # raising and catching is redesigned.
 select = ["E4", "E7", "E9", "F", "UP", "B", "SIM", "C4", "PIE", "RUF"]
-ignore = [
-    "B905", # zip without an explicit strict argument
-]
 
 [tool.ruff.lint.per-file-ignores]
 # tutorial scripts must import the package after the sys.path bootstrap

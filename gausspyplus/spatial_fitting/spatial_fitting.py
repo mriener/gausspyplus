@@ -1045,7 +1045,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         idx_upper = int(interval[1]) + 2
 
         fit_components_in_interval = {}
-        for amp, fwhm, mean, mean_err in zip(amps_new, fwhms_new, means_new, means_err_new):
+        for amp, fwhm, mean, mean_err in zip(amps_new, fwhms_new, means_new, means_err_new, strict=True):
             fit_components_in_interval = self._add_initial_value_to_dict(
                 fit_components=fit_components_in_interval,
                 intensity_values=intensity_values[idx_lower:idx_upper],
@@ -1076,6 +1076,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             fit_results["fwhms_fit"],
             fit_results["means_fit"],
             fit_results["means_fit_err"],
+            strict=True,
         ):
             fit_components = self._add_initial_value_to_dict(
                 fit_components=fit_components,
@@ -1086,7 +1087,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 mean_bound=max(self.mean_separation, mean_err),
             )
 
-        for amp, fwhm, mean, mean_err in zip(amps, fwhms, means, means_err):
+        for amp, fwhm, mean, mean_err in zip(amps, fwhms, means, means_err, strict=True):
             fit_components = self._add_initial_value_to_dict(
                 fit_components=fit_components,
                 intensity_values=intensity_values,
@@ -1645,7 +1646,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             self.indices_all = np.array(self.decomposition["index_fit"])[~self.nan_mask]
         self.locations_all = np.take(np.array(self.location), self.indices_all, axis=0)
 
-        for i, loc in tqdm(zip(self.indices_all, self.locations_all)):
+        for i, loc in tqdm(zip(self.indices_all, self.locations_all, strict=True)):
             indices_neighbors_total = np.array([])
             for direction in self.weights:
                 indices_neighbors = get_neighbors(

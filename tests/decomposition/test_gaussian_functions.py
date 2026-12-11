@@ -69,7 +69,7 @@ def test_multi_component_gaussian_model_equals_sum_of_singles():
     amps, fwhms, means = [1.0, 2.0, 0.5], [3.0, 5.0, 2.0], [10.0, 40.0, 70.0]
     x = np.arange(100, dtype=float)
     expected = np.zeros(x.size)
-    for amp, fwhm, mean in zip(amps, fwhms, means):
+    for amp, fwhm, mean in zip(amps, fwhms, means, strict=True):
         expected += single_component_gaussian_model(amp, fwhm, mean, x)
     np.testing.assert_allclose(multi_component_gaussian_model(amps, fwhms, means, x), expected, rtol=RTOL_EXACT)
     # also accepts numpy arrays instead of lists

@@ -300,7 +300,7 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
     def check_fit_parameters(self, fit_values, gaussians, rms):
         improve = False
         revised_gaussians = gaussians.copy()
-        for initial_guess, (amp, _mean, stddev) in zip(gaussians, fit_values):
+        for initial_guess, (amp, _mean, stddev) in zip(gaussians, fit_values, strict=True):
             if amp < self.snr * rms:
                 revised_gaussians.remove(initial_guess)
                 improve = True

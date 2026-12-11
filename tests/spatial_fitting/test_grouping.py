@@ -66,7 +66,7 @@ def test_get_neighbors():
             return_coordinates=True,
         ),
     ]
-    for expected, actual in zip(expected_results, actual_results):
+    for expected, actual in zip(expected_results, actual_results, strict=True):
         np.testing.assert_array_equal(np.asarray(expected), np.asarray(actual))
 
 
@@ -130,7 +130,9 @@ def test_group_fit_solutions_split_fwhm_singletons():
     fwhms = np.array([5.0, 50.0, 5.0])
     result = group_fit_solutions(amps, means, fwhms, mean_separation=2.0, fwhm_separation=4.0)
     assert list(result.keys()) == ["1", "2", "3"]
-    for key, (amp, mean, fwhm) in zip(["1", "2", "3"], [(1.0, 10.0, 5.0), (2.0, 11.0, 50.0), (3.0, 12.0, 5.0)]):
+    for key, (amp, mean, fwhm) in zip(
+        ["1", "2", "3"], [(1.0, 10.0, 5.0), (2.0, 11.0, 50.0), (3.0, 12.0, 5.0)], strict=True
+    ):
         np.testing.assert_array_equal(result[key]["amps"], [amp])
         np.testing.assert_array_equal(result[key]["means"], [mean])
         np.testing.assert_array_equal(result[key]["fwhms"], [fwhm])

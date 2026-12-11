@@ -31,7 +31,7 @@ def _create_fitmask(size: int, offsets_i: np.ndarray, di: np.ndarray) -> np.ndar
     fitmask = (0,1)
     """
     fitmask = np.zeros(size)
-    for offset, d in zip(offsets_i, di):
+    for offset, d in zip(offsets_i, di, strict=True):
         fitmask[int(offset - d) : int(offset + d)] = 1
     return fitmask.astype(bool)
 

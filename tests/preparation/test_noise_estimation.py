@@ -77,7 +77,7 @@ def test_determine_peaks_grs(grs_test_field):
     # properties independent of the recorded values: each amplitude is the
     # maximum of the spectrum within its range and exceeds the threshold, and
     # the ranges are sorted and non-overlapping
-    for amp, (start, end) in zip(amp_vals, ranges):
+    for amp, (start, end) in zip(amp_vals, ranges, strict=True):
         assert spectrum[start:end].max() == amp
         assert amp > 0.3
     assert all(ranges[i + 1][0] >= ranges[i][1] for i in range(len(ranges) - 1))

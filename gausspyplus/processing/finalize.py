@@ -394,7 +394,7 @@ class Finalize(BaseChecks):
         elif keyword in self.decomposition:
             data = self.decomposition[keyword]
 
-        for (y, x), value in zip(self.pickled_data["location"], data):
+        for (y, x), value in zip(self.pickled_data["location"], data, strict=True):
             if value is None:
                 continue
 

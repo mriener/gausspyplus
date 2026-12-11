@@ -166,7 +166,7 @@ def _check_params_fit(
     """
     # Check if Gaussian components satisfy quality criteria
     remove_indices = []
-    for i, (amp, fwhm, offset) in enumerate(zip(*np.split(np.array(params_fit), 3))):
+    for i, (amp, fwhm, offset) in enumerate(zip(*np.split(np.array(params_fit), 3), strict=True)):
         if settings.max_fwhm is not None and fwhm > settings.max_fwhm:
             remove_indices.append(i)
             quality_control.append(0)
@@ -275,7 +275,7 @@ def _check_which_gaussian_contains_feature(
     """
     interval_bounds = [
         get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
-        for offset, fwhm in zip(offsets_fit, fwhms_fit)
+        for offset, fwhm in zip(offsets_fit, fwhms_fit, strict=True)
     ]
     indices_of_contained_intervals = [
         idx for idx, (lower, upper) in enumerate(interval_bounds) if (lower <= idx_low and upper >= idx_upp)
@@ -338,7 +338,7 @@ def _replace_gaussian_with_two_new_ones(
 
     # Search for residual peaks in new residual
 
-    for low, upp in zip([idx_low_residual, int(offset)], [int(offset), idx_upp_residual]):
+    for low, upp in zip([idx_low_residual, int(offset)], [int(offset), idx_upp_residual], strict=True):
         amp_guesses, fwhm_guesses, offset_guesses = _get_initial_guesses(
             residual=residual[low:upp],
             rms=spectrum.rms_noise,
@@ -562,7 +562,7 @@ def check_for_negative_residual(
     if get_idx and sorted_parameters.size == 0:
         return None
 
-    for _amp, fwhm, offset in zip(*np.split(sorted_parameters, 3)):
+    for _amp, fwhm, offset in zip(*np.split(sorted_parameters, 3), strict=True):
         idx_low, idx_up = get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
         exclude_idx = _check_which_gaussian_contains_feature(
             idx_low=idx_low,

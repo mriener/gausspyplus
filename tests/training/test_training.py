@@ -68,7 +68,7 @@ def test_training_two_phase(monkeypatch, path_to_training_set):
     expected_spectra = make_training_set_dict()["data_list"]
     loaded_spectra = settings["training_data"]["data_list"]
     assert len(loaded_spectra) == len(expected_spectra)
-    assert all(np.array_equal(a, b) for a, b in zip(loaded_spectra, expected_spectra))
+    assert all(np.array_equal(a, b) for a, b in zip(loaded_spectra, expected_spectra, strict=True))
     assert recorded["alpha1_initial"] == DEFAULT_ALPHA1_INITIAL
     assert recorded["alpha2_initial"] == DEFAULT_ALPHA2_INITIAL
     assert recorded["logger"] is False

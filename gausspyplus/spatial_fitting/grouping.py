@@ -140,7 +140,7 @@ def group_fit_solutions(
 
     fit_components = {}
 
-    for amps, fwhms, means in zip(split_amps_tot, split_fwhms_tot, split_means_tot):
+    for amps, fwhms, means in zip(split_amps_tot, split_fwhms_tot, split_means_tot, strict=True):
         if (len(means) == 1) or not split_fwhm:
             key = f"{len(fit_components) + 1}"
             fit_components[key] = {"amps": amps, "means": means, "fwhms": fwhms}

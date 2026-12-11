@@ -21,7 +21,7 @@ def weighted_median(data):
     if data.size == 0:
         return central_value
 
-    s_data, s_weights = map(np.array, zip(*sorted(zip(data, weights))))
+    s_data, s_weights = map(np.array, zip(*sorted(zip(data, weights, strict=True)), strict=True))
     midpoint = 0.5 * sum(s_weights)
     if any(weights > midpoint):
         return (data[weights == np.max(weights)])[0]
