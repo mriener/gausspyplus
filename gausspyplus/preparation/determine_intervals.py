@@ -51,7 +51,7 @@ def _add_buffer_to_intervals(ranges: list[list | None], n_channels: int, pad_cha
     return merge_overlapping_intervals(intervals)
 
 
-def check_if_intervals_contain_signal(
+def select_intervals_containing_signal(
     spectrum: np.ndarray,
     rms: float,
     ranges: list[list | None],
@@ -78,7 +78,6 @@ def check_if_intervals_contain_signal(
 
     """
     # TODO: ranges should be np.ndarray
-    # TODO: rename this function (function is also used in gp_plus, where it is used for a conditional check)
     intervals = [[lower, upper] for lower, upper in ranges if np.max(spectrum[lower:upper]) > snr * rms]
     return [
         [lower, upper]
@@ -118,7 +117,7 @@ def get_signal_ranges(
 
     _, ranges = determine_peaks(spectrum, peak_type="positive", amp_threshold=snr * rms)
 
-    ranges = check_if_intervals_contain_signal(spectrum, rms, ranges, snr=snr, significance=significance)
+    ranges = select_intervals_containing_signal(spectrum, rms, ranges, snr=snr, significance=significance)
 
     if len(ranges) == 0 or pad_channels <= 0:
         return ranges

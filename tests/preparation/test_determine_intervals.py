@@ -4,7 +4,7 @@ import numpy as np
 
 from gausspyplus.preparation.determine_intervals import (
     _add_buffer_to_intervals,
-    check_if_intervals_contain_signal,
+    select_intervals_containing_signal,
     determine_noise_spike_intervals,
     get_signal_ranges,
     get_slice_indices_for_interval,
@@ -68,22 +68,22 @@ def test_add_buffer_to_intervals():
     assert _add_buffer_to_intervals([], n_channels=100) == []
 
 
-def test_check_if_intervals_contain_signal():
+def test_select_intervals_containing_signal():
     """Intervals without a significant signal are discarded."""
     spectrum = np.zeros(100)
     spectrum[45:55] = 10.0
     # the off-signal interval [70, 80] is removed
-    assert check_if_intervals_contain_signal(spectrum, rms=1.0, ranges=[[40, 60], [70, 80]]) == [[40, 60]]
+    assert select_intervals_containing_signal(spectrum, rms=1.0, ranges=[[40, 60], [70, 80]]) == [[40, 60]]
     spectrum[75] = 4.0
     # the narrow spike in [70, 80] exceeds snr * rms, but fails the significance criterion
-    assert check_if_intervals_contain_signal(spectrum, rms=1.0, ranges=[[40, 60], [70, 80]]) == [[40, 60]]
+    assert select_intervals_containing_signal(spectrum, rms=1.0, ranges=[[40, 60], [70, 80]]) == [[40, 60]]
 
 
-def test_check_if_intervals_contain_signal_grs(grs_test_field):
+def test_select_intervals_containing_signal_grs(grs_test_field):
     """The signal intervals of the test spectrum are kept; an off-signal interval is discarded."""
     spectrum = grs_test_field[:, 31, 40]
     # the signal intervals are kept; the off-signal interval [0, 50] is removed
-    ranges = check_if_intervals_contain_signal(spectrum, rms=0.1, ranges=[[142, 207], [212, 252], [0, 50]])
+    ranges = select_intervals_containing_signal(spectrum, rms=0.1, ranges=[[142, 207], [212, 252], [0, 50]])
     assert ranges == [[142, 207], [212, 252]]
 
 

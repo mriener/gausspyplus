@@ -8,7 +8,7 @@ from lmfit import minimize as lmfit_minimize
 from gausspyplus.definitions.definitions import SettingsImproveFit
 from gausspyplus.definitions.model import Model
 from gausspyplus.preparation.determine_intervals import (
-    check_if_intervals_contain_signal,
+    select_intervals_containing_signal,
     get_slice_indices_for_interval,
 )
 from gausspyplus.decomposition.fit_quality_checks import determine_significance
@@ -203,7 +203,7 @@ def _check_params_fit(
         ):
             lower, upper = get_slice_indices_for_interval(interval_center=offset, interval_half_width=fwhm)
 
-            if not check_if_intervals_contain_signal(
+            if not select_intervals_containing_signal(
                 spectrum=spectrum.intensity_values,
                 rms=spectrum.rms_noise,
                 ranges=[(lower, upper)],
