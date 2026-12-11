@@ -126,20 +126,20 @@ def check_residual_for_normality(data, errors, mask=None, noise_spike_mask=None)
     try:
         _, ks_pvalue = kstest(data[mask] / errors[mask], "norm")
     except ValueError:
-        warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.")
+        warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.", stacklevel=2)
         ks_pvalue = 0
 
     if n_channels > 20:
         try:
             _, pvalue = normaltest(data[noise_spike_mask])
         except ValueError:
-            warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.")
+            warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.", stacklevel=2)
             pvalue = 0
 
         try:
             _, pvalue_mask = normaltest(data[mask])
         except ValueError:
-            warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.")
+            warnings.warn("Normality test for residual unsuccessful. Setting pvalue to 0.", stacklevel=2)
             pvalue_mask = 0
 
         return min(ks_pvalue, pvalue, pvalue_mask)

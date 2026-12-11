@@ -53,8 +53,7 @@ extend-exclude = ["*.ipynb"]
 # raising and catching is redesigned.
 select = ["E4", "E7", "E9", "F", "UP", "B", "SIM", "C4", "PIE", "RUF"]
 ignore = [
-    "B028",   # warnings without an explicit stacklevel
-    "B905",   # zip without an explicit strict argument
+    "B905", # zip without an explicit strict argument
 ]
 
 [tool.ruff.lint.per-file-ignores]

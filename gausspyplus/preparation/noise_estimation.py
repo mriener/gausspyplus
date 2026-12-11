@@ -180,7 +180,9 @@ def _correct_rms(average_rms: float | None = None, idx: int | None = None) -> fl
     info_action = (
         f"Assuming average rms value of {average_rms}" if average_rms is not None else "Masking out spectrum."
     )
-    warnings.warn(f"Could not determine noise for spectrum {info_index} (baseline issue?). {info_action}")
+    warnings.warn(
+        f"Could not determine noise for spectrum {info_index} (baseline issue?). {info_action}", stacklevel=2
+    )
     return average_rms or np.nan
 
 
@@ -293,7 +295,7 @@ def determine_noise(
     if spectrum_without_nans.size == 0:
         return np.nan
     elif (spectrum_without_nans >= 0).all():
-        warnings.warn("Masking spectra that contain only values >= 0")
+        warnings.warn("Masking spectra that contain only values >= 0", stacklevel=2)
         return np.nan
     else:
         return _determine_valid_noise_channels_and_calculate_rms_noise(

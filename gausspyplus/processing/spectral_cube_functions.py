@@ -77,9 +77,9 @@ def _transform_header_from_crota_to_pc(header: fits.Header) -> fits.Header:
         return header
 
     if all(header[key] == 0.0 for key in crota_keywords):
-        warnings.warn("'CROTA*' keywords with value 0. present in FITS header.")
+        warnings.warn("'CROTA*' keywords with value 0. present in FITS header.", stacklevel=2)
     else:
-        warnings.warn("Replacing 'CROTA*' with 'PC*_*' keywords in FITS header.")
+        warnings.warn("Replacing 'CROTA*' with 'PC*_*' keywords in FITS header.", stacklevel=2)
         wcs = WCS(header)
         pc_matrix, cdelt_values = wcs.wcs.get_pc(), wcs.wcs.cdelt
         n_axis = len(cdelt_values)
@@ -88,7 +88,7 @@ def _transform_header_from_crota_to_pc(header: fits.Header) -> fits.Header:
                 header[f"PC{i + 1}_{j + 1}"] = pc_matrix[i, j]
             header[f"CDELT{i + 1}"] = cdelt_values[i]
 
-    warnings.warn("Removing 'CROTA*' keywords from FITS header.")
+    warnings.warn("Removing 'CROTA*' keywords from FITS header.", stacklevel=2)
 
     for key in crota_keywords:
         header.remove(key)
@@ -99,7 +99,7 @@ def _transform_header_from_crota_to_pc(header: fits.Header) -> fits.Header:
 def _correct_header_velocity(header: fits.Header) -> fits.Header:
     """Check and correct spectral axis entries of FITS header."""
     if header["CTYPE3"] == "VELOCITY":
-        warnings.warn("Changed header keyword CTYPE3 from VELOCITY to VELO-LSR")
+        warnings.warn("Changed header keyword CTYPE3 from VELOCITY to VELO-LSR", stacklevel=2)
         header["CTYPE3"] = "VELO-LSR"
         return header
 
@@ -326,7 +326,7 @@ def remove_additional_axes(
     if header["NAXIS"] <= max_dim and wcs.wcs.naxis <= max_dim:
         return data, header
 
-    warnings.warn("remove additional axes (Stokes, etc.) from cube and/or header")
+    warnings.warn("remove additional axes (Stokes, etc.) from cube and/or header", stacklevel=2)
 
     while data.ndim > max_dim:
         data = np.squeeze(data, axis=(0,))
@@ -531,13 +531,13 @@ def get_slice_parameters(
     """
     if x_unit is None:
         x_unit = u.deg
-        warnings.warn(f"No unit for x_unit supplied. Assuming {x_unit} for x_unit.")
+        warnings.warn(f"No unit for x_unit supplied. Assuming {x_unit} for x_unit.", stacklevel=2)
     if y_unit is None:
         y_unit = u.deg
-        warnings.warn(f"No unit for y_unit supplied. Assuming {y_unit} for y_unit.")
+        warnings.warn(f"No unit for y_unit supplied. Assuming {y_unit} for y_unit.", stacklevel=2)
     if z_unit is None:
         z_unit = u.m / u.s
-        warnings.warn(f"No unit for z_unit supplied. Assuming {z_unit} for z_unit.")
+        warnings.warn(f"No unit for z_unit supplied. Assuming {z_unit} for z_unit.", stacklevel=2)
 
     if path_to_file:
         header = correct_header(fits.getheader(path_to_file))
@@ -895,7 +895,9 @@ def spatial_smoothing(
 
     if target_resolution is None:
         target_resolution = 2 * current_resolution
-        warnings.warn(f"No smoothing resolution specified. Will smooth to a resolution of {target_resolution}")
+        warnings.warn(
+            f"No smoothing resolution specified. Will smooth to a resolution of {target_resolution}", stacklevel=2
+        )
 
     current_resolution = current_resolution.to(unit)
     target_resolution = target_resolution.to(unit)
@@ -908,7 +910,8 @@ def spatial_smoothing(
     if "BMAJ" in header and "BMIN" in header:
         if header["BMAJ"] != header["BMIN"]:
             warnings.warn(
-                f"BMAJ != BMIN for input FITS array. Smoothing to circular beam with HPBW of {target_resolution}"
+                f"BMAJ != BMIN for input FITS array. Smoothing to circular beam with HPBW of {target_resolution}",
+                stacklevel=2,
             )
 
         header["BMAJ"] = target_resolution.value
@@ -1001,7 +1004,9 @@ def spectral_smoothing(
 
     if target_resolution is None:
         target_resolution = 2 * current_resolution
-        warnings.warn(f"No smoothing resolution specified. Will smooth to a resolution of {target_resolution}")
+        warnings.warn(
+            f"No smoothing resolution specified. Will smooth to a resolution of {target_resolution}", stacklevel=2
+        )
 
     current_resolution = current_resolution.to(unit)
     target_resolution = target_resolution.to(unit)
@@ -1317,7 +1322,9 @@ def _clip_noise_below_threshold(
 
         for i, rms in tqdm(enumerate(results_list)):
             if not isinstance(rms, float):
-                warnings.warn(f"Problems with entry {i} from resulting parallel_processing list, skipping entry")
+                warnings.warn(
+                    f"Problems with entry {i} from resulting parallel_processing list, skipping entry", stacklevel=2
+                )
                 continue
             else:
                 ypos, xpos = locations[i]
@@ -1796,7 +1803,7 @@ def _get_field_header(field: str | Path | np.ndarray) -> fits.Header:
     if isinstance(field, str):
         header = open_fits_file(path_to_file=field, get_data=False, check_wcs=False)
     else:
-        warnings.warn("No FITS header information available. Creating generic header.")
+        warnings.warn("No FITS header information available. Creating generic header.", stacklevel=2)
         hdu = fits.PrimaryHDU(data=field)
         header = hdu.header
     return header

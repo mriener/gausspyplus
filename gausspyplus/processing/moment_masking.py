@@ -105,13 +105,15 @@ class MomentMask:
         if self.target_resolution_spatial is None:
             self.target_resolution_spatial = 2 * self.current_resolution_spatial
             warnings.warn(
-                f"No smoothing resolution specified. Will smooth to a resolution of {self.target_resolution_spatial}"
+                f"No smoothing resolution specified. Will smooth to a resolution of {self.target_resolution_spatial}",
+                stacklevel=2,
             )
 
         if self.target_resolution_spectral is None:
             self.target_resolution_spectral = 2 * self.current_resolution_spectral
             warnings.warn(
-                f"No smoothing resolution specified. Will smooth to a resolution of {self.target_resolution_spectral}"
+                f"No smoothing resolution specified. Will smooth to a resolution of {self.target_resolution_spectral}",
+                stacklevel=2,
             )
 
         if self.target_resolution_spatial <= self.current_resolution_spatial:
@@ -261,7 +263,9 @@ class MomentMask:
 
         for i, rms in tqdm(enumerate(results_list)):
             if not isinstance(rms, float):
-                warnings.warn(f"Problems with entry {i} from resulting parallel_processing list, skipping entry")
+                warnings.warn(
+                    f"Problems with entry {i} from resulting parallel_processing list, skipping entry", stacklevel=2
+                )
                 continue
             else:
                 ypos, xpos = self.locations[i]
