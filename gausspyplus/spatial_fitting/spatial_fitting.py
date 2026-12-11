@@ -545,7 +545,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             "N_blended",
         ]
 
-        count_refitted = 0
+        count_attempted, count_refitted = 0, 0
 
         # collect results of the multiprocessing routine
 
@@ -554,7 +554,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 say(f"Error for spectrum with index {i}: {item}", logger=self.logger)
                 continue
 
-            index, fit_results, indices_neighbors, _ = item
+            index, fit_results, indices_neighbors, was_refit_attempted = item
+            if was_refit_attempted:
+                count_attempted += 1
             self.neighbor_indices[index] = indices_neighbors
             if fit_results is not None:
                 count_refitted += 1
@@ -565,9 +567,11 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         # print statistics of the refitting iteration to the terminal
 
+        refit_percent = 0 if count_attempted == 0 else count_refitted / count_attempted
         text = textwrap.dedent(f"""
             Results of the refit iteration:
-            Successfully refitted {count_refitted} spectra\n
+            Tried to refit {count_attempted} spectra
+            Successfully refitted {count_refitted} spectra ({refit_percent:.2%})\n
             ***""")
         say(text, logger=self.logger)
 
@@ -632,8 +636,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.
         :param i: List index of the entry in the list that is handed over to the multiprocessing routine.
-        :return: A list in the form of [index, fit_results, indices_neighbors, is_successful_refit] in case of a
-        successful refit; otherwise [index, 'None', indices_neighbors, is_successful_refit] is returned.
+        :return: A list in the form of [index, fit_results, indices_neighbors, was_refit_attempted]: fit_results is
+        `None` if the refit was rejected or no fit was attempted; was_refit_attempted states whether at least one
+        fit was attempted, whether accepted or rejected.
         """
 
         spectrum = Spectrum(
@@ -660,6 +665,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
         indices_neighbors_for_individual_refit = indices_of_unflagged_neighbors
         indices_neighbors_for_grouping = indices_of_unflagged_neighbors
+        any_refit_attempted = False
 
         for include_flagged_spectra in np.unique((False, self.use_all_neighors)):
             if include_flagged_spectra:
@@ -691,36 +697,39 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 (
                     fit_results,
                     is_successful_refit,
+                    was_refit_attempted,
                 ) = self._try_refit_with_individual_neighbors(
                     index=index,
                     spectrum=spectrum,
                     indices_neighbors=indices_neighbors_for_individual_refit,
                     flag=flag,
                 )
+                any_refit_attempted = any_refit_attempted or was_refit_attempted
                 if is_successful_refit:
                     return [
                         index,
                         fit_results,
                         indices_neighbors_for_grouping,
-                        is_successful_refit,
+                        any_refit_attempted,
                     ]
 
             # Try to refit the spectrum by grouping the fit solutions of all selected neighboring spectra
             if indices_neighbors_for_grouping.size > 1:
-                fit_results, is_successful_refit = self._try_refit_with_grouping(
+                fit_results, is_successful_refit, was_refit_attempted = self._try_refit_with_grouping(
                     index=index,
                     spectrum=spectrum,
                     indices_neighbors=indices_neighbors_for_grouping,
                 )
+                any_refit_attempted = any_refit_attempted or was_refit_attempted
                 if is_successful_refit:
                     return [
                         index,
                         fit_results,
                         indices_neighbors_for_grouping,
-                        is_successful_refit,
+                        any_refit_attempted,
                     ]
 
-        return [index, None, indices_neighbors_for_grouping, False]
+        return [index, None, indices_neighbors_for_grouping, any_refit_attempted]
 
     def _try_refit_with_grouping(
         self,
@@ -734,15 +743,17 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         :param spectrum: Spectrum to refit.
         :param indices_neighbors: Array containing the indices of all neighboring fit solutions that should be used
         for the grouping.
-        :return: tuple (fit_results, is_successful_refit)
+        :return: tuple (fit_results, is_successful_refit, was_refit_attempted)
             - fit_results: contains information about the new best fit solution in case of a successful refit,
             otherwise it is `None`.
             - is_successful_refit: states whether the refit was successful.
+            - was_refit_attempted: states whether at least one fit was attempted, whether accepted or rejected.
         """
 
         # prepare fit parameter values of all unflagged neighboring fit solutions for the grouping
         amps, means, fwhms = self._get_initial_values(indices_neighbors)
         is_successful_refit = False
+        was_refit_attempted = False
 
         # Group fit parameter values of all unflagged neighboring fit solutions and try to refit the spectrum with the
         # new resulting average fit parameter values. First we try to group the fit solutions only by their mean
@@ -774,13 +785,14 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                     spectrum=spectrum,
                     fit_components=fit_components,
                 )
+                was_refit_attempted = True
                 if fit_results is None:
                     continue
                 if self._choose_new_fit(fit_results, index):
                     is_successful_refit = True
-                    return fit_results, is_successful_refit
+                    return fit_results, is_successful_refit, was_refit_attempted
 
-        return None, is_successful_refit
+        return None, is_successful_refit, was_refit_attempted
 
     def _skip_index_for_refitting(self, index: int, index_neighbor: int) -> bool:
         """Check whether neighboring fit solution should be skipped.
@@ -825,14 +837,17 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         :param flag: Flagged criterion that should be refit: 'broad', 'blended', or 'residual'.
         :param updated_fit_results: Only used in phase 2 of the spatially coherent refitting, in case the best
         fit solution was already updated in a previous iteration.
-        :return: tuple (fit_results, is_successful_refit)
+        :return: tuple (fit_results, is_successful_refit, was_refit_attempted)
             - fit_results: Information about the new best fit solution in case of a successful refit. Otherwise
             'None' is returned.
             - is_successful_refit: Information of whether there was a new successful refit.
+            - was_refit_attempted: Information of whether at least one fit was attempted, whether accepted or
+            rejected.
         """
 
         fit_components = None
         is_successful_refit = False
+        was_refit_attempted = False
 
         for index_neighbor in indices_neighbors:
             # check whether to use the neighboring fit solution or skip it
@@ -875,6 +890,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 spectrum=spectrum,
                 fit_components=fit_components,
             )
+            was_refit_attempted = True
             if fit_results is None:
                 continue
             if self._choose_new_fit(
@@ -885,9 +901,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 n_centroids=n_centroids,
             ):
                 is_successful_refit = True
-                return fit_results, is_successful_refit
+                return fit_results, is_successful_refit, was_refit_attempted
 
-        return None, is_successful_refit
+        return None, is_successful_refit, was_refit_attempted
 
     def _get_refit_interval(
         self,
@@ -1688,11 +1704,12 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
 
         :param index: Index ('index_fit' keyword) of the spectrum that will be refit.
         :param i: List index of the entry in the list that is handed over to the multiprocessing routine
-        :return: A list in the form of [index, best_fit_results, indices_neighbors, is_successful_refit] in case of
-        a successful refit; otherwise [index, 'None', indices_neighbors, is_successful_refit] is returned.
+        :return: A list in the form of [index, best_fit_results, indices_neighbors, was_refit_attempted]:
+        best_fit_results is `None` if the refit was rejected or no fit was attempted; was_refit_attempted states
+        whether at least one fit was attempted, whether accepted or rejected.
         """
 
-        is_successful_refit = False
+        any_refit_attempted = False
         fit_results, best_fit_results = None, None
         # TODO: check if this is correct:
         indices_neighbors = []
@@ -1709,7 +1726,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
             ]
 
         if len(spatial_coherence_refit_requirements["means_interval"].keys()) == 0:
-            return [index, None, indices_neighbors, is_successful_refit]
+            return [index, None, indices_neighbors, any_refit_attempted]
 
         spatial_coherence_refit_requirements["indices_refit"] = self._select_neighbors_to_use_for_refit(
             # TODO: Check if spatial_coherence_refit_requirements['weights'] >= self.w_min condition was already checked earlier
@@ -1721,7 +1738,7 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
         )
 
         for key, indices_neighbors in spatial_coherence_refit_requirements["indices_refit"].items():
-            fit_results, refit = self._try_refit_with_individual_neighbors(
+            fit_results, _, was_refit_attempted = self._try_refit_with_individual_neighbors(
                 index=index,
                 spectrum=Spectrum(
                     intensity_values=self.data[index],
@@ -1735,8 +1752,9 @@ class SpatialFitting(SettingsDefault, SettingsSpatialFitting, BaseChecks):
                 n_centroids=spatial_coherence_refit_requirements["n_centroids"][key],
                 updated_fit_results=fit_results,
             )
+            any_refit_attempted = any_refit_attempted or was_refit_attempted
 
             if fit_results is not None:
                 best_fit_results = fit_results
 
-        return [index, best_fit_results, indices_neighbors, is_successful_refit]
+        return [index, best_fit_results, indices_neighbors, any_refit_attempted]
