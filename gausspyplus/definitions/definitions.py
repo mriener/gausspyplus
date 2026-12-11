@@ -323,7 +323,8 @@ class SettingsTraining:
     use_all: bool = field(
         default=False,
         metadata={
-            "description": "Use all spectra in FITS cube as training set [True/False]",
+            "description": "Use all spectra in FITS cube as training set, regardless of the quality criteria. "
+            "Spectra without a fitted component are still excluded. [True/False]",
             "simple": False,
         },
     )

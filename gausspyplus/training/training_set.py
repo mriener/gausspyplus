@@ -261,10 +261,14 @@ class GaussPyTrainingSet(SettingsDefault, SettingsTraining, BaseChecks):
                 mask=mask_signal,
             )
         )
-        # TODO: change the rchi2_limit value??
-        # TODO: if self.use_all is True then fit_values needs to be None instead of []
-        if self.use_all or (
-            fit_values and rchi2 < self.rchi2_limit and max(amplitude_values) > self.threshold_amplitude
+        # the reduced chi-square limit is the admission gate for the training data: only decompositions
+        # whose residuals are within the limit become the supervised ground truth for the AGD training;
+        # the default is a deliberately user-tunable setting shared with the flagging and refit
+        # acceptance criteria of the spatially coherent refitting
+        # spectra without a fitted component are never admitted: an empty decomposition is not a
+        # verified absence of signal
+        if fit_values and (
+            self.use_all or (rchi2 < self.rchi2_limit and max(amplitude_values) > self.threshold_amplitude)
         ):
             return FitResults(
                 amplitude_values=amplitude_values,

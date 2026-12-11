@@ -206,6 +206,18 @@ def test_decompose_rejects_poor_fits(tmp_path):
     assert isinstance(training_set.decompose(index=0), FitResults)
 
 
+def test_decompose_excludes_empty_fits_under_use_all(tmp_path):
+    """A spectrum without a fitted component stays excluded even with use_all.
+
+    An empty decomposition is not a verified absence of signal, so it must not
+    enter the training data as zero-component ground truth.
+    """
+    training_set = make_training_set(tmp_path)
+    training_set.use_all = True
+    training_set.gaussian_fitting = lambda spectrum, rms: []
+    assert training_set.decompose(index=0) is None
+
+
 def _fit_parameter_cases():
     """(fit values, max_fwhm, min_fwhm) triples; each triggers one removal criterion."""
     return [
